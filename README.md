@@ -2,15 +2,20 @@
 
 Dos juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
-## Instalarlo en el VPS con Docker
+## Instalarlo en el VPS (https://g.nefo.cl)
 
-```
-git clone https://github.com/nefodev/g.git
-cd g
-docker compose up -d --build
-```
+1. En el DNS de `nefo.cl`, crea un registro A llamado `g` que apunte a la IP del VPS.
+2. En el VPS:
 
-Queda en `http://IP-DEL-SERVIDOR:3000`. Para usar otro puerto, crea un archivo `.env` con `PUERTO=8080`.
+   ```
+   git clone https://github.com/nefodev/g.git
+   cd g
+   docker compose up -d --build
+   ```
+
+3. En el proxy del servidor, publica `g.nefo.cl` hacia `http://nefo-g:3000`, con HTTPS y WebSocket activado.
+
+El contenedor usa la red externa `proxy` y no abre puertos en el servidor.
 
 Para actualizar cuando haya cambios (corta las partidas en curso):
 
@@ -18,13 +23,23 @@ Para actualizar cuando haya cambios (corta las partidas en curso):
 git pull && docker compose up -d --build
 ```
 
-### Con dominio y HTTPS
+### Configuración del proxy
 
-El juego usa WebSocket, así que el proxy debe dejarlo pasar. Con Caddy basta con `reverse_proxy localhost:3000`. Con Nginx:
+Nginx Proxy Manager: un "Proxy Host" con dominio `g.nefo.cl`, esquema `http`, host `nefo-g`, puerto `3000` y "Websockets Support" activado.
+
+Caddy (dentro de la red `proxy`):
+
+```
+g.nefo.cl {
+  reverse_proxy nefo-g:3000
+}
+```
+
+Nginx (dentro de la red `proxy`), en el bloque `server` de `g.nefo.cl`:
 
 ```
 location / {
-  proxy_pass http://127.0.0.1:3000;
+  proxy_pass http://nefo-g:3000;
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
@@ -36,7 +51,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Para jugar
 
-1. En la TV entra a la dirección y elige "Usar esta pantalla como TV". También puedes ir directo a la dirección terminada en `/tv`.
+1. En la TV entra a https://g.nefo.cl y elige "Usar esta pantalla como TV". También puedes ir directo a la dirección https://g.nefo.cl/tv.
 2. Cada jugador entra a la misma dirección en su celular y escribe el código, o escanea el QR.
 3. El primero en entrar es el anfitrión y elige el juego en su celular.
 

@@ -1,7 +1,17 @@
 services:
   patio:
     build: .
+    container_name: nefo-g
     init: true
     restart: unless-stopped
-    ports:
-      - "${PUERTO:-3000}:3000"
+    mem_limit: 256m
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+
+# Red compartida con el proxy del servidor, que publica https://g.nefo.cl
+networks:
+  proxy:
+    external: true
