@@ -68,4 +68,4 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 - Logo e íconos: `public/marca`
 - Sonidos: `public/sonido.js`
 
-Incluye qrcode-generator (licencia MIT) y las fuentes Lilita One y Nunito (licencia OFL).
+Licencias de los componentes usados: `LICENCIAS.txt`.

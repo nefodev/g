@@ -8,6 +8,8 @@ const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impos
 
 const PUERTO = Number(process.env.PORT) || 3000;
 const MAX = 6, MIN = 2;
+// límites para que nadie acapare el servidor: conexiones por dirección de internet y mensajes por segundo
+const MAX_IP = Number(process.env.MAX_IP) || 40, MAX_TV_IP = Number(process.env.MAX_TV_IP) || 12, MAX_MENSAJES = 150, porIP = new Map();
 
 /* ---------- dirección de red ---------- */
 function direcciones() {
@@ -43,6 +45,8 @@ const servidor = http.createServer((req, res) => {
 function conectar(socket, alMensaje, alCerrar) {
   let buf = Buffer.alloc(0), viva = true;
   const c = { visto: Date.now(), enviar, cerrar };
+  let seg = 0, van = 0; // tope de mensajes por segundo de cada pantalla
+  const seguro = (f, ...a) => { try { f(...a); } catch (e) { console.error(e); } }; // un error en una sala no puede botar a las demás
   function trama(op, datos) {
     const n = datos.length; let cab;
     if (n < 126) cab = Buffer.from([0x80 | op, n]);
@@ -54,7 +58,7 @@ function conectar(socket, alMensaje, alCerrar) {
     if (descartable && socket.writableLength > 20000) return; // si va lento, saltamos cuadros
     trama(1, Buffer.from(JSON.stringify(o)));
   }
-  function cerrar() { if (!viva) return; viva = false; clearInterval(latido); socket.destroy(); alCerrar(); }
+  function cerrar() { if (!viva) return; viva = false; clearInterval(latido); socket.destroy(); seguro(alCerrar); }
   const latido = setInterval(() => { if (Date.now() - c.visto > 12000) cerrar(); else trama(9, Buffer.alloc(0)); }, 4000);
   socket.setNoDelay(true);
   socket.on('error', cerrar); socket.on('close', cerrar); socket.on('end', cerrar);
@@ -71,17 +75,22 @@ function conectar(socket, alMensaje, alCerrar) {
       buf = buf.subarray(i + 4 + n);
       if (op === 8) return cerrar();
       if (op === 9) trama(10, datos);
-      if (op === 1) { let o = null; try { o = JSON.parse(datos.toString()); } catch (e) {} if (o && typeof o === 'object') alMensaje(o); }
+      const s = Math.floor(Date.now() / 1000); if (s !== seg) { seg = s; van = 0; } if (++van > MAX_MENSAJES) continue;
+      if (op === 1) { let o = null; try { o = JSON.parse(datos.toString()); } catch (e) {} if (o && typeof o === 'object') seguro(alMensaje, o); }
     }
   });
   return c;
 }
 servidor.on('upgrade', (req, socket) => {
-  const llave = req.headers['sec-websocket-key'];
+  const llave = req.headers['sec-websocket-key'], esTV = req.url.startsWith('/ws-tv');
   if (!llave) return socket.destroy();
+  // la dirección real la agrega el proxy al final de X-Forwarded-For
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || socket.remoteAddress, k = (esTV ? 'tv ' : '') + ip, hay = porIP.get(k) || 0;
+  if (hay >= (esTV ? MAX_TV_IP : MAX_IP)) { socket.on('error', () => {}); return socket.end('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n'); }
+  porIP.set(k, hay + 1); socket.on('close', () => { const n = porIP.get(k) - 1; n > 0 ? porIP.set(k, n) : porIP.delete(k); });
   const ok = crypto.createHash('sha1').update(llave + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + ok + '\r\n\r\n');
-  if (req.url.startsWith('/ws-tv')) {
+  if (esTV) {
     // la TV puede pedir su código anterior, para volver a su sala si se recarga
     const pedido = codigoLimpio((req.url.split('sala=')[1] || ''));
     const sala = salas.get(pedido) || abrirSala(pedido);
@@ -111,7 +120,7 @@ function abrirSala(codigo) {
 }
 function crearSala(codigo) {
 const teles = new Set(), usados = {};
-let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null;
+let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set();
 const conectados = () => jugadores.filter(j => j.con);
 const anfitrion = () => conectados()[0];
 
@@ -141,7 +150,9 @@ function entrar(con, m) {
       if (!ido) { con.enviar({ t: 'lleno' }); return null; }
       jugadores = jugadores.filter(x => x !== ido);
     }
-    let n = 0; while (jugadores.some(x => x.n === n)) n++;
+    // quien llega a mitad de juego no hereda el puesto (ni el secreto) de alguien que se fue, si queda otro libre
+    const libre = q => { let n = 0; while (q(n)) n++; return n; }, usado = n => jugadores.some(x => x.n === n);
+    let n = libre(k => usado(k) || (G && faseA !== 'final' && partieron.has(k))); if (n >= MAX) n = libre(usado);
     j = { id, n, nombre, puntos: 0 };
     jugadores.push(j);
   } else if (j.con && j.con !== con) { const vieja = j.con; j.con = null; vieja.enviar({ t: 'otra' }); setTimeout(vieja.cerrar, 200); }
@@ -155,7 +166,7 @@ function mensaje(j, m) {
   if (manda && m.t === 'jugar' && (faseA === 'sala' || faseA === 'final')) {
     const g = JUEGOS.find(x => x.clave === m.juego);
     if (!g || conectados().length < g.min) return;
-    jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; });
+    jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; }); partieron = new Set(jugadores.map(x => x.n));
     juego = g; G = g.crear(sala); return G.empezar();
   }
   if (G && faseA !== 'final') G.mensaje(j, m, manda);

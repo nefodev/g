@@ -67,7 +67,7 @@ function crear(sala) {
         const q = Math.abs(Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a)));
         if (m.tipo === 'reparo') { if (q < (p.modo === 'escudo' ? ESCUDO.arco : .26)) { m.fin = true; S.vida = Math.min(VIDA, S.vida + 2); puntos(n, T.pts); evento('reparo', m.x, m.y, n); aviso = true; break; } continue; }
         if (p.modo !== 'escudo' || q > ESCUDO.arco || t < p.listo) continue;
-        p.listo = t + ESCUDO.pausa; // después de cada golpe el escudo parpadea un instante
+        p.listo = t + ESCUDO.pausa; // después de cada golpe el escudo se apaga un instante
         if (m.tipo === 'gigante') { if (t > (m.freno || 0)) { m.freno = t + .5; m.x *= 1.12; m.y *= 1.12; evento('escudo', m.x * .6, m.y * .6, n); } break; } // el escudo lo empuja, pero no lo rompe
         m.fin = true; puntos(n, T.pts * 2); evento('escudo', m.x, m.y, n); aviso = true; break;
       }
