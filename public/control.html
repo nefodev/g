@@ -81,7 +81,7 @@ function pedirNombre(aviso){clave='nombre';$('cab').style.display='none';
   var f=el('form'),i=el('input');i.id='nombre';i.setAttribute('aria-label','Tu nombre');var s=el('input'),er=el('p',typeof aviso==='string'?aviso:'');s.id='codigo';s.maxLength=4;s.placeholder='CÓDIGO';s.setAttribute('aria-label','Código de la sala');s.autocomplete='off';s.setAttribute('autocapitalize','characters');s.value=sala;er.id='error';er.setAttribute('role','alert');i.maxLength=12;i.placeholder='Tu nombre';i.autocomplete='off';i.value=lee('patio-nombre')||'';
   var b=el('button','Entrar');f.appendChild(s);f.appendChild(i);f.appendChild(er);f.appendChild(b);f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala});i.blur()};
   var d=centro(marca(),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
-var hechos={},ultimo=null;
+var hechos={},ultimo=null,version='';
 var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,yo:yo,E:function(){return E},repinta:function(){clave='';pintar()},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
   campo:function(id,txt,max){var i=el('input');i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
 function elegido(c){if(!hechos[c])hechos[c]=JUEGOS[c].control(K);return hechos[c]}
@@ -101,7 +101,7 @@ function pintar(){
   if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(E.juego==='sumo'||E.juego==='nave'?'':k):k}
   else k+=E.nivel+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
   if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
-  if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego. Mira la TV.'),salir()));
+  if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego y puede agregar robots desde su celular.'),salir()));
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=E.cierre?E.cierre.gano:j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);
     return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir(1):el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   G.pinta(antes);
@@ -117,7 +117,7 @@ document.addEventListener('visibilitychange',despierta);document.addEventListene
 /* ---- conexión ---- */
 function unir(){w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws');var este=w;
   w.onopen=function(){if(sala)di({t:'hola',id:id,sala:sala,nombre:E?lee('patio-nombre'):undefined});else pedirNombre()}; // si ya estaba en la partida, vuelve a su puesto
-  w.onmessage=function(e){var m=JSON.parse(e.data);
+  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}
     if(m.t==='estado'){E=m;guarda('patio-sala',m.sala);pintar()}
     else if(m.t==='pedirNombre')pedirNombre();
     else if(m.t==='dibujo'){if(ultimo&&ultimo.dibujo)ultimo.dibujo(m.d)}

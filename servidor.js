@@ -36,6 +36,8 @@ const TIPOS = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', web
 fs.readdirSync(path.join(__dirname, 'public/marca')).forEach(f => { ARCHIVOS['/marca/' + f] = ['marca/' + f, TIPOS[f.split('.').pop()]]; });
 ARCHIVOS['/favicon.ico'] = ARCHIVOS['/marca/favicon.ico'];
 JUEGOS.forEach(g => { ARCHIVOS['/juegos/' + g.clave + '.js'] = ['juegos/' + g.clave + '.js', 'text/javascript; charset=utf-8']; });
+// huella de las pantallas: si cambia tras actualizar, la TV y los celulares abiertos se recargan solos
+const VERSION = (() => { const h = crypto.createHash('sha1'); [...new Set(Object.values(ARCHIVOS).map(a => a[0]))].sort().forEach(f => h.update(fs.readFileSync(path.join(__dirname, 'public', f)))); return h.digest('hex').slice(0, 10); })();
 const servidor = http.createServer((req, res) => {
   const a = ARCHIVOS[req.url.split('?')[0].replace(/(.)\/$/, '$1')];
   if (!a) { res.writeHead(404); return res.end('No existe'); }
@@ -104,7 +106,7 @@ servidor.on('upgrade', (req, socket) => {
     const c = conectar(socket, m => {
       if (m.t === 'hola') {
         const s = salas.get(codigoLimpio(m.sala));
-        if (!s) return c.enviar({ t: 'noSala' });
+        if (!s) return c.enviar({ t: 'noSala', version: VERSION });
         if (sala && sala !== s && j) sala.desconectar(j, c);
         sala = s; j = s.entrar(c, m);
       } else if (j && j.con === c) sala.mensaje(j, m);
@@ -154,7 +156,7 @@ function entrar(con, m) {
   if (!id) return null;
   let j = jugadores.find(x => x.id === id);
   if (!j) {
-    if (!nombre) { con.enviar({ t: 'pedirNombre' }); return null; }
+    if (!nombre) { con.enviar({ t: 'pedirNombre', version: VERSION }); return null; }
     if (jugadores.length >= MAX && (faseA === 'sala' || faseA === 'final')) sacarRobot(); // una persona vale más que un robot
     if (jugadores.length >= MAX) { // cede el puesto de alguien que ya se fue
       const ido = jugadores.find(x => !x.con && Date.now() - x.fuera > 20000);
@@ -190,7 +192,7 @@ function mensaje(j, m) {
 function vista(j) {
   const a = anfitrion();
   const v = {
-    t: 'estado', juego: juego && juego.clave, fase: faseA, resta: hasta ? Math.max(0, hasta - ahora()) : 0,
+    t: 'estado', version: VERSION, juego: juego && juego.clave, fase: faseA, resta: hasta ? Math.max(0, hasta - ahora()) : 0,
     rondas: juego && juego.rondas, min: MIN, sala: codigo, local: j ? undefined : urlJugar(),
     jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a, robot: !!p.robot }))
   };

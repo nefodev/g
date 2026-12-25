@@ -129,9 +129,9 @@ var con=null;
 bs.onclick=function(){SON.cambiar(verSon)};SON.alCambiar=verSon;verSon();try{bs.focus({preventScroll:true})}catch(e){}
 var luz=null;function despierta(){if(navigator.wakeLock&&!luz&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
 document.addEventListener('visibilitychange',despierta);despierta();
-var llego=0,desde=0,sala='';try{sala=sessionStorage.getItem('patio-sala')||''}catch(e){}
+var version='',llego=0,desde=0,sala='';try{sala=sessionStorage.getItem('patio-sala')||''}catch(e){}
 function unir(){var w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws-tv?sala='+sala);con=w;w.onopen=avisaSon;
-  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
+  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
     if(m.t==='cuadro')F=m;else{G=elegido(m.juego);if(m.fase!==E.fase||m.ronda!==E.ronda){desde=performance.now()/1000;if(G&&G.fase&&m.fase!=='final')G.fase(m)}if(m.fase!==E.fase||m.ronda!==E.ronda||m.ver!==E.ver||m.turno!==E.turno)llego=performance.now()/1000;suena(E,m);E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
   w.onclose=function(){$('corte').style.display='block';setTimeout(unir,1500)}}
 setInterval(function(){if(E.jugadores.length&&con&&con.readyState===1)con.send('{"t":"vivo"}')},60000); // evita que el hosting gratis se duerma jugando

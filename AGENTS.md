@@ -33,6 +33,9 @@ De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el esta
 ### Robots
 Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobot`). Un juego los admite si exporta `robots: true` y devuelve `robot(j, t, h)`, que corre 30 veces por segundo: `h` es la habilidad (0 a 1, `NIVELES`), `j.mem` su memoria, y actúa por las mismas funciones que un celular. No deben usar secretos de otros jugadores. Nunca son anfitriones, ceden su puesto en la sala si llega una persona, y si no queda ninguna persona el juego termina a los 30 segundos. En pantalla se dibujan distintos con `anotaRobots`.
 
+### Versión
+El servidor manda `version` (huella de `public/`). Si una pantalla abierta recibe otra distinta al reconectarse, se recarga sola.
+
 ## Reglas que no hay que romper
 - **Secretos**: `vista(j)` arma lo que ve cada uno (`j` nulo = TV). Nunca mandar a la TV ni a otro celular algo que todavía es secreto; no basta con ocultarlo en pantalla.
 - **Mensajes de los celulares**: son datos sin confianza. Validar tipo y rango; el servidor decide siempre.
