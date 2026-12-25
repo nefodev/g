@@ -11,7 +11,7 @@ const TIPOS = {
   gigante: { r: .24, hp: 11, dano: 5, vel: .3, pts: 100 }, reparo: { r: .06, hp: Infinity, dano: 0, vel: .8, pts: 15 }
 };
 
-module.exports = { clave: 'nave', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: OLEADAS, crear };
+module.exports = { clave: 'nave', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: OLEADAS, robots: true, crear };
 
 function crear(sala) {
   const S = { ola: 0, vida: VIDA, m: [], b: [], ev: [], p: new Map(), k: 0 };
@@ -78,7 +78,7 @@ function crear(sala) {
     if (S.vida <= 0) return perdio();
     if (!S.cola.length && !S.m.length) { if (S.ola >= OLEADAS) return sala.terminar({ gano: true, titulo: '¡Salvaron la nave!' }); sala.pasar('pausa', SEG.pausa); sala.avisar(); }
   }
-  return {
+  const juego = {
     empezar: oleada,
     mensaje(j, m) {
       const p = S.p.get(j.n); if (!p) return;
@@ -102,4 +102,21 @@ function crear(sala) {
       return v;
     }
   };
+  juego.robot = (j, t, h) => { // completa lo que falta: escudo si nadie cubre, torreta si sobran
+    const p = S.p.get(j.n), m = j.mem; if (!p || sala.fase !== 'defensa') { if (p) p.fuego = false; return; }
+    if (t > (m.rol || 0)) {
+      m.rol = t + 1.5 + Math.random() * 1.5; const l = [...S.p].filter(x => { const q = jug(x[0]); return q && q.con; }), e = l.filter(x => x[1].modo === 'escudo').length, falta = Math.floor(l.length / 2);
+      if ((p.modo === 'torreta' && e < falta) || (p.modo === 'escudo' && e > falta + (l.length % 2))) juego.mensaje(j, { t: 'modo' });
+    }
+    if (t < (m.piensa || 0)) return; m.piensa = t + .07 + .6 * (1 - h);
+    const esc = p.modo === 'escudo', tomados = sala.conectados().filter(q => q !== j && q.robot).map(q => q.mem.obj);
+    let mejor = null, min = 9;
+    for (const o of S.m) {
+      if (!esc && (o.tipo === 'hierro' || o.tipo === 'reparo')) continue;
+      const d = Math.hypot(o.x, o.y) - (esc && o.tipo === 'hierro' ? .35 : esc && o.tipo === 'reparo' ? .2 : 0) + (tomados.includes(o.k) ? .5 : 0); if (d < min) { min = d; mejor = o; }
+    }
+    m.obj = mejor && mejor.k; p.fuego = !esc && !!mejor; if (!mejor) return;
+    const a = Math.atan2(mejor.y, mejor.x) + (Math.random() - .5) * (1 - h) * .4; p.x = Math.cos(a); p.y = Math.sin(a);
+  };
+  return juego;
 }

@@ -4,10 +4,11 @@ const D = require('../datos/trivia.js');
 const MIN = 2, SEG = { leer: 3.2, responder: 14, solucion: 6, trampa: 110 };
 const PLAN = ['texto', 'bandera', 'texto', 'melodia', 'texto', 'cuenta', 'texto', 'texto'];
 
-module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Responde rápido y engaña al resto', min: MIN, rondas: PLAN.length, crear };
+module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Responde rápido y engaña al resto', min: MIN, rondas: PLAN.length, robots: true, crear };
 
 function crear(sala) {
   const S = { ronda: 0, q: null, trampas: null, cola: [], hechas: 0 };
+  const gente = () => sala.conectados().filter(j => !j.robot);
   const opciones = (ok, otras) => { const l = azar([ok, ...otras]); return { ops: l, ok: l.indexOf(ok) }; };
   function hacer(tipo) {
     if (tipo === 'melodia' && !sala.sonido()) tipo = 'texto'; // sin sonido en la TV no se puede escuchar
@@ -31,6 +32,7 @@ function crear(sala) {
     if (sala.conectados().length < MIN) return sala.volver();
     S.resp = new Map(); S.gana = {};
     if (S.ronda < PLAN.length) S.q = hacer(PLAN[S.ronda++]);
+    else if (!S.trampas && gente().length < 2) return sala.terminar(); // jugando solo no hay a quién engañar
     else if (!S.trampas) { S.trampas = new Map(); S.q = null; sala.pasar('trampa', SEG.trampa); return sala.avisar(); }
     else if (S.cola.length) { S.q = S.cola.shift(); S.hechas++; }
     else return sala.terminar();
@@ -47,7 +49,7 @@ function crear(sala) {
   }
   function trampas() { S.cola = azar([...S.trampas.values()]); S.total = S.cola.length; siguiente(); }
   const responden = () => sala.conectados().filter(j => j.n !== S.q.autor);
-  return {
+  const juego = {
     empezar: siguiente,
     mensaje(j, m, manda) {
       if (m.t === 'resp' && sala.fase === 'responder') {
@@ -68,7 +70,7 @@ function crear(sala) {
       if (sala.fase === 'leer' && sala.vencio()) { S.abrio = ahora(); sala.pasar('responder', SEG.responder); sala.avisar(); }
       else if (sala.fase === 'responder') { const r = responden(); if (sala.vencio() || !r.length || r.every(j => S.resp.has(j.n))) solucion(); }
       else if (sala.fase === 'solucion' && sala.vencio()) siguiente();
-      else if (sala.fase === 'trampa' && (sala.vencio() || sala.conectados().every(j => S.trampas.has(j.n)))) trampas();
+      else if (sala.fase === 'trampa' && (sala.vencio() || gente().every(j => S.trampas.has(j.n)))) trampas();
     },
     vista(j) {
       if (sala.fase === 'trampa') return { ronda: 'T', listos: [...S.trampas.keys()], lista: !!j && S.trampas.has(j.n) };
@@ -79,4 +81,12 @@ function crear(sala) {
       return v;
     }
   };
+  juego.robot = (j, t, h) => {
+    const m = j.mem; if (sala.fase !== 'responder' || S.q.autor === j.n || S.resp.has(j.n)) return;
+    if (m.q !== S.q) { m.q = S.q; m.cuando = t + (1.6 + 2.4 * (1 - h)) + Math.random() * (2.5 + 4.5 * (1 - h)); }
+    if (t < m.cuando) return;
+    const sabe = Math.random() < (S.q.autor != null ? .3 : .2 + .65 * h), otras = S.q.ops.map((x, i) => i).filter(i => i !== S.q.ok);
+    juego.mensaje(j, { t: 'resp', i: sabe ? S.q.ok : azar(otras)[0] });
+  };
+  return juego;
 }

@@ -2,14 +2,14 @@
 const { ahora, azar } = require('./_util.js');
 const MIN = 2, SEG = { presenta: 3, minimo: 1.8, extra: 4.2, fuego: 3, gracia: .6, resultado: 3.8 };
 
-module.exports = { clave: 'duelo', nombre: 'Duelo de vaqueros', desc: 'Espera el ¡FUEGO! y dispara primero', min: MIN, rondas: 0, crear };
+module.exports = { clave: 'duelo', nombre: 'Duelo de vaqueros', desc: 'Espera el ¡FUEGO! y dispara primero', min: MIN, rondas: 0, robots: true, crear };
 
 function crear(sala) {
-  const S = { ronda: 0, pares: [] };
+  const S = { ronda: 0, pares: [], aparte: [] }; // aparte: duelos entre robots, que no se muestran
   function armar() { // todos contra todos; de a dos son 5 duelos, de a tres se repite la vuelta
     const l = sala.conectados().map(j => j.n), p = [];
-    for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) p.push(Math.random() < .5 ? [l[i], l[k]] : [l[k], l[i]]);
-    const veces = l.length === 2 ? 5 : l.length === 3 ? 2 : 1;
+    for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) { if (jug(l[i]).robot && jug(l[k]).robot) { S.aparte.push([l[i], l[k]]); continue; } p.push(Math.random() < .5 ? [l[i], l[k]] : [l[k], l[i]]); }
+    const veces = S.aparte.length || l.length === 2 ? Math.max(1, Math.ceil(5 / p.length)) : l.length === 3 ? 2 : 1; S.veces = veces;
     for (let v = 0; v < veces; v++) S.pares.push(...azar(p));
     S.total = S.pares.length;
   }
@@ -17,7 +17,7 @@ function crear(sala) {
   function siguiente() {
     if (sala.conectados().length < MIN) return sala.volver();
     let par; do par = S.pares.shift(); while (par && !par.every(n => jug(n) && jug(n).con) && ++S.ronda);
-    if (!par) return sala.terminar();
+    if (!par) { for (let v = 0; v < S.veces; v++) S.aparte.forEach(q => { const j = jug(azar(q)[0]); if (j) j.puntos++; }); return sala.terminar(); }
     S.ronda++; S.par = par; S.tiros = {}; S.res = null;
     sala.pasar('presenta', SEG.presenta); sala.avisar();
   }
@@ -29,7 +29,7 @@ function crear(sala) {
     const [a, b] = S.par, x = S.tiros[a], y = S.tiros[b];
     resultado({ gana: x == null && y == null ? null : y == null || x < y ? a : x == null || y < x ? b : null, empate: x != null && x === y, ms: S.tiros });
   }
-  return {
+  const juego = {
     empezar() { armar(); siguiente(); },
     mensaje(j, m) {
       if (m.t !== 'tiro' || !S.par.includes(j.n)) return;
@@ -48,4 +48,11 @@ function crear(sala) {
     },
     vista: () => ({ ronda: S.ronda, rondas: S.total, par: S.par, res: S.res })
   };
+  juego.robot = (j, t, h) => {
+    const m = j.mem; if (!S.par.includes(j.n)) return;
+    if (m.duelo !== S.ronda) { m.duelo = S.ronda; m.ms = 560 - 330 * h + Math.random() * (210 - 90 * h); m.antes = Math.random() < .13 - .1 * h ? SEG.minimo * .6 + Math.random() * 3 : 0; m.desde = 0; }
+    if (sala.fase === 'quietos' && m.antes) { m.desde = m.desde || t; if (t - m.desde > m.antes) { m.antes = 0; juego.mensaje(j, { t: 'tiro', antes: 1 }); } } // a veces se adelanta
+    else if (sala.fase === 'fuego' && S.tiros[j.n] == null && (t - S.fuego) * 1000 >= m.ms) juego.mensaje(j, { t: 'tiro', ms: m.ms });
+  };
+  return juego;
 }

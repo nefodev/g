@@ -2,13 +2,15 @@
 var COLORES = ['#2f6bff', '#ffc928', '#1fa35b', '#ff7ac0', '#7b3ff2', '#35c9e8'];
 var TINTA = '#2a1420';
 // x,y = punto de apoyo de los pies; s = tamaño (radio del cuerpo)
+var ROBOTS = {}; // colores que en esta sala son robots
+function anotaRobots(l) { ROBOTS = {}; l.forEach(function (j) { if (j.robot) ROBOTS[COLORES[j.n]] = 1; }); }
 function luchador(c, x, y, s, color, o) {
   o = o || {};
   var mira = o.mira || 0, t = o.t || 0, bote = Math.abs(Math.sin(t * 6)) * (o.anda || 0) * s * .12;
   c.save(); c.translate(x, y - bote); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .09; c.strokeStyle = TINTA;
   if (o.giro) { c.translate(0, -s); c.rotate(o.giro); c.translate(0, s); }
   function elip(ex, ey, rx, ry, col, borde) { c.beginPath(); c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (borde) c.stroke(); }
-  var piel = '#ffd9b0', sombra = '#f0b583';
+  var rob = ROBOTS[color], piel = rob ? '#cfd8e8' : '#ffd9b0', sombra = rob ? '#94a1bd' : '#f0b583';
   elip(-s * .45, -s * .12, s * .3, s * .2, sombra, 1); elip(s * .45, -s * .12, s * .3, s * .2, sombra, 1);
   var brazo = o.empuja ? -s * .3 : 0;
   elip(-s * .95, -s * .85 + brazo, s * .26, s * .36, piel, 1); elip(s * .95, -s * .85 + brazo, s * .26, s * .36, piel, 1);
@@ -22,14 +24,22 @@ function luchador(c, x, y, s, color, o) {
   // cabeza
   var hx = mira * s * .16, hy = -s * 1.72;
   elip(hx, hy, s * .62, s * .55, piel, 1);
+  if (rob) { // antena y tornillos en vez de moño
+    c.beginPath(); c.moveTo(hx, hy - s * .52); c.lineTo(hx, hy - s * .82); c.stroke(); elip(hx, hy - s * .92, s * .15, s * .15, color, 1);
+    elip(hx - s * .63, hy, s * .11, s * .17, color, 1); elip(hx + s * .63, hy, s * .11, s * .17, color, 1);
+  } else {
   c.beginPath(); c.ellipse(hx, hy - s * .12, s * .62, s * .45, 0, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(hx, hy - s * .52, hx - s * .6, hy - s * .15); c.fillStyle = TINTA; c.fill(); c.stroke();
   elip(hx, hy - s * .64, s * .2, s * .15, TINTA, 1);
   c.strokeStyle = color; c.lineWidth = s * .1; c.beginPath(); c.moveTo(hx - s * .13, hy - s * .5); c.lineTo(hx + s * .13, hy - s * .5); c.stroke();
+  }
   c.strokeStyle = TINTA; c.lineWidth = s * .08;
   var ex = hx + mira * s * .12;
   if (o.triste) {
     [-1, 1].forEach(function (k) { var q = ex + k * s * .22, e = s * .07; c.beginPath(); c.moveTo(q - e, hy - e); c.lineTo(q + e, hy + e); c.moveTo(q + e, hy - e); c.lineTo(q - e, hy + e); c.stroke(); });
     c.beginPath(); c.arc(ex, hy + s * .35, s * .12, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+  } else if (rob) { // ojos de pantalla
+    [-1, 1].forEach(function (k) { c.fillStyle = TINTA; c.fillRect(ex + k * s * .22 - s * .11, hy - s * .12, s * .22, s * .24); c.fillStyle = '#7fe3ff'; c.fillRect(ex + k * s * .22 - s * .05, hy - s * .06, s * .1, s * .12); });
+    c.beginPath(); c.moveTo(ex - s * .16, hy + s * .27); c.lineTo(ex + s * .16, hy + s * .27); c.stroke();
   } else {
     elip(ex - s * .22, hy + s * .02, s * .065, s * .09, TINTA); elip(ex + s * .22, hy + s * .02, s * .065, s * .09, TINTA);
     c.beginPath(); c.moveTo(ex - s * .34, hy - s * .2); c.lineTo(ex - s * .13, hy - s * .13); c.moveTo(ex + s * .34, hy - s * .2); c.lineTo(ex + s * .13, hy - s * .13); c.stroke();
@@ -87,7 +97,7 @@ function sombrero(c, x, y, s, color) {
 function caracol(c, x, y, s, color, o) {
   o = o || {}; var t = o.t || 0, e = Math.sin(t * 14) * (o.v || 0) * .12;
   c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .1; c.strokeStyle = TINTA;
-  c.fillStyle = '#ffd9b0'; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = ROBOTS[color] ? '#cfd8e8' : '#ffd9b0'; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
   [[1.05, -.12], [1.38, .12]].forEach(function (q) { var ox = s * (q[0] + q[1] * .4), oy = -s * (1.78 + (o.pegado ? -.25 : 0)); c.beginPath(); c.moveTo(s * q[0], -s * 1.25); c.lineTo(ox, oy); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox, oy, s * .19, 0, 7); c.fill(); c.stroke(); c.fillStyle = TINTA; c.beginPath(); c.arc(ox + s * .05, oy, s * .08, 0, 7); c.fill(); });
   c.lineWidth = s * .08; c.beginPath(); if (o.pegado) c.arc(s * 1.28, -s * .62, s * .14, Math.PI * 1.1, Math.PI * 1.9); else c.arc(s * 1.25, -s * .85, s * .17, .2, Math.PI - .4); c.stroke();
   c.lineWidth = s * .1; c.save(); c.translate(-s * .15, -s * (1.02 + Math.abs(e) * .5)); c.fillStyle = color; c.beginPath(); c.arc(0, 0, s * .86, 0, 7); c.fill(); c.stroke();

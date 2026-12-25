@@ -4,7 +4,7 @@ const MIN = 2, RONDAS = 3, SEG = { cuenta: 3.5, finRonda: 5.5, maximo: 75, cierr
 const FISICA = { empuje: .0165, freno: 2.5, turbo: 1.7, turboSeg: 2.6, chicleSeg: 1.4, inmune: 3, energia: 22, colaza: .55 };
 const PUNTOS = [5, 3, 2, 1, 0, 0];
 
-module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: RONDAS, robots: true, crear };
 
 function crear(sala) {
   const S = { ronda: 0, tiros: [] };
@@ -22,7 +22,7 @@ function crear(sala) {
     orden().forEach((c, i) => { c.j.puntos += PUNTOS[i]; });
     sala.pasar('finRonda', SEG.finRonda); sala.avisar();
   }
-  return {
+  const juego = {
     empezar: ronda,
     mensaje(j, m) {
       if (sala.fase !== 'corre') return;
@@ -69,4 +69,12 @@ function crear(sala) {
       return v;
     }
   };
+  juego.robot = (j, t, h) => { // toca a su ritmo y a veces se equivoca de botón
+    const c = S.c.find(x => x.j === j), m = j.mem; if (sala.fase !== 'corre' || !c || c.x >= 1) return;
+    if (!m.ritmo || m.ronda !== S.ronda) { m.ronda = S.ronda; m.ritmo = (.215 - .105 * h) * (.93 + Math.random() * .14); m.sig = t + .15 + Math.random() * .3; }
+    if (t >= m.sig) { m.sig = Math.max(t, m.sig + m.ritmo * (.8 + Math.random() * .4)); juego.mensaje(j, { t: 'paso', l: (c.lado === 'i') !== (Math.random() < .06 * (1 - h)) ? 'd' : 'i' }); }
+    if (c.e < FISICA.energia) m.usa = 0; else if (!m.usa) m.usa = t + .4 + Math.random() * 3 * (1.2 - h);
+    else if (t > m.usa) { m.usa = t + 1; juego.mensaje(j, { t: orden()[0] === c || Math.random() < .5 ? 'turbo' : 'chicle' }); }
+  };
+  return juego;
 }

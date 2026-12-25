@@ -9,7 +9,7 @@ const BARRERA = { tramos: 8, vida: 3 }; // cada tramo aguanta 3 golpes (los fuer
 const PODERES = { grande: 6, rapido: 6, fuerte: 7 }, CADA_PODER = 5; // duración de cada uno y cada cuánto cae uno nuevo
 const R = 0.115; // radio del luchador; la tarima parte con radio 1
 
-module.exports = { clave: 'sumo', nombre: 'Sumo', desc: 'Empuja a los demás fuera de la tarima', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'sumo', nombre: 'Sumo', desc: 'Empuja a los demás fuera de la tarima', min: MIN, rondas: RONDAS, robots: true, crear };
 
 function crear(sala) {
   const S = { ronda: 0 };
@@ -120,6 +120,19 @@ function crear(sala) {
       if (!isFinite(d)) return;
       if (d > 1) { x /= d; y /= d; }
       j.x = x; j.y = y;
+    },
+    robot(j, t, h) { // persigue al rival o al poder más cercano, y se cuida de los hoyos de la barrera
+      if (sala.fase !== 'pelea') { j.x = j.y = 0; return; }
+      const p = S.luch.find(l => l.j === j), m = j.mem; if (!p || !p.vivo || t < (m.piensa || 0)) return;
+      m.piensa = t + .42 - .32 * h + Math.random() * .08;
+      const d = Math.hypot(p.x, p.y), hoyo = !S.barrera[tramo(p)], cerca = l => l.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      const o = cerca(S.items.slice()), q = cerca(S.luch.filter(l => l.vivo && l !== p)); if (!q) return;
+      const peligro = d > S.radio * (hoyo ? .5 + .1 * (1 - h) : .82) && Math.random() < .35 + .65 * h;
+      let tx = 0, ty = 0;
+      if (!peligro) { const x = o && Math.hypot(o.x - p.x, o.y - p.y) < .3 + .5 * h ? o : q; tx = x.x; ty = x.y; }
+      const a = Math.atan2(ty - p.y, tx - p.x) + (Math.random() - .5) * (1 - h) * 1.3, f = .55 + .45 * h;
+      j.x = Math.cos(a) * f; j.y = Math.sin(a) * f;
+      if (!peligro && Math.hypot(q.x - p.x, q.y - p.y) < .45 && Math.random() < .08 + .3 * h) { p.dx = Math.cos(a); p.dy = Math.sin(a); embestir(j); }
     },
     seFue(j) { j.x = j.y = 0; },
     vista(j) {

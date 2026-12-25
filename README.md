@@ -30,6 +30,10 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 2. Cada jugador entra a la misma dirección en su celular y escribe el código, o escanea el QR.
 3. El primero en entrar es el anfitrión y elige el juego en su celular.
 
+## Robots
+
+Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso y Defensa de la nave. Los otros cuatro juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
+
 ## Reglas
 
 **Trivia rápida** (8 preguntas): la TV muestra la pregunta y cada celular, 4 botones de colores. Acertar da entre 500 y 1.000 puntos según la rapidez. Hay preguntas de texto, banderas, melodías (solo si el sonido de la TV está activado) y contar estrellas. Al final cada jugador escribe una pregunta trampa y gana 400 puntos por cada persona que se equivoque.

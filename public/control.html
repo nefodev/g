@@ -35,6 +35,7 @@ input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:
 #emb{font-size:34px;padding:26px;touch-action:none;position:relative;overflow:hidden}
 #pelea{flex:1;display:flex;flex-direction:column}
 .menu{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;margin-top:12px}.menu button.juego{margin:0;font-size:20px;padding:10px 8px;min-height:92px}.menu small{font-size:14px;line-height:1.2}.menu p{grid-column:1/3}
+.robots{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px;background:#2a1420;border-radius:18px;color:#fff6e3}.robots span{flex:1;text-align:center;white-space:nowrap}.robots button{margin:0;box-shadow:none;border-color:#fff6e3}.robots button:active{transform:none}.robots button:not(.nivel){width:46px;height:46px;padding:0;flex:none;font-size:28px}.robots .nivel{width:96px;height:46px;padding:0;flex:none;font-size:18px;background:#fff6e3}
 /* dibujo */
 #pizarra canvas,.mira{display:block;width:100%;max-width:min(100%,58vh,calc(100vh - 345px));max-width:min(100%,calc(100dvh - 345px));min-width:200px;aspect-ratio:1;margin:10px auto 0;border:4px solid #2a1420;border-radius:18px;background:#fff}#pizarra canvas{touch-action:none}
 #paleta{display:grid;grid-template-columns:repeat(9,1fr);grid-gap:5px;margin-top:10px}#paleta button{margin:0;padding:0;height:40px;border-radius:12px;border-width:3px;box-shadow:none;font:800 11px N,sans-serif}#paleta .elegido{outline:4px solid #fff}
@@ -85,16 +86,20 @@ var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,n
   campo:function(id,txt,max){var i=el('input');i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
 function elegido(c){if(!hechos[c])hechos[c]=JUEGOS[c].control(K);return hechos[c]}
 function elegir(otra){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
-  d.className='menu';E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min;d.appendChild(b)});
-  if(falta)d.appendChild(el('p','Falta al menos un jugador más.'));return d}
+  d.className='menu';E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',E.jugadores.some(function(j){return j.robot})&&!g.robots?'Solo entre personas':hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min||(!g.robots&&E.jugadores.some(function(j){return j.robot}));d.appendChild(b)});
+  var caja=el('div'),nr=E.jugadores.filter(function(j){return j.robot}).length,fila=el('div',null,'robots'),me=boton('−',function(){di({t:'robot',v:-1})}),ma=boton('+',function(){di({t:'robot',v:1})}),NV={facil:'Fácil',normal:'Normal',dificil:'Difícil'},OR=['facil','normal','dificil'];
+  me.setAttribute('aria-label','Sacar un robot');ma.setAttribute('aria-label','Agregar un robot');me.disabled=!nr;ma.disabled=E.jugadores.length>=6;
+  fila.appendChild(me);fila.appendChild(el('span',nr?nr+(nr===1?' robot':' robots'):'Sin robots'));fila.appendChild(ma);fila.appendChild(boton(NV[E.nivel],function(){di({t:'nivel',v:OR[(OR.indexOf(E.nivel)+1)%3]})},'nivel'));
+  if(falta)caja.appendChild(el('p','¿Estás solo? Agrega un robot para empezar.'));caja.appendChild(fila);caja.appendChild(d);return caja}
 function pintar(){
+  anotaRobots(E.jugadores);
   var f=E.fase,j=yo(),a=E.jugadores.filter(function(x){return x.manda})[0],cab=$('cab');
   cab.style.display='flex';cab.children[0].style.background=COLORES[E.yo];cab.children[1].textContent=j.nombre;cab.children[2].textContent=f==='sala'?'':j.puntos+(j.puntos===1?' pto':' pts');
   $('fin').style.display=E.manda&&f!=='sala'&&f!=='final'?'':'none';
   // la misma pantalla no se vuelve a dibujar, para no borrar lo escrito ni soltar la palanca
   var G=E.juego&&f!=='sala'&&f!=='final'?elegido(E.juego):null,k=[f,E.juego,E.ronda,E.manda].join();
   if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(E.juego==='sumo'||E.juego==='nave'?'':k):k}
-  else k+=E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
+  else k+=E.nivel+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
   if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
   if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego. Mira la TV.'),salir()));
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=E.cierre?E.cierre.gano:j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);

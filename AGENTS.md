@@ -23,12 +23,15 @@ Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola 
 | `scripts/`, `caddy/` | Instalación y actualización en el VPS (Docker, Caddy compartido, red `proxy`) |
 
 ### Agregar un juego
-1. `juegos/x.js` exporta `{ clave, nombre, desc, min, rondas, crear(sala) }`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue? }`.
+1. `juegos/x.js` exporta `{ clave, nombre, desc, min, rondas, crear(sala) }`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue?, robot? }`.
 2. `public/juegos/x.js` con `tv(T)` y `control(K)`.
 3. Sumar la clave a `JUEGOS` en `servidor.js` y el `<script>` en `tv.html` y `control.html`.
 4. Sumarlo a `TODOS` en `pruebas/jugar.mjs` y describirlo en `README.md`.
 
 De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el estado a todos), `cuadro(o)` (solo a la TV, 30 por segundo), `terminar({ gano, titulo })`, `volver()`, `conectados()`, `saca(clave, lista)` (sin repetir).
+
+### Robots
+Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobot`). Un juego los admite si exporta `robots: true` y devuelve `robot(j, t, h)`, que corre 30 veces por segundo: `h` es la habilidad (0 a 1, `NIVELES`), `j.mem` su memoria, y actúa por las mismas funciones que un celular. No deben usar secretos de otros jugadores. Nunca son anfitriones, ceden su puesto en la sala si llega una persona, y si no queda ninguna persona el juego termina a los 30 segundos. En pantalla se dibujan distintos con `anotaRobots`.
 
 ## Reglas que no hay que romper
 - **Secretos**: `vista(j)` arma lo que ve cada uno (`j` nulo = TV). Nunca mandar a la TV ni a otro celular algo que todavía es secreto; no basta con ocultarlo en pantalla.
@@ -49,8 +52,9 @@ Las dos deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar 
 
 ## Decisiones del dueño
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
+- Robots en seis juegos; Completa la frase, El impostor, Teléfono descompuesto y Artista falsificador quedan solo entre personas (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
 ## Pendiente
-- Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave, duración de El impostor.
+- Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave y de los robots, duración de El impostor.
 - Ideas: modo torneo, partidas cortas o largas, tarimas distintas en Sumo, última ronda doble en El mentiroso.

@@ -24,7 +24,7 @@ section.ver{display:block}
 #puntos{position:absolute;left:3vw;right:3vw;bottom:3vh;display:none;justify-content:center}#puntos.ver{display:flex}
 .pt{display:flex;align-items:center;margin:0 .6vw;padding:.8vh 1.2vw;font-size:2.7vh;white-space:nowrap}
 .pt i{width:2.6vh;height:2.6vh;border-radius:50%;border:.4vh solid #2a1420;margin-right:.7vw}.pt b{font-family:T;font-weight:400;font-size:3.6vh;margin-left:.8vw}
-.pt.no{opacity:.45}.pt{min-width:0;flex:0 1 auto}.pt span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pt i,.pt b{flex:none}#puntos.muchos{left:1vw;right:1vw}.muchos .pt{margin:0 .25vw;padding:.7vh .6vw;font-size:2.3vh}.muchos .pt i{width:2vh;height:2vh;margin-right:.4vw}.muchos .pt b{font-size:2.9vh;margin-left:.4vw}
+.pt i.rob{border-radius:.5vh}.pt.no{opacity:.45}.pt{min-width:0;flex:0 1 auto}.pt span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pt i,.pt b{flex:none}#puntos.muchos{left:1vw;right:1vw}.muchos .pt{margin:0 .25vw;padding:.7vh .6vw;font-size:2.3vh}.muchos .pt i{width:2vh;height:2vh;margin-right:.4vw}.muchos .pt b{font-size:2.9vh;margin-left:.4vw}
 #grande{position:absolute;left:0;right:0;top:12vh;text-align:center;font:15vh/1 T,sans-serif;color:#fff6e3;text-shadow:0 1vh 0 #2a1420}
 /* mentiroso */
 #mentira{padding-top:12vh;padding-bottom:14vh}#mentira.ver{display:flex;flex-direction:column;justify-content:center}
@@ -64,14 +64,15 @@ function nodo(tag,cl,txt){var e=document.createElement(tag);if(cl)e.className=cl
 function ficha(n){var f=nodo('span','ficha',jug(n).nombre);f.style.background=COLORES[n];if(n===0||n===4||n===2)f.style.color='#fff';return f}
 function qr(u){if(u===qrUrl)return;qrUrl=u;var q=qrcode(0,'M');q.addData(u);q.make();var n=q.getModuleCount(),k=$('cqr'),z=8;k.width=k.height=(n+4)*z;var x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.width);x.fillStyle='#000';for(var a=0;a<n;a++)for(var b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((b+2)*z,(a+2)*z,z,z);$('dir').textContent='Entra a '+u.replace(/^https?:\/\//,'').replace(/\/\?.*/,'')+' con el código';$('cod').textContent=E.sala}
 function pintar(){
+  anotaRobots(E.jugadores);
   var f=E.fase,s=E.juego;
   $('sala').className=f==='sala'?'ver':'';$('mentira').className=G&&G.panel&&f!=='sala'&&f!=='final'?'ver':'';$('fin').className=f==='final'?'ver':'';
   var jugando=f!=='sala'&&f!=='final';$('barra').className=jugando?'ver':'';$('puntos').className=jugando?'ver'+(E.jugadores.length>4?' muchos':''):'';
   if(jugando){var ti=G.titulo;$('titulo').textContent=(typeof ti==='function'?ti(E):ti+' · ronda '+E.ronda+' de '+E.rondas)+' · sala '+E.sala}
   if(f==='sala'&&document.activeElement!==$('son'))try{$('son').focus({preventScroll:true})}catch(e){}
   if(f==='sala'){qr((/^(localhost|127\.)/.test(location.hostname)?E.local:location.origin)+'/?sala='+E.sala);var n=E.jugadores.length,a=E.jugadores.filter(function(j){return j.manda})[0];
-    $('aviso').textContent=!n?'Escanea el QR con tu celular o entra a la web y escribe el código. De 2 a 6 jugadores.':n<E.min?'¡Falta al menos un jugador más!':(a?a.nombre:'El anfitrión')+' elige el juego en su celular.'}
-  var p=$('puntos');p.textContent='';E.jugadores.forEach(function(j){var d=nodo('div','caja pt'+(j.aqui?'':' no')),i=nodo('i');i.style.background=COLORES[j.n];d.appendChild(i);d.appendChild(nodo('span','',j.nombre));if((E.listos||[]).indexOf(j.n)>=0)d.appendChild(document.createTextNode('\u00a0✓'));d.appendChild(nodo('b','',j.puntos));p.appendChild(d)});
+    $('aviso').textContent=!n?'Escanea el QR con tu celular o entra a la web y escribe el código. De 2 a 6 jugadores.':n<E.min?'¡Falta alguien más! Invita a otra persona o agrega un robot desde tu celular.':(a?a.nombre:'El anfitrión')+' elige el juego en su celular.'}
+  var p=$('puntos');p.textContent='';E.jugadores.forEach(function(j){var d=nodo('div','caja pt'+(j.aqui?'':' no')),i=nodo('i');i.style.background=COLORES[j.n];if(j.robot)i.className='rob';d.appendChild(i);d.appendChild(nodo('span','',j.nombre));if((E.listos||[]).indexOf(j.n)>=0)d.appendChild(document.createTextNode('\u00a0✓'));d.appendChild(nodo('b','',j.puntos));p.appendChild(d)});
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(j){return j.puntos}).concat(0)),g=E.jugadores.filter(function(j){return j.puntos===m}).map(function(j){return j.nombre});
     $('sub').textContent=E.cierre&&m>0?(g.length>1?'Los que más defendieron: ':'Quien más defendió: ')+g.join(', '):'El anfitrión elige en su celular: revancha u otro juego';
     $('campeon').textContent=E.cierre?E.cierre.titulo:g.length>1?'¡Empate! '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]:'¡Ganó '+g[0]+'!'}

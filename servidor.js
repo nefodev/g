@@ -4,6 +4,8 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const { ahora, azar, limpio } = require('./juegos/_util.js');
 // cada juego es un archivo de la carpeta juegos (servidor) y otro de public/juegos (pantallas)
+// habilidad de los robots, de 0 a 1
+const NIVELES = { facil: .3, normal: .62, dificil: .92 }, NOMBRES = ['Tuerca', 'Chispa', 'Tornillo', 'Pila', 'Bujía', 'Resorte', 'Perno', 'Antena'];
 const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista', 'nave'].map(n => require('./juegos/' + n + '.js'));
 
 const PUERTO = Number(process.env.PORT) || 3000;
@@ -120,9 +122,17 @@ function abrirSala(codigo) {
 }
 function crearSala(codigo) {
 const teles = new Set(), usados = {};
-let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set();
+let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0;
 const conectados = () => jugadores.filter(j => j.con);
-const anfitrion = () => conectados()[0];
+const personas = () => conectados().filter(j => !j.robot);
+const anfitrion = () => personas()[0];
+function ponerRobot() {
+  if (jugadores.length >= MAX) return;
+  let n = 0; while (jugadores.some(x => x.n === n)) n++;
+  const libres = NOMBRES.filter(x => !jugadores.some(j => j.nombre === x));
+  jugadores.push({ id: 'robot ' + crypto.randomUUID(), n, nombre: azar(libres)[0], puntos: 0, robot: true, mem: {}, con: { enviar() {}, cerrar() {} } });
+}
+function sacarRobot() { const i = jugadores.map(j => !!j.robot).lastIndexOf(true); if (i >= 0) jugadores.splice(i, 1); return i >= 0; }
 
 /* lo que cada juego puede usar */
 const sala = {
@@ -145,6 +155,7 @@ function entrar(con, m) {
   let j = jugadores.find(x => x.id === id);
   if (!j) {
     if (!nombre) { con.enviar({ t: 'pedirNombre' }); return null; }
+    if (jugadores.length >= MAX && (faseA === 'sala' || faseA === 'final')) sacarRobot(); // una persona vale más que un robot
     if (jugadores.length >= MAX) { // cede el puesto de alguien que ya se fue
       const ido = jugadores.find(x => !x.con && Date.now() - x.fuera > 20000);
       if (!ido) { con.enviar({ t: 'lleno' }); return null; }
@@ -163,10 +174,14 @@ function mensaje(j, m) {
   const manda = anfitrion() === j;
   if (m.t === 'salir') { const c = j.con; j.con = null; jugadores = jugadores.filter(x => x !== j); c.enviar({ t: 'pedirNombre' }); return avisar(); }
   if (manda && m.t === 'sala') return sala.volver();
+  if (manda && (faseA === 'sala' || faseA === 'final')) {
+    if (m.t === 'robot') { m.v > 0 ? ponerRobot() : sacarRobot(); return avisar(); }
+    if (m.t === 'nivel' && Object.prototype.hasOwnProperty.call(NIVELES, m.v)) { nivel = m.v; return avisar(); }
+  }
   if (manda && m.t === 'jugar' && (faseA === 'sala' || faseA === 'final')) {
     const g = JUEGOS.find(x => x.clave === m.juego);
-    if (!g || conectados().length < g.min) return;
-    jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; }); partieron = new Set(jugadores.map(x => x.n));
+    if (!g || conectados().length < g.min || (!g.robots && conectados().some(j => j.robot))) return;
+    jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; x.mem = {}; }); partieron = new Set(jugadores.map(x => x.n));
     juego = g; G = g.crear(sala); return G.empezar();
   }
   if (G && faseA !== 'final') G.mensaje(j, m, manda);
@@ -177,9 +192,10 @@ function vista(j) {
   const v = {
     t: 'estado', juego: juego && juego.clave, fase: faseA, resta: hasta ? Math.max(0, hasta - ahora()) : 0,
     rondas: juego && juego.rondas, min: MIN, sala: codigo, local: j ? undefined : urlJugar(),
-    jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a }))
+    jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a, robot: !!p.robot }))
   };
-  if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, nombre: g.nombre, desc: g.desc, min: g.min }));
+  if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, nombre: g.nombre, desc: g.desc, min: g.min, robots: !!g.robots }));
+  if (v.menu) v.nivel = nivel;
   if (G && faseA !== 'final') Object.assign(v, G.vista(j));
   if (faseA === 'final' && cierre) v.cierre = cierre;
   if (j) { v.yo = j.n; v.manda = j === a; }
@@ -197,11 +213,15 @@ function tic() {
     const n = jugadores.length;
     jugadores = jugadores.filter(j => j.con || Date.now() - j.fuera < 20000);
     if (jugadores.length !== n) avisar();
-  } else if (G && faseA !== 'final') G.tic(t, dt);
+  } else if (G && faseA !== 'final') {
+    if (personas().length) solos = 0; else if (!solos) solos = t; else if (t - solos > 30) { solos = 0; return sala.volver(); } // los robots no siguen jugando solos
+    G.tic(t, dt);
+    for (const j of jugadores) if (j.robot && G && G.robot && faseA !== 'final' && faseA !== 'sala') G.robot(j, t, NIVELES[nivel]);
+  }
 }
 function desconectar(j, c) { if (j.con !== c) return; j.con = null; j.fuera = Date.now(); if (G && G.seFue) G.seFue(j); avisar(); }
 // una sala sin nadie se cierra a los 5 minutos
-function sobra() { if (teles.size || conectados().length) vacia = 0; else if (!vacia) vacia = ahora(); return vacia && ahora() - vacia > 300; }
+function sobra() { if (teles.size || personas().length) vacia = 0; else if (!vacia) vacia = ahora(); return vacia && ahora() - vacia > 300; }
 return { teles, vista, entrar, mensaje, desconectar, tic, sobra };
 }
 setInterval(() => salas.forEach((s, k) => { try { s.tic(); } catch (e) { console.error(e); } if (s.sobra()) salas.delete(k); }), 33);

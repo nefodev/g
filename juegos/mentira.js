@@ -3,7 +3,7 @@ const { azar, limpio, llano } = require('./_util.js');
 const PREGUNTAS = require('../datos/mentiroso.js');
 const RONDAS = 5, MIN = 2, SEG = { escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
 
-module.exports = { clave: 'mentira', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'mentira', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: RONDAS, robots: true, crear };
 
 function crear(sala) {
   const S = { ronda: 0 };
@@ -57,6 +57,18 @@ function crear(sala) {
       if (m.t === 'mentira') recibirMentira(j, m.texto);
       else if (m.t === 'voto') recibirVoto(j, m.i);
       else if (m.t === 'seguir' && manda && sala.fase === 'revelar') finRevelar();
+    },
+    robot(j, t, h) { // miente con las respuestas falsas del juego y vota con más o menos puntería
+      const m = j.mem, k = sala.fase + S.ronda; if (sala.fase !== 'escribir' && sala.fase !== 'votar') return;
+      if (m.k !== k) { m.k = k; m.cuando = t + (sala.fase === 'escribir' ? 5 : 3) + Math.random() * 7; }
+      if (t < m.cuando) return; m.cuando = t + .5;
+      if (sala.fase === 'escribir' && !S.mentiras.has(j.n)) {
+        const usadas = [...S.mentiras.values()].map(llano), otras = azar(PREGUNTAS.filter(q => q.c === S.q.c && q !== S.q)).slice(0, 4).flatMap(q => q.f);
+        const x = azar(S.q.f).concat(otras).find(f => !usadas.includes(llano(f))); if (x) recibirMentira(j, x);
+      } else if (sala.fase === 'votar' && !S.votos.has(j.n)) {
+        const l = S.ops.map((o, i) => i).filter(i => S.ops[i].de !== j.n), v = S.ops.findIndex(o => o.verdad);
+        recibirVoto(j, Math.random() < .12 + .45 * h ? v : azar(l)[0]);
+      }
     },
     tic() {
       if (sala.fase === 'escribir' || sala.fase === 'votar') { const f = sala.fase; revisar(); if (sala.fase !== f) return sala.avisar(); }

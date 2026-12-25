@@ -9,11 +9,13 @@ const pedidos = process.argv.slice(2).filter(j => TODOS[j]), lista = pedidos.len
 const al = n => Math.floor(Math.random() * n);
 const linea = () => { const p = []; let x = 500, y = 500; for (let i = 0; i < 40; i++) { x = Math.max(0, Math.min(1000, x + al(80) - 40)); y = Math.max(0, Math.min(1000, y + al(80) - 40)); p.push(x, y); } return p; };
 
-function partida(juego, n, sala) {
+const CON_ROBOTS = ['trivia', 'carrera', 'duelo', 'sumo', 'mentira', 'nave']; // una sola persona con 1 y con 5 robots
+
+function partida(juego, n, sala, robots = 0, nivel = 'normal') {
   return new Promise(listo => {
     const mal = new Set(), bots = [], abiertos = [];
     let F = null, ultimo = null;
-    const fin = ok => { clearTimeout(tope); clearInterval(reloj); abiertos.forEach(w => w.close()); listo({ juego, n, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
+    const fin = ok => { clearTimeout(tope); clearInterval(reloj); abiertos.forEach(w => w.close()); listo({ juego, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
     const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, 290000);
     const tv = new WebSocket(`${U}/ws-tv?sala=${sala}`); abiertos.push(tv);
     tv.onmessage = e => {
@@ -30,7 +32,8 @@ function partida(juego, n, sala) {
       w.onmessage = e => {
         const m = JSON.parse(e.data); if (m.t !== 'estado') return;
         const a = b.e, nuevo = !a || ['fase', 'ronda', 'turno', 'ver'].some(k => a[k] !== m[k]), f = m.fase; b.e = m;
-        if (f === 'sala' && m.manda && m.jugadores.length >= n && !b.ya) { b.ya = true; di({ t: 'jugar', juego }); }
+        if (f === 'sala' && m.manda && robots && !b.pidio) { b.pidio = true; di({ t: 'nivel', v: nivel }, 100); for (let k = 0; k < robots; k++) di({ t: 'robot', v: 1 }, 150 + k * 40); }
+        if (f === 'sala' && m.manda && m.jugadores.length >= n + robots && !b.ya) { b.ya = true; di({ t: 'jugar', juego }); }
         if ((m.impostor && (m.lugar || m.rol)) || (m.soyFalso && m.palabra)) mal.add('el celular recibió un secreto ajeno');
         if (['mentira', 'frase'].includes(juego) && f === 'votar' && m.ops.some(o => 'verdad' in o || 'de' in o)) mal.add('se supo el autor antes de votar');
         if (!nuevo) return;
@@ -72,8 +75,8 @@ function partida(juego, n, sala) {
 const srv = spawn(process.execPath, ['servidor.js'], { cwd: raiz, env: { ...process.env, PORT: PUERTO, MAX_IP: 999, MAX_TV_IP: 99 } });
 let errores = ''; srv.stderr.on('data', d => { errores += d; });
 await new Promise(r => srv.stdout.once('data', r));
-const r = await Promise.all(lista.flatMap((j, a) => TODOS[j].map((n, b) => partida(j, n, 'Z' + LETRAS[a] + LETRAS[b] + 'Z'))));
+const r = await Promise.all(lista.flatMap((j, a) => TODOS[j].map((n, b) => partida(j, n, 'Z' + LETRAS[a] + LETRAS[b] + 'Z')).concat(CON_ROBOTS.includes(j) ? [[1, 'dificil'], [5, 'facil']].map(([k, v], b) => partida(j, 1, 'R' + LETRAS[a] + LETRAS[b] + 'R', k, v)) : [])));
 srv.kill();
-r.forEach(x => console.log(`${x.ok ? 'BIEN' : 'MAL '}  ${x.juego} con ${x.n}${x.ok ? '' : '  -> ' + x.mal.join('; ') + ' (fase ' + x.fase + ')'}`));
+r.forEach(x => console.log(`${x.ok ? 'BIEN' : 'MAL '}  ${x.juego} con ${x.n}${x.robots ? ` y ${x.robots} robot${x.robots > 1 ? 's' : ''} (${x.nivel})` : ''}${process.env.PUNTOS ? '  ' + (x.cierre || '') + ' ' + x.puntos : ''}${x.ok ? '' : '  -> ' + x.mal.join('; ') + ' (fase ' + x.fase + ')'}`));
 if (errores) console.log('Errores del servidor:\n' + errores.slice(0, 1500));
 const bien = !errores && r.every(x => x.ok); console.log(bien ? '\nTODO BIEN' : '\nHAY FALLAS'); process.exit(bien ? 0 : 1);
