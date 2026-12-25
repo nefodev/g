@@ -32,7 +32,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Reglas
 
-**Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. La tarima se achica desde los 6 segundos y a los 16 empieza la muerte súbita, así que una ronda nunca pasa de 19. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
+**Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. Una barrera de paja protege el borde: cada uno de sus 8 tramos aguanta 3 golpes (los fuertes valen por 2) y, cuando se rompe, por ahí se puede caer. La tarima se achica desde los 14 segundos y a los 28 empieza la muerte súbita, sin barrera, así que una ronda nunca pasa de 32. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
 
 Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el rayo te hace más rápido y el guante te hace empujar más fuerte.
 
@@ -47,7 +47,7 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 ## Para cambiar cosas
 
 - Preguntas (112, por categoría): `preguntas.js`
-- Rondas, tiempos y poderes: al inicio de `servidor.js`
+- Rondas, tiempos, poderes, peso de los luchadores (`PESO`) y barrera (`BARRERA`): al inicio de `servidor.js`
 - Sonidos: `public/sonido.js`
 
 Incluye qrcode-generator (licencia MIT) y las fuentes Lilita One y Nunito (licencia OFL).

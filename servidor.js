@@ -9,8 +9,11 @@ const MAX = 6, MIN = 2;
 const SUMO_RONDAS = 3, MENTIRA_RONDAS = 5;
 const SEG = { cuenta: 3.5, finRonda: 4, escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
 // Sumo: segundos con la tarima completa, segundos hasta quedar chica y segundos hasta desaparecer
-const TARIMA = { completa: 6, achica: 10, final: 3, chica: .32 };
-const PODERES = { grande: 6, rapido: 6, fuerte: 7 }, CADA_PODER = 4; // duración de cada uno y cada cuánto cae uno nuevo
+const TARIMA = { completa: 14, achica: 14, final: 4, chica: .36 };
+// peso de los luchadores: menos embestida y rebote, y más freno = más pesados
+const PESO = { embiste: 1.35, rebote: .95, extra: .12, freno: 2.6, avance: 3 };
+const BARRERA = { tramos: 8, vida: 3 }; // cada tramo aguanta 3 golpes (los fuertes valen por 2)
+const PODERES = { grande: 6, rapido: 6, fuerte: 7 }, CADA_PODER = 5; // duración de cada uno y cada cuánto cae uno nuevo
 
 /* ---------- dirección de red ---------- */
 function direcciones() {
@@ -168,14 +171,14 @@ function rondaSumo() {
   if (l.length < MIN) { S = { juego: null, fase: 'sala' }; return avisar(); }
   S.ronda++; S.radio = 1; S.ganan = [];
   S.luch = l.map((j, i) => { const a = i / l.length * Math.PI * 2 + Math.PI; return { j, x: Math.cos(a) * .62, y: Math.sin(a) * .62, vx: 0, vy: 0, dx: -Math.cos(a), dy: -Math.sin(a), vivo: true, lista: 0, golpe: 0, poder: null, hasta: 0 }; });
-  S.items = []; S.subita = false; S.proximo = 0;
+  S.barrera = Array(BARRERA.tramos).fill(BARRERA.vida); S.items = []; S.subita = false; S.proximo = 0;
   fase('cuenta', SEG.cuenta); avisar();
 }
 function embestir(j) {
   if (S.juego !== 'sumo' || S.fase !== 'pelea') return;
   const p = S.luch.find(l => l.j === j), t = ahora();
   if (!p || !p.vivo || t < p.lista) return;
-  p.lista = t + 2; const f = p.poder === 'grande' ? 1.45 : 1.7; p.vx += p.dx * f; p.vy += p.dy * f; p.golpe = t + .35;
+  p.lista = t + 2; const f = p.poder === 'grande' ? PESO.embiste * .85 : PESO.embiste; p.vx += p.dx * f; p.vy += p.dy * f; p.golpe = t + .35;
 }
 const radio = p => p.poder === 'grande' ? R * 1.45 : R;
 function poderes(t) { // aparecen, se toman y se acaban
@@ -197,13 +200,14 @@ function poderes(t) { // aparecen, se toman y se acaban
   });
   if (cambio) avisar();
 }
+const tramo = p => Math.floor(((Math.atan2(p.y, p.x) / (Math.PI * 2) + 1) % 1) * BARRERA.tramos) % BARRERA.tramos;
 function paso(dt) {
   const vivos = S.luch.filter(l => l.vivo);
   for (const p of vivos) {
     const { x, y } = p.j, d = Math.hypot(x, y);
     if (d > .15) { p.dx = x / d; p.dy = y / d; }
-    const ac = p.poder === 'rapido' ? 4.2 : 2.9; p.vx += x * ac * dt; p.vy += y * ac * dt;
-    const f = Math.exp(-2.3 * dt); p.vx *= f; p.vy *= f;
+    const ac = p.poder === 'rapido' ? PESO.avance * 1.45 : PESO.avance; p.vx += x * ac * dt; p.vy += y * ac * dt;
+    const f = Math.exp(-PESO.freno * dt); p.vx *= f; p.vy *= f;
     p.x += p.vx * dt; p.y += p.vy * dt;
   }
   for (let i = 0; i < vivos.length; i++) for (let k = i + 1; k < vivos.length; k++) {
@@ -216,12 +220,21 @@ function paso(dt) {
     a.x -= nx * sep * ka; a.y -= ny * sep * ka; b.x += nx * sep * kb; b.y += ny * sep * kb;
     const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
     if (v > 0) { // rebote con un poco de empuje extra para que se sienta
-      const fa = a.poder === 'fuerte', fb = b.poder === 'fuerte', ia = (v + .28) * ka * (fb ? 1.75 : 1) * (fa ? .6 : 1), ib = (v + .28) * kb * (fa ? 1.75 : 1) * (fb ? .6 : 1);
+      const fa = a.poder === 'fuerte', fb = b.poder === 'fuerte', ia = (v * PESO.rebote + PESO.extra) * ka * (fb ? 1.75 : 1) * (fa ? .6 : 1), ib = (v * PESO.rebote + PESO.extra) * kb * (fa ? 1.75 : 1) * (fb ? .6 : 1);
       a.vx -= nx * ia; a.vy -= ny * ia; b.vx += nx * ib; b.vy += ny * ib;
       const t = ahora();
       if (v > .5) S.choque = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, k: (S.choque ? S.choque.k : 0) + 1, v: Math.round(v * 10) / 10 };
       if (v > .5) { if (a.golpe > t) a.vx *= .5, a.vy *= .5; if (b.golpe > t) b.vx *= .5, b.vy *= .5; }
     }
+  }
+  for (const p of vivos) { // la barrera frena, devuelve y se va rompiendo
+    const d = Math.hypot(p.x, p.y), tope = S.radio - radio(p) * .6, i = tramo(p);
+    if (d <= tope || d < 1e-6 || !S.barrera[i]) continue;
+    const nx = p.x / d, ny = p.y / d, v = p.vx * nx + p.vy * ny, t = ahora();
+    p.x = nx * Math.max(0, tope); p.y = ny * Math.max(0, tope);
+    if (v <= 0) continue;
+    p.vx -= nx * v * 1.45; p.vy -= ny * v * 1.45;
+    if (v > .22 && t > (p.choco || 0)) { p.choco = t + .25; S.barrera[i] = Math.max(0, S.barrera[i] - (v > .6 || p.poder === 'grande' ? 2 : 1)); }
   }
   let caen = vivos.filter(p => Math.hypot(p.x, p.y) > S.radio);
   // si caen todos los que quedaban a la vez, gana el que estaba más al centro: así no hay empates
@@ -341,14 +354,14 @@ function tic() {
     else if (S.fase === 'pelea') {
       const e = t - empezo - TARIMA.completa;
       S.radio = e < 0 ? 1 : e < TARIMA.achica ? 1 - (1 - TARIMA.chica) * e / TARIMA.achica : Math.max(0, TARIMA.chica * (1 - (e - TARIMA.achica) / TARIMA.final));
-      if (!S.subita && e >= TARIMA.achica) { S.subita = true; avisar(); }
+      if (!S.subita && e >= TARIMA.achica) { S.subita = true; S.barrera.fill(0); avisar(); }
       if (!S.proximo) S.proximo = t + 2;
       poderes(t);
       for (let i = 0; i < 3 && S.fase === 'pelea'; i++) paso(dt / 3);
     } else if (S.fase === 'finRonda' && vencio) { if (S.ronda >= SUMO_RONDAS) { fase('final'); avisar(); } else rondaSumo(); }
     if (S.luch && S.fase !== 'final') {
       const r = n => Math.round(n * 1000) / 1000;
-      const f = { t: 'cuadro', r: r(S.radio), c: S.choque, a: S.radio < 1 ? 1 : 0, p: S.items.map(o => [o.k, o.tipo, r(o.x), r(o.y)]), l: S.luch.map(p => [p.j.n, r(p.x), r(p.y), p.vivo ? 1 : 0, r(p.dx), r(p.dy), p.golpe > t ? 1 : 0, p.poder || 0]) };
+      const f = { t: 'cuadro', r: r(S.radio), c: S.choque, a: S.radio < 1 ? 1 : 0, b: S.barrera.join(''), p: S.items.map(o => [o.k, o.tipo, r(o.x), r(o.y)]), l: S.luch.map(p => [p.j.n, r(p.x), r(p.y), p.vivo ? 1 : 0, r(p.dx), r(p.dy), p.golpe > t ? 1 : 0, p.poder || 0]) };
       teles.forEach(c => c.enviar(f, true));
     }
   } else if (S.juego === 'mentira') {

@@ -39,6 +39,8 @@ var SON = (function () {
       var t = Date.now(); if (t - ult < 70) return; ult = t; v = Math.min(1, (v || .8) / 2.2);
       nota(170, 0, .16, 'sine', .3 + v * .5, 55); ruido(0, .09, .15 + v * .4, 900 + v * 1500);
     },
+    barrera: function () { ruido(0, .12, .45, 1800); nota(210, 0, .12, 'square', .12, 120); },
+    quiebre: function () { ruido(0, .4, .7, 3200); ruido(.08, .3, .5, 900); nota(150, 0, .3, 'sawtooth', .16, 60); },
     cae: function () { nota(900, 0, .75, 'triangle', .28, 110); ruido(.7, .3, .5, 500); },
     aparece: function () { notas([1175, 1568], .06, .12, 'sine', .14); },
     poder: function () { notas([392, 523, 659, 1047], .06, .16, 'square', .11); },
