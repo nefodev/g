@@ -1,6 +1,6 @@
 // Sonidos de la TV, hechos con el propio navegador (sin archivos). El navegador exige un clic o el botón OK para partir.
 var SON = (function () {
-  var A = window.AudioContext || window.webkitAudioContext, a = null, sale, mudo = false, ruidoB = null, ult = 0;
+  var A = window.AudioContext || window.webkitAudioContext, a = null, sale, mudo = false, ruidoB = null, ult = 0, ultL = 0;
   try { mudo = localStorage.getItem('patio-mudo') === '1'; } catch (e) {}
   function crear() {
     if (a || !A) return;
@@ -53,6 +53,9 @@ var SON = (function () {
     redoble: function () { for (var i = 0; i < 46; i++) ruido(i * .052, .06, .1 + i * .006, 1100); },
     verdad: function () { ruido(0, .5, .3, 6000); notas([784, 988, 1175, 1568], .07, .5, 'triangle', .28); },
     disparo: function () { ruido(0, .22, .9, 5000); nota(220, 0, .18, 'square', .25, 60); },
+    laser: function () { var t = Date.now(); if (t - ultL < 90) return; ultL = t; nota(880, 0, .07, 'square', .035, 420); },
+    explota: function (g) { ruido(0, g ? .8 : .28, g ? .8 : .4, g ? 1400 : 1800); nota(g ? 90 : 140, 0, g ? .6 : .2, 'sine', .4, 40); },
+    metal: function () { nota(1250, 0, .16, 'triangle', .2, 900); nota(1870, 0, .1, 'sine', .1); },
     viento: function () { ruido(0, 2.2, .1, 500); },
     chicle: function () { nota(500, 0, .22, 'sine', .3, 140); ruido(.02, .12, .25, 700); },
     turbo: function () { nota(180, 0, .5, 'sawtooth', .16, 900); },

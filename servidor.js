@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const { ahora, azar, limpio } = require('./juegos/_util.js');
 // cada juego es un archivo de la carpeta juegos (servidor) y otro de public/juegos (pantallas)
-const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista'].map(n => require('./juegos/' + n + '.js'));
+const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista', 'nave'].map(n => require('./juegos/' + n + '.js'));
 
 const PUERTO = Number(process.env.PORT) || 3000;
 const MAX = 6, MIN = 2;
@@ -25,7 +25,7 @@ const urlJugar = () => `http://${forzada || direcciones()[0] || 'localhost'}:${P
 /* ---------- archivos ---------- */
 const ARCHIVOS = {
   '/': ['control.html', 'text/html; charset=utf-8'], '/tv': ['tv.html', 'text/html; charset=utf-8'],
-  '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/sonido.js': ['sonido.js', 'text/javascript; charset=utf-8'], '/dibujo.js': ['dibujo.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
+  '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/sonido.js': ['sonido.js', 'text/javascript; charset=utf-8'], '/palanca.js': ['palanca.js', 'text/javascript; charset=utf-8'], '/dibujo.js': ['dibujo.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
   '/titulo.woff2': ['titulo.woff2', 'font/woff2'], '/texto.woff2': ['texto.woff2', 'font/woff2']
 };
 const TIPOS = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json' };
@@ -111,7 +111,7 @@ function abrirSala(codigo) {
 }
 function crearSala(codigo) {
 const teles = new Set(), usados = {};
-let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0;
+let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null;
 const conectados = () => jugadores.filter(j => j.con);
 const anfitrion = () => conectados()[0];
 
@@ -122,7 +122,7 @@ const sala = {
   vencio: () => hasta > 0 && ahora() >= hasta,
   conectados, todos: () => jugadores, avisar,
   volver() { juego = G = null; faseA = 'sala'; hasta = 0; avisar(); },
-  terminar() { faseA = 'final'; hasta = 0; avisar(); },
+  terminar(c) { faseA = 'final'; hasta = 0; cierre = c || null; avisar(); }, // c = { gano, titulo } en los juegos cooperativos
   cuadro(o) { o.t = 'cuadro'; teles.forEach(c => c.enviar(o, true)); },
   error(j, texto) { if (j.con) j.con.enviar({ t: 'error', texto }); },
   decir(j, o) { if (j.con) j.con.enviar(o); },
@@ -170,6 +170,7 @@ function vista(j) {
   };
   if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, nombre: g.nombre, desc: g.desc, min: g.min }));
   if (G && faseA !== 'final') Object.assign(v, G.vista(j));
+  if (faseA === 'final' && cierre) v.cierre = cierre;
   if (j) { v.yo = j.n; v.manda = j === a; }
   return v;
 }

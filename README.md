@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Nueve juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Diez juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -39,6 +39,8 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 **Duelo de vaqueros**: toca cuando diga "¡FUEGO!". Si te adelantas, pierdes. Todos contra todos (5 duelos si son dos). El tiempo se mide en cada celular. Se puede desenfundar con movimiento si se activa en el celular.
 
 **Completa la frase** (4 rondas, desde 3 jugadores): cada voto da 1 punto y la mejor respuesta, 1 extra. La última ronda vale doble.
+
+**Defensa de la nave** (6 oleadas, cooperativo): todos giran alrededor de la nave con la palanca. Cada uno cambia cuando quiera entre torreta, que dispara, y escudo, que tapa un arco. Los meteoritos de hierro solo se paran con escudo. La nave tiene 10 de vida, y la cápsula verde repara 2 si alguien la recoge. En la última oleada viene un meteorito gigante.
 
 **El impostor** (3 rondas, desde 3 jugadores, mejor desde 4): todos reciben un lugar secreto y un rol, menos el impostor. Conversan hasta 5 minutos y votan. Se vota antes si más de la mitad lo pide. El impostor gana 4 puntos si adivina el lugar y 3 si no lo descubren. Si lo atrapan, 2 puntos a quienes votaron por él y 1 al resto del grupo. Si adivina mal, 2 puntos a cada uno del grupo.
 
