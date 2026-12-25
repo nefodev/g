@@ -28,6 +28,9 @@ const ARCHIVOS = {
   '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/sonido.js': ['sonido.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
   '/titulo.woff2': ['titulo.woff2', 'font/woff2'], '/texto.woff2': ['texto.woff2', 'font/woff2']
 };
+const TIPOS = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json' };
+fs.readdirSync(path.join(__dirname, 'public/marca')).forEach(f => { ARCHIVOS['/marca/' + f] = ['marca/' + f, TIPOS[f.split('.').pop()]]; });
+ARCHIVOS['/favicon.ico'] = ARCHIVOS['/marca/favicon.ico'];
 JUEGOS.forEach(g => { ARCHIVOS['/juegos/' + g.clave + '.js'] = ['juegos/' + g.clave + '.js', 'text/javascript; charset=utf-8']; });
 const servidor = http.createServer((req, res) => {
   const a = ARCHIVOS[req.url.split('?')[0].replace(/(.)\/$/, '$1')];

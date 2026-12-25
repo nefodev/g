@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Patio de Juegos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/marca/icono-apple.png"><link rel="manifest" href="/marca/manifest.webmanifest"><meta name="theme-color" content="#e8442e">
 <style>
 @font-face{font-family:T;src:url(/titulo.woff2)}@font-face{font-family:N;src:url(/texto.woff2)}
 *{box-sizing:border-box;margin:0}
@@ -11,7 +13,7 @@ section{position:absolute;left:0;top:0;width:100%;height:100%;padding:5vh 4vw;di
 section.ver{display:block}
 .caja{background:#fff6e3;border:.6vh solid #2a1420;border-radius:2.4vh}
 /* sala */
-#sala h1{font-size:12vh;color:#fff6e3;text-shadow:0 .9vh 0 #2a1420}
+#sala h1 img{display:block;height:25vh;max-width:52vw}
 #sala p{font-size:3.4vh;color:#fff;margin-top:2vh;width:52vw}
 #qr{position:absolute;right:4vw;top:5vh;width:50vh;padding:2.2vh 2vh 1.6vh;text-align:center}
 #qr canvas{width:35vh;display:block;margin:0 auto;image-rendering:pixelated}#dir{font-size:2.6vh;line-height:1.2;margin-top:1.2vh;word-break:break-all}
@@ -41,7 +43,7 @@ section.ver{display:block}
 #corte{position:absolute;left:30vw;right:30vw;top:40vh;padding:4vh;text-align:center;font-size:3.4vh;display:none}
 </style></head><body>
 <canvas id="lienzo"></canvas>
-<section id="sala"><h1>Patio<br>de Juegos</h1><p id="aviso"></p>
+<section id="sala"><h1><img src="/marca/logo.svg" alt="Patio de Juegos"></h1><p id="aviso"></p>
 <button id="son">Activar sonido (OK)</button><div id="qr" class="caja"><canvas id="cqr"></canvas><div id="dir"></div><div id="cod"></div></div></section>
 <section id="mentira"><div id="cat"></div><h2 id="preg"></h2><canvas id="fig"></canvas><div id="inst"></div><div id="ops"></div></section>
 <section id="fin"><h1 id="campeon"></h1><p>El anfitrión elige en su celular: revancha u otro juego</p></section>

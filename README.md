@@ -57,6 +57,7 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 - Cada juego tiene dos archivos: `juegos/NOMBRE.js` (reglas, tiempos y puntos, al inicio) y `public/juegos/NOMBRE.js` (pantallas de la TV y del celular)
 - Para agregar un juego: crea esos dos archivos y suma su nombre a la lista `JUEGOS` de `servidor.js` y a los `<script>` de `public/tv.html` y `public/control.html`
 - Preguntas y frases: carpeta `datos`
+- Logo e íconos: `public/marca`
 - Sonidos: `public/sonido.js`
 
 Incluye qrcode-generator (licencia MIT) y las fuentes Lilita One y Nunito (licencia OFL).

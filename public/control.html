@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Control · Patio de Juegos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/marca/icono-apple.png"><link rel="manifest" href="/marca/manifest.webmanifest"><meta name="theme-color" content="#e8442e">
 <style>
 @font-face{font-family:T;src:url(/titulo.woff2)}@font-face{font-family:N;src:url(/texto.woff2)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -60,11 +62,12 @@ function centro(){var d=el('div',null,'medio');[].slice.call(arguments).forEach(
 function yo(){return E.jugadores.filter(function(j){return j.n===E.yo})[0]||{nombre:'',puntos:0,n:0}}
 function nom(n){var j=E.jugadores.filter(function(x){return x.n===n})[0];return j?j.nombre:'?'}
 function foto(o){var k=el('canvas',null,'retrato');requestAnimationFrame(function(){retrato(k,E.yo,o)});return k}
+function marca(){var h=el('h1'),i=el('img');i.src='/marca/logo.svg';i.alt='Patio de Juegos';i.style.cssText='width:100%;max-width:330px;height:auto';h.appendChild(i);return h}
 function chica(k){k.style.width=k.style.height='104px';return k}
 function pedirNombre(aviso){clave='nombre';$('cab').style.display='none';
   var f=el('form'),i=el('input');i.id='nombre';i.setAttribute('aria-label','Tu nombre');var s=el('input'),er=el('p',typeof aviso==='string'?aviso:'');s.id='codigo';s.maxLength=4;s.placeholder='CÓDIGO';s.setAttribute('aria-label','Código de la sala');s.autocomplete='off';s.setAttribute('autocapitalize','characters');s.value=sala;er.id='error';er.setAttribute('role','alert');i.maxLength=12;i.placeholder='Tu nombre';i.autocomplete='off';i.value=lee('patio-nombre')||'';
   var b=el('button','Entrar');f.appendChild(s);f.appendChild(i);f.appendChild(er);f.appendChild(b);f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala});i.blur()};
-  var d=centro(el('h1','Patio de Juegos'),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
+  var d=centro(marca(),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
 var hechos={},ultimo=null;
 var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,yo:yo,E:function(){return E},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
   campo:function(id,txt,max){var i=el('input');i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
