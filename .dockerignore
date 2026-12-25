@@ -6,3 +6,5 @@ node_modules
 
 scripts
 caddy
+pruebas
+*.txt

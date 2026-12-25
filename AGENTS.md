@@ -1,0 +1,56 @@
+# Contexto para asistentes de IA (y personas) que trabajen en Patio de Juegos
+
+## Qué es
+Plataforma de juegos de grupo, de 2 a 6 jugadores. La TV abre `/tv` y muestra el juego; cada celular es un control. Todos entran a la misma web y se juntan con un código de 4 letras o un QR. Dirección: `g.nefo.cl`. **Este repositorio es público**: nunca subir claves, direcciones IP ni datos del servidor.
+
+## Cómo trabaja el dueño
+- Escribe en español (Chile). Respuestas claras, sin jerga; comandos exactos.
+- Cambio nuevo: hacerlo en una rama, probarlo, mostrar **capturas de la TV y del celular** y subir a `main` **solo con su «sí»**.
+- Le gustan las tablas para comparar y una recomendación clara (★).
+
+## Cómo está armado
+Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola copia del contenedor, y al actualizar se cortan las partidas.
+
+| Pieza | Qué es |
+|---|---|
+| `servidor.js` | Archivos, WebSocket propio, salas, jugadores, límites por conexión. No tiene reglas de juegos |
+| `juegos/NOMBRE.js` | Reglas de cada juego. Tiempos y puntos en constantes al inicio |
+| `juegos/_util.js`, `_dibujo.js` | Funciones compartidas |
+| `datos/` | Preguntas, frases, lugares y palabras |
+| `public/tv.html`, `public/control.html` | Base de la TV y del celular |
+| `public/juegos/NOMBRE.js` | Las dos pantallas de cada juego: `JUEGO('clave', { tv, control })` |
+| `public/arte.js`, `sonido.js`, `dibujo.js`, `palanca.js` | Personajes, sonidos hechos con el navegador, pizarra y palanca |
+| `scripts/`, `caddy/` | Instalación y actualización en el VPS (Docker, Caddy compartido, red `proxy`) |
+
+### Agregar un juego
+1. `juegos/x.js` exporta `{ clave, nombre, desc, min, rondas, crear(sala) }`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue? }`.
+2. `public/juegos/x.js` con `tv(T)` y `control(K)`.
+3. Sumar la clave a `JUEGOS` en `servidor.js` y el `<script>` en `tv.html` y `control.html`.
+4. Sumarlo a `TODOS` en `pruebas/jugar.mjs` y describirlo en `README.md`.
+
+De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el estado a todos), `cuadro(o)` (solo a la TV, 30 por segundo), `terminar({ gano, titulo })`, `volver()`, `conectados()`, `saca(clave, lista)` (sin repetir).
+
+## Reglas que no hay que romper
+- **Secretos**: `vista(j)` arma lo que ve cada uno (`j` nulo = TV). Nunca mandar a la TV ni a otro celular algo que todavía es secreto; no basta con ocultarlo en pantalla.
+- **Mensajes de los celulares**: son datos sin confianza. Validar tipo y rango; el servidor decide siempre.
+- **Texto de los jugadores**: con `textContent` o canvas, nunca como HTML.
+- **TV antiguas**: el código de `public/` es ES5 (sin `=>`, `let`, `?.`). Nada de servicios externos: fuentes y librerías van en el repositorio.
+- **Celular**: todo botón debe alcanzarse en 360×560. Lo que se arrastra lleva `touch-action: none`; el resto debe poder deslizarse.
+- La pantalla del celular se redibuja solo si cambia `clave()`: así no se borra lo escrito ni se suelta la palanca.
+- El sonido exige un toque en la TV, y la pantalla encendida y el movimiento exigen https.
+- Marcas y personajes conocidos no: los dibujos son propios y las melodías, de dominio público.
+
+## Probar antes de subir
+```
+node pruebas/basura.mjs     # 25 segundos
+node pruebas/jugar.mjs      # unos 4 minutos; también acepta nombres de juegos
+```
+Las dos deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
+
+## Decisiones del dueño
+- Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
+- Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
+
+## Pendiente
+- Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave, duración de El impostor.
+- Ideas: modo torneo, partidas cortas o largas, tarimas distintas en Sumo, última ronda doble en El mentiroso.
