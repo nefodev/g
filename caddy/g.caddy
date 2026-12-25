@@ -1,0 +1,15 @@
+# Patio de Juegos: sitio para el Caddy compartido del servidor (Caddy en Docker, red «proxy»).
+# Lo copia scripts/instalar.sh a la carpeta de sitios de Caddy. Caddy deja pasar WebSocket sin configurar nada más.
+g.nefo.cl {
+	import registro
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	reverse_proxy nefo-g:3000
+}

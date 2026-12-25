@@ -4,47 +4,22 @@ Dos juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un contro
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
-1. En el DNS de `nefo.cl`, crea un registro A llamado `g` que apunte a la IP del VPS.
+1. En el DNS de `nefo.cl`, crea un registro A llamado `g` con la IP del VPS.
 2. En el VPS:
 
    ```
+   cd /opt/stacks
    git clone https://github.com/nefodev/g.git
    cd g
-   docker compose up -d --build
+   bash scripts/instalar.sh
    ```
 
-3. En el proxy del servidor, publica `g.nefo.cl` hacia `http://nefo-g:3000`, con HTTPS y WebSocket activado.
-
-El contenedor usa la red externa `proxy` y no abre puertos en el servidor.
+El instalador levanta el contenedor `nefo-g` en la red `proxy`, crea `~/proxy/sitios/g.caddy`, valida y recarga Caddy. Si Caddy no acepta el sitio, deshace el cambio.
 
 Para actualizar cuando haya cambios (corta las partidas en curso):
 
 ```
-git pull && docker compose up -d --build
-```
-
-### Configuración del proxy
-
-Nginx Proxy Manager: un "Proxy Host" con dominio `g.nefo.cl`, esquema `http`, host `nefo-g`, puerto `3000` y "Websockets Support" activado.
-
-Caddy (dentro de la red `proxy`):
-
-```
-g.nefo.cl {
-  reverse_proxy nefo-g:3000
-}
-```
-
-Nginx (dentro de la red `proxy`), en el bloque `server` de `g.nefo.cl`:
-
-```
-location / {
-  proxy_pass http://nefo-g:3000;
-  proxy_http_version 1.1;
-  proxy_set_header Upgrade $http_upgrade;
-  proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
-}
+cd /opt/stacks/g && bash scripts/actualizar.sh
 ```
 
 Las salas viven en la memoria: usa una sola copia del contenedor.
