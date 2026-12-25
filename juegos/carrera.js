@@ -1,7 +1,7 @@
 // Carrera de caracoles: alterna izquierda y derecha lo más rápido posible. Con energía llena, turbo o chicle.
-const { azar } = require('./_util.js');
-const MIN = 2, RONDAS = 3, SEG = { cuenta: 3.5, finRonda: 5.5, maximo: 75, cierre: 9 };
+const MIN = 2, RONDAS = 5, SEG = { cuenta: 3.5, finRonda: 5.5, maximo: 75, cierre: 9 };
 const FISICA = { empuje: .0165, freno: 2.5, turbo: 1.7, turboSeg: 2.6, chicleSeg: 1.4, inmune: 3, energia: 22, colaza: .55 };
+const TOQUES = { porSeg: 22, juntos: 6 }; // tope de toques; deja pasar varios juntos, porque el wifi a veces los entrega así
 const PUNTOS = [5, 3, 2, 1, 0, 0];
 
 module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: RONDAS, robots: true, crear };
@@ -13,7 +13,7 @@ function crear(sala) {
     const l = sala.conectados();
     if (l.length < MIN) return sala.volver();
     S.ronda++; S.llegaron = []; S.tiros = []; S.lugares = null;
-    S.c = l.map(j => ({ j, x: 0, v: 0, lado: '', ult: 0, e: 0, turbo: 0, pegado: 0, inmune: 0 }));
+    S.c = l.map(j => ({ j, x: 0, v: 0, lado: '', cupo: TOQUES.juntos, e: 0, turbo: 0, pegado: 0, inmune: 0 }));
     sala.pasar('cuenta', SEG.cuenta); sala.avisar();
   }
   const orden = () => [...S.llegaron, ...S.c.filter(c => !S.llegaron.includes(c)).sort((a, b) => b.x - a.x)];
@@ -28,8 +28,8 @@ function crear(sala) {
       if (sala.fase !== 'corre') return;
       const c = S.c.find(x => x.j === j); if (!c || c.x >= 1) return;
       if (m.t === 'paso') {
-        if ((m.l !== 'i' && m.l !== 'd') || m.l === c.lado || reloj - c.ult < .04 || c.pegado > reloj) return;
-        c.lado = m.l; c.ult = reloj;
+        if ((m.l !== 'i' && m.l !== 'd') || m.l === c.lado || c.cupo < 1 || c.pegado > reloj) return;
+        c.lado = m.l; c.cupo--;
         const punta = Math.max(...S.c.map(o => o.x));
         c.v += FISICA.empuje * (c.turbo > reloj ? FISICA.turbo : 1) * (1 + (punta - c.x) * FISICA.colaza); // el que va atrás recibe una ayudita
         if (c.e < FISICA.energia && ++c.e === FISICA.energia) sala.avisar();
@@ -47,6 +47,7 @@ function crear(sala) {
       if (sala.fase === 'cuenta' && sala.vencio()) { sala.pasar('corre', SEG.maximo); sala.avisar(); }
       else if (sala.fase === 'corre') {
         for (const c of S.c) {
+          c.cupo = Math.min(TOQUES.juntos, c.cupo + TOQUES.porSeg * dt);
           if (c.x >= 1) continue;
           c.v *= Math.exp(-FISICA.freno * (c.pegado > t ? 5 : 1) * dt); c.x = Math.min(1, c.x + c.v * dt);
           if (c.x >= 1) { S.llegaron.push(c); if (S.llegaron.length === 1) sala.pasar('corre', SEG.cierre); sala.avisar(); }
@@ -54,7 +55,7 @@ function crear(sala) {
         let cambio = false;
         S.tiros = S.tiros.filter(o => {
           if (o.llega > t) return true;
-          const b = S.c.find(c => c.j.n === o.a); if (b && b.x < 1) { b.pegado = t + FISICA.chicleSeg; b.inmune = b.pegado + FISICA.inmune; b.turbo = 0; cambio = true; setTimeout(() => { if (sala.fase === 'corre') sala.avisar(); }, FISICA.chicleSeg * 1000 + 40); }
+          const b = S.c.find(c => c.j.n === o.a); if (b && b.x < 1) { b.pegado = t + FISICA.chicleSeg; b.inmune = b.pegado + FISICA.inmune; b.turbo = 0; b.lado = ''; cambio = true; setTimeout(() => { if (sala.fase === 'corre') sala.avisar(); }, FISICA.chicleSeg * 1000 + 40); }
           return false;
         });
         if (cambio) sala.avisar();

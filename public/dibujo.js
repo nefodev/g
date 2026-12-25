@@ -24,7 +24,7 @@ function pizarra(K, o) {
   function manda() { if (pend.length) { K.di({ t: 'trazo', k: kk, c: col, g: gr, p: pend.splice(0, 300) }); } }
   function punto(e) {
     var q = k.getBoundingClientRect(), x = Math.max(0, Math.min(1000, Math.round((e.clientX - q.left) / q.width * 1000))), y = Math.max(0, Math.min(1000, Math.round((e.clientY - q.top) / q.height * 1000))), p = act[2], n = p.length;
-    if (n && Math.abs(p[n - 2] - x) + Math.abs(p[n - 1] - y) < 7) return;
+    if (n && Math.abs(p[n - 2] - x) + Math.abs(p[n - 1] - y) < 10) return;
     p.push(x, y); pend.push(x, y);
   }
   k.onpointerdown = function (e) { e.preventDefault(); if (dedo !== null || (o.uno && d.length)) return; dedo = e.pointerId; try { k.setPointerCapture(dedo); } catch (_) {} kk++; act = [col, gr, []]; d.push(act); punto(e); todo(); };

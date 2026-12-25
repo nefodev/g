@@ -2,16 +2,16 @@
 JUEGO('artista', {
   tv: function (T) {
     var c = T.c, W, H;
-    function taller(t) {
+    function taller() {
       c.fillStyle = '#2f7f86'; c.fillRect(0, 0, W, H); c.fillStyle = '#2a747b'; for (var i = 0; i < 10; i += 2) c.fillRect(i * W / 10, 0, W / 10, H * .8);
       c.fillStyle = '#a8622f'; c.fillRect(0, H * .8, W, H * .2); c.fillStyle = '#95552a'; for (i = 0; i < 9; i++) c.fillRect(0, H * (.8 + i * .045), W, H * .004);
       if (T.E().orden.length < 5) [['#ffc928', .06, .22], ['#e8442e', .92, .28]].forEach(function (q) { var x = q[1] * W, y = q[2] * H, s = H * .075; c.fillStyle = '#fff6e3'; c.strokeStyle = TINTA; c.lineWidth = H * .006; c.beginPath(); c.rect(x - s, y - s, s * 2, s * 2); c.fill(); c.stroke(); c.fillStyle = q[0]; c.beginPath(); c.arc(x, y, s * .55, 0, 7); c.fill(); c.stroke(); });
     }
     return {
       titulo: 'Artista falsificador', reloj: ['turno', 'votar', 'ultima'],
-      fase: function (E) { T.borraCuadro(); },
+      fase: function () { T.borraCuadro(); },
       dibuja: function (t) {
-        W = T.W(); H = T.H(); var E = T.E(), F = T.F(), f = E.fase, r = E.res, w = H * .6, x = W / 2 - w / 2, y = H * .2; taller(t);
+        W = T.W(); H = T.H(); var E = T.E(), F = T.F(), f = E.fase, r = E.res, w = H * .6, x = W / 2 - w / 2, y = H * .2; taller();
         c.lineCap = 'round'; [[TINTA, .034], ['#c98f5a', .022]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = H * q[1]; c.beginPath(); c.moveTo(W / 2 - w * .3, H * .16); c.lineTo(W / 2 - w * .5, H * .93); c.moveTo(W / 2 + w * .3, H * .16); c.lineTo(W / 2 + w * .5, H * .93); c.stroke(); });
         c.fillStyle = '#fff'; c.strokeStyle = TINTA; c.lineWidth = H * .01; c.beginPath(); c.rect(x, y, w, w); c.fill(); c.save(); c.clip();
         E.dib.forEach(function (s) { trazo(c, s[1], x, y, w, COLORES[s[0]], 14); });

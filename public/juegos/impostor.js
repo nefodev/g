@@ -36,7 +36,7 @@ JUEGO('impostor', {
     }
     return {
       clave: function (E) { return [E.miVoto, E.apuro, E.impostor, E.lugar].join('|'); },
-      pinta: function (antes) {
+      pinta: function () {
         var E = K.E(), f = E.fase, r = E.res, d;
         if (E.juegan.indexOf(E.yo) < 0) return K.pon(K.centro(K.foto(), el('h2', 'Entras en la próxima ronda'), el('p', 'Mientras, mira y escucha.')));
         if (f === 'reparto') { adivina = false; K.vibra([60, 60, 60]); return K.pon(el('h2', 'Tu carta secreta'), el('p', 'Que nadie más la vea.'), carta(E)); }

@@ -46,7 +46,7 @@ JUEGO('trivia', {
     var el = K.el, IDEAS = ['¿Cuál es mi comida favorita?', '¿Qué me da más miedo?', '¿Qué quería ser cuando chico?', '¿Qué talento oculto tengo?', '¿Qué fue lo último que rompí?', '¿Qué canción canto en la ducha?', '¿Qué comida no soporto?', '¿Qué hice el fin de semana?'], idea = Math.floor(Math.random() * 8);
     function trampa(E) {
       if (E.lista) return K.pon(K.centro(K.foto(), el('h2', '¡Trampa lista!'), el('p', 'Esperando a los demás…'), saltar(E)));
-      var f = el('form'), p = K.campo('tp', 'Tu pregunta', 90), v = K.campo('tv', 'Respuesta correcta', 30), a = K.campo('ta', 'Respuesta falsa', 30), b = K.campo('tb', 'Otra falsa (opcional)', 30), c = K.campo('tc', 'Otra falsa (opcional)', 30), id = K.boton('Dame una idea', function () { p.value = IDEAS[idea++ % IDEAS.length]; v.focus(); }, 'poco');
+      var f = el('form'), p = K.campo('tp', 'Tu pregunta', 90), v = K.campo('tv', 'Respuesta correcta', 30), a = K.campo('ta', 'Respuesta falsa', 30), b = K.campo('tb', 'Otra falsa (opcional)', 30), c = K.campo('tc', 'Otra falsa (opcional)', 30), id = K.boton('Dame una idea', function () { p.value = IDEAS[idea++ % IDEAS.length]; p.oninput(); v.focus(); }, 'poco');
       id.type = 'button'; v.style.background = '#d8f5e3';
       [p, id, v, a, b, c, K.error(), el('button', 'Enviar pregunta')].forEach(function (x) { f.appendChild(x); });
       f.onsubmit = function (e) { e.preventDefault(); K.$('error').textContent = ''; K.di({ t: 'trampa', p: p.value, v: v.value, f: [a.value, b.value, c.value] }); };

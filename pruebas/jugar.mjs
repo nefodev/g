@@ -17,13 +17,19 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
     let F = null, ultimo = null;
     const fin = ok => { clearTimeout(tope); clearInterval(reloj); abiertos.forEach(w => w.close()); listo({ juego, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
     const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, 290000);
+    const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'] }, visto = new Set(); // lo que debe pasar al menos una vez
+    const mira = m => {
+      if (juego === 'sumo' && m.l.some(l => l[6])) visto.add('embestir');
+      if (juego === 'carrera') { if (m.l.some(l => l[3])) visto.add('usar el turbo'); if (m.o.length) visto.add('tirar chicle'); }
+      if (juego === 'nave') { if (m.b.length) visto.add('disparar'); if (m.e.some(e => e[1] === 'escudo')) visto.add('cubrir con el escudo'); }
+    };
     const tv = new WebSocket(`${U}/ws-tv?sala=${sala}`); abiertos.push(tv);
     tv.onmessage = e => {
-      const m = JSON.parse(e.data); if (m.t === 'cuadro') { F = m; return; } if (m.t !== 'estado') return; ultimo = m;
+      const m = JSON.parse(e.data); if (m.t === 'cuadro') { F = m; mira(m); return; } if (m.t !== 'estado') return; ultimo = m;
       const texto = JSON.stringify(m); // la TV la ven todos: no puede recibir secretos antes de tiempo
       if (!['resultado', 'ultima'].includes(m.fase) && /"(imp|falso|soyFalso|impostor|palabra|lugar|rol)":/.test(texto)) mal.add('la TV recibió un secreto en ' + m.fase);
       if (juego === 'trivia' && m.fase !== 'solucion' && 'ok' in m) mal.add('la TV recibió la respuesta antes');
-      if (m.fase === 'final') fin(true);
+      if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x)).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
     };
     for (let i = 0; i < n; i++) {
       const w = new WebSocket(U + '/ws'), b = { w, i, e: null }; bots.push(b); abiertos.push(w);

@@ -1,14 +1,14 @@
 // Carrera de caracoles: pantalla de la TV y botones del celular
 JUEGO('carrera', {
   tv: function (T) {
-    var c = T.c, W, H, suave = {}, tiros = {}, pego = {};
+    var c = T.c, W, H, suave = {}, tiros = {}, pego = {}, turbo = {};
     function pasto() {
       c.fillStyle = '#6bb04a'; c.fillRect(0, 0, W, H); c.fillStyle = '#5da23f'; for (var i = 0; i < 12; i += 2) c.fillRect(i * W / 12, 0, W / 12, H);
       [[.03, .15], [.97, .3], [.025, .55], [.975, .72], [.5, .13], [.75, .875], [.2, .88]].forEach(function (q, k) { var x = q[0] * W, y = q[1] * H, s = H * .014; for (var a = 0; a < 5; a++) { c.fillStyle = k % 2 ? '#fff6e3' : '#ffd1e8'; c.beginPath(); c.arc(x + Math.cos(a * 1.257) * s, y + Math.sin(a * 1.257) * s, s * .7, 0, 7); c.fill(); } c.fillStyle = '#ffc928'; c.beginPath(); c.arc(x, y, s * .6, 0, 7); c.fill(); });
     }
     return {
       titulo: 'Carrera de caracoles',
-      fase: function (E) { if (E.fase === 'cuenta') { suave = {}; tiros = {}; pego = {}; T.borraCuadro(); } },
+      fase: function (E) { if (E.fase === 'cuenta') { suave = {}; tiros = {}; pego = {}; turbo = {}; T.borraCuadro(); } },
       dibuja: function (t, dt) {
         W = T.W(); H = T.H(); var E = T.E(), F = T.F(), f = E.fase, r = T.resta(t); pasto();
         var n = E.corren.length, y0 = H * .165, alto = H * .68 / n, xa = W * .13, xb = W * .86, s = Math.min(alto * .3, H * .075), pos = {}, k = 1 - Math.exp(-dt * 14);
@@ -21,6 +21,7 @@ JUEGO('carrera', {
           c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(xa - s, y + s * .06); c.lineTo(x, y - s * .1); c.lineTo(x, y + s * .16); c.closePath(); c.fill();
           c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(x, y + s * .05, s * 1.6, s * .2, 0, 0, 7); c.fill();
           if (p[3]) { c.fillStyle = '#ffc928'; c.strokeStyle = '#e8442e'; c.lineWidth = s * .12; c.beginPath(); c.moveTo(x - s * 1.2, y - s * .9); c.lineTo(x - s * (2.6 + Math.sin(t * 40) * .4), y - s * .5); c.lineTo(x - s * 1.2, y - s * .15); c.fill(); c.stroke(); }
+          if (p[3] && !turbo[id]) SON.turbo(); turbo[id] = p[3];
           caracol(c, x, y, s, COLORES[id], { t: t, v: Math.min(1, p[2] * 14), pegado: p[4] });
           if (p[4]) { chicle(c, x + s * .1, y - s * .05, s * .95); if (!pego[id]) { pego[id] = 1; SON.chicle(); } } else pego[id] = 0;
           T.nombre(j.nombre + (p[5] && f !== 'cuenta' ? ' · ' + p[5] + '°' : ''), Math.max(x, W * .1), y - s * 2.15, Math.min(H * .032, alto * .24));

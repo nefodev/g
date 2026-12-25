@@ -17,7 +17,7 @@ section.ver{display:block}
 #sala p{font-size:3.4vh;color:#fff;margin-top:2vh;width:52vw}
 #qr{position:absolute;right:4vw;top:5vh;width:50vh;padding:2.2vh 2vh 1.6vh;text-align:center}
 #qr canvas{width:35vh;display:block;margin:0 auto;image-rendering:pixelated}#dir{font-size:2.6vh;line-height:1.2;margin-top:1.2vh;word-break:break-all}
-#cod{font:10vh/1 T,sans-serif;letter-spacing:1vh;margin-right:-1vh}#sc{font-size:2.6vh}
+#cod{font:10vh/1 T,sans-serif;letter-spacing:1vh;margin-right:-1vh}
 /* barra */
 #barra{position:absolute;left:3vw;right:3vw;top:3vh;display:none;color:#fff6e3;font-family:T;font-size:4.4vh;justify-content:space-between;text-shadow:0 .4vh 0 #2a1420}
 #barra.ver{display:flex}
@@ -65,7 +65,7 @@ function ficha(n){var f=nodo('span','ficha',jug(n).nombre);f.style.background=CO
 function qr(u){if(u===qrUrl)return;qrUrl=u;var q=qrcode(0,'M');q.addData(u);q.make();var n=q.getModuleCount(),k=$('cqr'),z=8;k.width=k.height=(n+4)*z;var x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.width);x.fillStyle='#000';for(var a=0;a<n;a++)for(var b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((b+2)*z,(a+2)*z,z,z);$('dir').textContent='Entra a '+u.replace(/^https?:\/\//,'').replace(/\/\?.*/,'')+' con el código';$('cod').textContent=E.sala}
 function pintar(){
   anotaRobots(E.jugadores);
-  var f=E.fase,s=E.juego;
+  var f=E.fase;
   $('sala').className=f==='sala'?'ver':'';$('mentira').className=G&&G.panel&&f!=='sala'&&f!=='final'?'ver':'';$('fin').className=f==='final'?'ver':'';
   var jugando=f!=='sala'&&f!=='final';$('barra').className=jugando?'ver':'';$('puntos').className=jugando?'ver'+(E.jugadores.length>4?' muchos':''):'';
   if(jugando){var ti=G.titulo;$('titulo').textContent=(typeof ti==='function'?ti(E):ti+' · ronda '+E.ronda+' de '+E.rondas)+' · sala '+E.sala}
@@ -98,7 +98,7 @@ function dohyo(cx,cy,rx,ry,alto){ // tarima de greda con borde de paja
 }
 function nombre(t,x,y,z){c.font=z+'px N,sans-serif';c.textAlign='center';c.lineWidth=z*.28;c.lineJoin='round';c.strokeStyle=TINTA;c.strokeText(t,x,y);c.fillStyle='#fff';c.fillText(t,x,y)}
 function fila(t,orden,final){ // luchadores parados en la sala o en el podio
-  var n=orden.length,cx=W/2,cy=H*.86;rayos(cx,H*.6,t);dohyo(cx,H*.84,W*.47,H*.13,H*.06);
+  var n=orden.length,cx=W/2;rayos(cx,H*.6,t);dohyo(cx,H*.84,W*.47,H*.13,H*.06);
   var max=Math.max.apply(null,orden.map(function(j){return j.puntos}).concat(1));
   orden.forEach(function(j,i){if(llegada[j.n]==null)llegada[j.n]=t;var e=Math.min(1,(t-llegada[j.n])*2),x=cx+(i-(n-1)/2)*W*(final?.15:.14),s=H*.075,gana=final&&(E.cierre?E.cierre.gano:j.puntos===max&&max>0),y=H*.88-(1-e)*(1-e)*H-(gana?Math.abs(Math.sin(t*4+i))*H*.07:0);
     if(gana)s*=1.25;
@@ -134,7 +134,6 @@ function unir(){var w=new WebSocket(location.protocol.replace('http','ws')+'//'+
   w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
     if(m.t==='cuadro')F=m;else{G=elegido(m.juego);if(m.fase!==E.fase||m.ronda!==E.ronda){desde=performance.now()/1000;if(G&&G.fase&&m.fase!=='final')G.fase(m)}if(m.fase!==E.fase||m.ronda!==E.ronda||m.ver!==E.ver||m.turno!==E.turno)llego=performance.now()/1000;suena(E,m);E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
   w.onclose=function(){$('corte').style.display='block';setTimeout(unir,1500)}}
-setInterval(function(){if(E.jugadores.length&&con&&con.readyState===1)con.send('{"t":"vivo"}')},60000); // evita que el hosting gratis se duerma jugando
 unir();requestAnimationFrame(cuadro);
 })();
 </script></body></html>

@@ -4,7 +4,7 @@ const preguntas = [
   ['Animales', '¿Cuántas patas tiene una araña?', '8', '6', '10', '12'],
   ['Animales', '¿Qué animal es el más grande del mundo?', 'Ballena azul', 'Elefante africano', 'Tiburón ballena', 'Jirafa'],
   ['Animales', '¿Qué come principalmente un oso panda?', 'Bambú', 'Pescado', 'Miel', 'Hormigas'],
-  ['Animales', '¿Cuál de estos mamíferos puede volar?', 'Murciélago', 'Pingüino', 'Ardilla', 'Topo'],
+  ['Animales', '¿Cuál de estos mamíferos puede volar?', 'Murciélago', 'Zorro', 'Ardilla', 'Topo'],
   ['Animales', '¿Cómo se llama la cría de la vaca?', 'Ternero', 'Potrillo', 'Cordero', 'Cabrito'],
   ['Animales', '¿Cuántos corazones tiene un pulpo?', '3', '1', '2', '8'],
   ['Animales', '¿Qué animal cambia de color para comunicarse y camuflarse?', 'Camaleón', 'Iguana', 'Tortuga', 'Sapo'],
@@ -73,7 +73,7 @@ const preguntas = [
   ['Números', '¿Cuánto es 7 por 8?', '56', '54', '48', '64'],
   ['Números', '¿Cuántos lados tiene un hexágono?', '6', '5', '7', '8'],
   ['Números', '¿Cuántos días tiene un año bisiesto?', '366', '365', '364', '360'],
-  ['Números', '¿Qué número romano es la X?', '10', '5', '50', '100'],
+  ['Números', '¿Qué número es la X en números romanos?', '10', '5', '50', '100'],
   ['Números', '¿Cuántos segundos hay en una hora?', '3.600', '600', '6.000', '1.440'],
   ['Números', '¿Cuánto es la mitad de la mitad de 100?', '25', '50', '20', '10']
 ];

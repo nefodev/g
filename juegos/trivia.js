@@ -2,7 +2,7 @@
 const { ahora, azar, limpio, llano } = require('./_util.js');
 const D = require('../datos/trivia.js');
 const MIN = 2, SEG = { leer: 3.2, responder: 14, solucion: 6, trampa: 110 };
-const PLAN = ['texto', 'bandera', 'texto', 'melodia', 'texto', 'cuenta', 'texto', 'texto'];
+const PLAN = ['texto', 'bandera', 'texto', 'melodia', 'texto', 'cuenta', 'texto', 'bandera', 'texto', 'melodia', 'texto', 'texto'];
 
 module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Responde rápido y engaña al resto', min: MIN, rondas: PLAN.length, robots: true, crear };
 

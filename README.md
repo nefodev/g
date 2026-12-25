@@ -36,11 +36,11 @@ Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con
 
 ## Reglas
 
-**Trivia rápida** (8 preguntas): la TV muestra la pregunta y cada celular, 4 botones de colores. Acertar da entre 500 y 1.000 puntos según la rapidez. Hay preguntas de texto, banderas, melodías (solo si el sonido de la TV está activado) y contar estrellas. Al final cada jugador escribe una pregunta trampa y gana 400 puntos por cada persona que se equivoque.
+**Trivia rápida** (12 preguntas): la TV muestra la pregunta y cada celular, 4 botones de colores. Acertar da entre 500 y 1.000 puntos según la rapidez. Hay preguntas de texto, banderas, melodías (solo si el sonido de la TV está activado) y contar estrellas. Al final cada jugador escribe una pregunta trampa y gana 400 puntos por cada persona que se equivoque.
 
-**Carrera de caracoles** (3 carreras): alterna Izq y Der lo más rápido posible. Al llenar la barra eliges turbo o lanzarle un chicle al rival mejor ubicado. Puntos por lugar: 5, 3, 2 y 1.
+**Carrera de caracoles** (5 carreras): alterna Izq y Der lo más rápido posible. Al llenar la barra eliges turbo o lanzarle un chicle al rival mejor ubicado. Puntos por lugar: 5, 3, 2 y 1.
 
-**Duelo de vaqueros**: toca cuando diga "¡FUEGO!". Si te adelantas, pierdes. Todos contra todos (5 duelos si son dos). El tiempo se mide en cada celular. Se puede desenfundar con movimiento si se activa en el celular.
+**Duelo de vaqueros**: toca cuando diga "¡FUEGO!". Si te adelantas, pierdes. Todos contra todos (al menos 10 duelos). El tiempo se mide en cada celular. Se puede desenfundar con movimiento si se activa en el celular.
 
 **Completa la frase** (4 rondas, desde 3 jugadores): cada voto da 1 punto y la mejor respuesta, 1 extra. La última ronda vale doble.
 
@@ -48,11 +48,11 @@ Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con
 
 **El impostor** (3 rondas, desde 3 jugadores, mejor desde 4): todos reciben un lugar secreto y un rol, menos el impostor. Conversan hasta 5 minutos y votan. Se vota antes si más de la mitad lo pide. El impostor gana 4 puntos si adivina el lugar y 3 si no lo descubren. Si lo atrapan, 2 puntos a quienes votaron por él y 1 al resto del grupo. Si adivina mal, 2 puntos a cada uno del grupo.
 
-**Teléfono descompuesto** (desde 3 jugadores, mejor desde 4): cada uno escribe una frase, otro la dibuja en 45 segundos, el siguiente adivina el dibujo, y así. Al final la TV muestra cada cuaderno y se vota por la mejor hoja (1 punto por voto).
+**Teléfono descompuesto** (desde 3 jugadores, mejor desde 4): cada uno escribe una frase, otro la dibuja en 60 segundos, el siguiente adivina el dibujo, y así. Al final la TV muestra cada cuaderno y se vota por la mejor hoja (1 punto por voto).
 
 **Artista falsificador** (3 rondas, desde 3 jugadores, mejor desde 4): entre todos hacen un dibujo, un trazo por turno y dos vueltas. Uno no sabe la palabra. Si no lo descubren gana 3 puntos. Si lo descubren puede adivinar la palabra: si acierta gana 2 y el grupo 1; si no, el grupo gana 2.
 
-**Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. Una barrera de paja protege el borde: cada uno de sus 8 tramos aguanta 3 golpes (los fuertes valen por 2) y, cuando se rompe, por ahí se puede caer. La tarima se achica desde los 14 segundos y a los 28 empieza la muerte súbita, sin barrera, así que una ronda nunca pasa de 32. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
+**Sumo** (5 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. Una barrera de paja protege el borde: cada uno de sus 8 tramos aguanta 3 golpes (los fuertes valen por 2) y, cuando se rompe, por ahí se puede caer. La tarima se achica desde los 14 segundos y a los 28 empieza la muerte súbita, sin barrera, así que una ronda nunca pasa de 32. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
 
 Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el rayo te hace más rápido y el guante te hace empujar más fuerte.
 

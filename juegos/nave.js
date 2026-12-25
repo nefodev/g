@@ -1,8 +1,8 @@
 // Defensa de la nave: todos juntos contra los meteoritos. Cada jugador gira alrededor de la nave como torreta o como escudo.
 const MIN = 2, SEG = { cuenta: 4, pausa: 4.5 };
 const VIDA = 10, OLEADAS = 6;
-// dificultad: meteoritos de base y por oleada, y velocidad de base y por oleada
-const DUREZA = { base: 6, suma: 4.2, vel: .14, velSuma: .026 };
+// dificultad: meteoritos de base y por oleada, velocidad de base y por oleada, y cuánto crece la cantidad con más jugadores
+const DUREZA = { base: 6, suma: 3, vel: .12, velSuma: .018, equipo: .85, porJugador: .17 };
 const NAVE = .15, ORBITA = .29, ESCUDO = { radio: .37, arco: .38, pausa: .45 }; // medidas: la pantalla va de -1,6 a 1,6 y de -0,9 a 0,9
 const GIRO = { torreta: 4.2, escudo: 3.4 }, CADENCIA = .24, BALA = 1.9, CAMBIO = .5;
 // hp: disparos que aguanta; dano: vida que quita; el de hierro solo se para con escudo
@@ -23,7 +23,7 @@ function crear(sala) {
   function oleada() {
     const l = sala.conectados(); if (l.length < MIN) return sala.volver();
     S.ola++; l.forEach((j, i) => piloto(j, i, l.length));
-    const o = S.ola, n = l.length, cuantos = Math.round((DUREZA.base + DUREZA.suma * o) * (.5 + .4 * n)), cola = [];
+    const o = S.ola, n = l.length, cuantos = Math.round((DUREZA.base + DUREZA.suma * o) * (DUREZA.equipo + DUREZA.porJugador * n)), cola = [];
     for (let i = 0; i < cuantos; i++) { const z = Math.random(); cola.push(o >= 2 && z < .1 + .02 * o ? 'hierro' : o >= 2 && z < .24 + .05 * o ? 'grande' : 'roca'); }
     if (o >= 2 && !cola.includes('hierro')) cola[Math.floor(cola.length / 2)] = 'hierro';
     if (o % 2 === 0) cola.splice(Math.floor(cola.length * .6), 0, 'reparo');

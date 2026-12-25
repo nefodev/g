@@ -2,7 +2,7 @@
 const { azar, limpio } = require('./_util.js');
 const Dibujo = require('./_dibujo.js');
 const IDEAS = require('../datos/ideas.js');
-const MIN = 3, SEG = { frase: 60, dibujar: 45, adivinar: 40, texto: 4.2, dibujo: 6.5, votar: 25, aplauso: 5 };
+const MIN = 3, SEG = { frase: 60, dibujar: 60, adivinar: 40, texto: 4.2, dibujo: 6.5, votar: 25, aplauso: 5 };
 
 module.exports = { clave: 'telefono', nombre: 'Teléfono descompuesto', desc: 'Dibuja, adivina y ríanse del resultado', min: MIN, rondas: 0, crear };
 
@@ -51,7 +51,7 @@ function crear(sala) {
         else if (m.t === 'miDibujo') sala.decir(j, { t: 'dibujo', d: d.trazos });
         else if (m.t === 'listo') { if (!d.trazos.length) return sala.error(j, 'Dibuja algo primero.'); S.listos.add(j.n); sala.avisar(); }
       } else if (m.t === 'voto' && f === 'votar') {
-        const h = S.libros[S.album][m.i]; if (!h || h.de === j.n || S.votos.has(j.n)) return;
+        const h = Number.isInteger(m.i) && S.libros[S.album][m.i]; if (!h || h.de === j.n || S.votos.has(j.n)) return;
         S.votos.set(j.n, m.i); sala.avisar();
       } else if (m.t === 'seguir' && manda && f === 'muestra') avanza();
     },

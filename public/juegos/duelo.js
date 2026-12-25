@@ -5,7 +5,7 @@ JUEGO('duelo', {
     function cactus(x, y, s) {
       c.lineCap = 'round'; [[TINTA, s * .5], ['#3f8f4f', s * .36]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - s * 2.2); c.moveTo(x, y - s * .9); c.quadraticCurveTo(x - s * .8, y - s * .9, x - s * .8, y - s * 1.6); c.moveTo(x, y - s * .7); c.quadraticCurveTo(x + s * .75, y - s * .7, x + s * .75, y - s * 1.3); c.stroke(); });
     }
-    function desierto(t) {
+    function desierto() {
       c.fillStyle = '#ffb14a'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffc56b'; c.fillRect(0, H * .3, W, H * .4);
       c.fillStyle = '#fff0b8'; c.beginPath(); c.arc(W * .5, H * .42, H * .17, 0, 7); c.fill();
       function mesa(x, w, h, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, H * .62); c.lineTo(x + w * .14, H * .62 - h); c.lineTo(x + w * .82, H * .62 - h); c.lineTo(x + w, H * .62); c.fill(); }
@@ -22,7 +22,7 @@ JUEGO('duelo', {
     return {
       titulo: function (E) { return 'Duelo de vaqueros · duelo ' + E.ronda + ' de ' + E.rondas; },
       dibuja: function (t) {
-        W = T.W(); H = T.H(); var E = T.E(), f = E.fase, d = T.desde(t), r = E.res; desierto(t);
+        W = T.W(); H = T.H(); var E = T.E(), f = E.fase, d = T.desde(t), r = E.res; desierto();
         if (f === 'fuego' && d < .18) { c.fillStyle = 'rgba(255,246,227,.75)'; c.fillRect(0, 0, W, H); }
         if (f === 'quietos') { var rx = W * 1.1 - (d * W * .28) % (W * 1.3); c.save(); c.translate(rx, H * .8 - Math.abs(Math.sin(d * 4)) * H * .04); c.rotate(-d * 5); c.strokeStyle = '#8a5a2b'; c.lineWidth = H * .006; for (var i = 0; i < 6; i++) { c.beginPath(); c.ellipse(0, 0, H * .035, H * (.01 + i * .005), i * .6, 0, 7); c.stroke(); } c.restore(); }
         E.par.forEach(function (n, i) {

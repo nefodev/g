@@ -20,7 +20,7 @@ button:active{transform:translateY(5px);box-shadow:0 1px 0 #2a1420}button:disabl
 header button{width:auto;margin:0 0 0 12px;padding:5px 10px;font:800 14px N,sans-serif;border-width:3px;border-radius:10px;box-shadow:none;background:#fff}header button.seguro{background:#e8442e;color:#fff}button.juego{padding:11px 14px;margin-top:11px}
 button small{display:block;font:800 16px/1.3 N,sans-serif;margin-top:4px}
 button.claro{background:#fff6e3}button.poco{background:none;border:0;box-shadow:none;color:#fff;font:800 16px N,sans-serif;text-decoration:underline}
-button.voto{font:800 20px/1.25 N,sans-serif;background:#fff6e3}button.elegida{background:#ffc928}
+button.voto{font:800 20px/1.25 N,sans-serif;background:#fff6e3}
 button:focus-visible,input:focus{outline:4px solid #fff}
 input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:4px solid #2a1420;border-radius:16px;background:#fff;color:#2a1420;-webkit-user-select:text;user-select:text}
 .retrato{width:190px;height:200px;display:block;margin:0 auto 10px}
@@ -81,11 +81,11 @@ function pedirNombre(aviso){clave='nombre';$('cab').style.display='none';
   var f=el('form'),i=el('input');i.id='nombre';i.setAttribute('aria-label','Tu nombre');var s=el('input'),er=el('p',typeof aviso==='string'?aviso:'');s.id='codigo';s.maxLength=4;s.placeholder='CÓDIGO';s.setAttribute('aria-label','Código de la sala');s.autocomplete='off';s.setAttribute('autocapitalize','characters');s.value=sala;er.id='error';er.setAttribute('role','alert');i.maxLength=12;i.placeholder='Tu nombre';i.autocomplete='off';i.value=lee('patio-nombre')||'';
   var b=el('button','Entrar');f.appendChild(s);f.appendChild(i);f.appendChild(er);f.appendChild(b);f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala});i.blur()};
   var d=centro(marca(),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
-var hechos={},ultimo=null,version='';
+var hechos={},ultimo=null,version='',borrador={};
 var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,yo:yo,E:function(){return E},repinta:function(){clave='';pintar()},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
-  campo:function(id,txt,max){var i=el('input');i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
+  campo:function(id,txt,max){var i=el('input'),k=[E.juego,E.fase,E.ronda].join();if(borrador.k!==k)borrador={k:k};i.value=borrador[id]||'';i.oninput=function(){borrador[id]=i.value};i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
 function elegido(c){if(!hechos[c])hechos[c]=JUEGOS[c].control(K);return hechos[c]}
-function elegir(otra){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
+function elegir(){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
   d.className='menu';E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',E.jugadores.some(function(j){return j.robot})&&!g.robots?'Solo entre personas':hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min||(!g.robots&&E.jugadores.some(function(j){return j.robot}));d.appendChild(b)});
   var caja=el('div'),nr=E.jugadores.filter(function(j){return j.robot}).length,fila=el('div',null,'robots'),me=boton('−',function(){di({t:'robot',v:-1})}),ma=boton('+',function(){di({t:'robot',v:1})}),NV={facil:'Fácil',normal:'Normal',dificil:'Difícil'},OR=['facil','normal','dificil'];
   me.setAttribute('aria-label','Sacar un robot');ma.setAttribute('aria-label','Agregar un robot');me.disabled=!nr;ma.disabled=E.jugadores.length>=6;
@@ -100,10 +100,10 @@ function pintar(){
   var G=E.juego&&f!=='sala'&&f!=='final'?elegido(E.juego):null,k=[f,E.juego,E.ronda,E.manda].join();
   if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(E.juego==='sumo'||E.juego==='nave'?'':k):k}
   else k+=E.nivel+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
-  if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
+  if(!G)borrador={};if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
   if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego y puede agregar robots desde su celular.'),salir()));
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=E.cierre?E.cierre.gano:j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);
-    return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir(1):el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
+    return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir():el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   G.pinta(antes);
 }
 function salir(){return boton('Salir o cambiar nombre',function(){di({t:'salir'})},'poco')}

@@ -34,7 +34,7 @@ JUEGO('nave', {
         c.fillStyle = TINTA; c.fillRect(x - r, y - r * 1.4, r * 2, r * .18); c.fillStyle = '#e8442e'; c.fillRect(x - r * .96, y - r * 1.37, r * 1.92 * hp, r * .12);
       }
     }
-    function pod(n, a, esc, t) {
+    function pod(n, a, esc) {
       var x = X(Math.cos(a) * .29), y = Y(Math.sin(a) * .29), r = U * .045, col = COLORES[n]; c.lineJoin = c.lineCap = 'round';
       if (esc) { var baja = esc === 2; c.strokeStyle = col; c.globalAlpha = baja ? .1 : .35; c.lineWidth = U * .075; c.beginPath(); c.arc(X(0), Y(0), U * .37, a - .36, a + .36); c.stroke(); c.globalAlpha = baja ? .3 : 1; c.strokeStyle = TINTA; c.lineWidth = U * .036; c.beginPath(); c.arc(X(0), Y(0), U * .38, a - .38, a + .38); c.stroke(); c.strokeStyle = col; c.lineWidth = U * .022; c.beginPath(); c.arc(X(0), Y(0), U * .38, a - .38, a + .38); c.stroke(); c.globalAlpha = 1; }
       c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = TINTA; c.lineWidth = r * .22; if (!esc) { c.fillStyle = '#cfd6ff'; c.beginPath(); c.rect(r * .4, -r * .3, r * 1.35, r * .6); c.fill(); c.stroke(); } c.fillStyle = col; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke(); c.restore();
@@ -55,7 +55,7 @@ JUEGO('nave', {
           F.b.forEach(function (b) { if (!pos[b[0]]) SON.laser(); var q = suaviza(b[0], b[2], b[3], k); c.strokeStyle = COLORES[b[1]]; c.lineWidth = U * .02; c.lineCap = 'round'; c.beginPath(); c.moveTo(X(q.x), Y(q.y)); c.lineTo(X(q.x - Math.cos(b[4]) * .05), Y(q.y - Math.sin(b[4]) * .05)); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = U * .008; c.stroke(); });
           F.m.forEach(function (m) { var q = suaviza(m[0], m[2], m[3], k); roca(m[1], m[0], X(q.x), Y(q.y), m[4], t); });
           for (i in pos) if (!pos[i].u) delete pos[i];
-          F.p.forEach(function (p) { var a = ang[p[0]]; if (a == null) a = p[1]; a += Math.atan2(Math.sin(p[1] - a), Math.cos(p[1] - a)) * k; ang[p[0]] = a; pod(p[0], a, p[2], t); });
+          F.p.forEach(function (p) { var a = ang[p[0]]; if (a == null) a = p[1]; a += Math.atan2(Math.sin(p[1] - a), Math.cos(p[1] - a)) * k; ang[p[0]] = a; pod(p[0], a, p[2]); });
           F.e.forEach(function (e) {
             if (e[0] <= visto) return; visto = e[0]; var g = e[1]; efectos.push({ g: g, x: e[2], y: e[3], n: e[4], v: 0 });
             if (g === 'pum') SON.explota(); else if (g === 'gran') { SON.explota(1); sacude = 1; } else if (g === 'escudo' || g === 'rebota') SON.metal(); else if (g === 'reparo') SON.poder(); else if (g === 'choque') { SON.explota(1); sacude = 1; flash = 1; }

@@ -10,6 +10,7 @@ module.exports = { clave: 'artista', nombre: 'Artista falsificador', desc: 'Todo
 function crear(sala) {
   const S = { ronda: 0, fueron: [] };
   const jug = n => sala.todos().find(j => j.n === n);
+  const ausente = j => !j || (!j.con && Date.now() - j.fuera > 5000); // un corte breve no hace perder el turno
   function ronda() {
     const l = sala.conectados(); if (l.length < MIN) return sala.volver();
     let c = l.filter(j => !S.fueron.includes(j.n)); if (!c.length) { S.fueron = []; c = l; }
@@ -21,7 +22,7 @@ function crear(sala) {
   }
   function turno() {
     if (S.actual && S.actual.trazos.length) S.hechos.push([quien(), S.actual.trazos[0][2]]);
-    do S.turno++; while (S.turno < S.orden.length * VUELTAS && !(jug(S.orden[S.turno % S.orden.length]) || {}).con);
+    do S.turno++; while (S.turno < S.orden.length * VUELTAS && ausente(jug(quien())));
     S.actual = null;
     if (S.turno >= S.orden.length * VUELTAS) { sala.pasar('votar', SEG.votar); return sala.avisar(); }
     S.actual = Dibujo.nuevo(); sala.pasar('turno', SEG.turno); sala.avisar();
@@ -46,20 +47,20 @@ function crear(sala) {
     mensaje(j, m, manda) {
       if (m.t === 'seguir' && manda && sala.fase === 'resultado') return seguir();
       if (sala.fase === 'turno' && j.n === quien()) {
-        if (m.t === 'trazo' && (!S.actual.trazos.length || S.actual.k === m.k)) { S.actual.k = m.k; if (S.actual.recibe({ ...m, c: 0, g: 8 })) S.nuevo = true; } // un solo trazo por turno
+        if (m.t === 'trazo') { if (S.actual.k !== m.k) { S.actual = Dibujo.nuevo(); S.actual.k = m.k; } if (S.actual.recibe({ ...m, c: 0, g: 8 })) S.nuevo = true; } // un solo trazo por turno
         else if (m.t === 'borra') { S.actual = Dibujo.nuevo(); S.nuevo = true; }
         else if (m.t === 'listo') { if (!S.actual.trazos.length) return sala.error(j, 'Haz tu trazo primero.'); turno(); }
       } else if (m.t === 'voto' && sala.fase === 'votar' && S.orden.includes(j.n) && S.orden.includes(m.n) && m.n !== j.n && !S.votos.has(j.n)) { S.votos.set(j.n, m.n); sala.avisar(); }
-      else if (m.t === 'adivina' && sala.fase === 'ultima' && j.n === S.falso && S.opciones[m.i]) fin(S.opciones[m.i] === S.palabra ? 'adivino' : 'fallo', S.opciones[m.i]);
+      else if (m.t === 'adivina' && sala.fase === 'ultima' && j.n === S.falso && Number.isInteger(m.i) && S.opciones[m.i]) fin(S.opciones[m.i] === S.palabra ? 'adivino' : 'fallo', S.opciones[m.i]);
     },
     tic() {
       const f = sala.fase;
       if (f === 'turno') {
         if (S.nuevo) { S.nuevo = false; sala.cuadro({ n: quien(), p: (S.actual.trazos[0] || [0, 0, []])[2] }); }
-        const j = jug(quien()); if (sala.vencio() || !j || !j.con) turno();
+        if (sala.vencio() || ausente(jug(quien()))) turno();
       } else if (f === 'reparto') { if (sala.vencio()) turno(); }
       else if (f === 'votar') { if (sala.vencio() || sala.conectados().filter(j => S.orden.includes(j.n)).every(j => S.votos.has(j.n))) contar(); }
-      else if (f === 'ultima') { const j = jug(S.falso); if (sala.vencio() || !j || !j.con) fin('fallo'); }
+      else if (f === 'ultima') { if (sala.vencio() || ausente(jug(S.falso))) fin('fallo'); }
       else if (f === 'resultado' && sala.vencio()) seguir();
     },
     vista(j) {

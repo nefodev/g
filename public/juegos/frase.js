@@ -5,7 +5,7 @@ JUEGO('frase', {
       titulo: function (E) { return 'Completa la frase · ronda ' + E.ronda + ' de ' + E.rondas + (E.doble ? ' · ¡vale doble!' : ''); },
       panel: true, fondo: ['#2456a6', '#1f4c95'], reloj: ['escribir', 'votar'],
       pintar: function (E) {
-        var f = E.fase, max = 0, o = T.panel({ preg: E.frase.replace(/_+/, '______'), inst: f === 'escribir' ? 'Escribe en tu celular la respuesta más graciosa' : f === 'votar' ? '¿Cuál es la mejor? Vota en tu celular' : !E.ops.length ? 'Nadie escribió nada…' : '' });
+        var f = E.fase, o = T.panel({ preg: E.frase.replace(/_+/, '______'), inst: f === 'escribir' ? 'Escribe en tu celular la respuesta más graciosa' : f === 'votar' ? '¿Cuál es la mejor? Vota en tu celular' : !E.ops.length ? 'Nadie escribió nada…' : '' });
         if (f === 'escribir') return;
         E.ops.slice().sort(function (a, b) { return f === 'resultado' ? b.votos.length - a.votos.length : 0; }).forEach(function (x) {
           var d = T.nodo('div', 'caja op' + (f === 'resultado' ? (x.mejor ? ' si' : x.votos.length ? '' : ' nada') : ''), x.texto);

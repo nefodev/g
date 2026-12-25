@@ -1,6 +1,6 @@
 // Sumo: empuja a los demás fuera de la tarima. Gana el último en pie.
 const { ahora, azar } = require('./_util.js');
-const RONDAS = 3, MIN = 2, SEG = { cuenta: 3.5, finRonda: 4 };
+const RONDAS = 5, MIN = 2, SEG = { cuenta: 3.5, finRonda: 4 };
 // Sumo: segundos con la tarima completa, segundos hasta quedar chica y segundos hasta desaparecer
 const TARIMA = { completa: 14, achica: 14, final: 4, chica: .36 };
 // peso de los luchadores: menos embestida y rebote, y más freno = más pesados
@@ -23,10 +23,10 @@ function crear(sala) {
     sala.pasar('cuenta', SEG.cuenta); sala.avisar();
   }
   function embestir(j) {
-    if (S.juego !== 'sumo' || sala.fase !== 'pelea') return;
+    if (sala.fase !== 'pelea') return;
     const p = S.luch.find(l => l.j === j), t = ahora();
     if (!p || !p.vivo || t < p.lista) return;
-    p.lista = t + 2; const f = p.poder === 'grande' ? PESO.embiste * .85 : PESO.embiste; p.vx += p.dx * f; p.vy += p.dy * f; p.golpe = t + .35;
+    p.lista = t + 1.8; const f = p.poder === 'grande' ? PESO.embiste * .85 : PESO.embiste; p.vx += p.dx * f; p.vy += p.dy * f; p.golpe = t + .35;
   }
   const radio = p => p.poder === 'grande' ? R * 1.45 : R;
   function poderes(t) { // aparecen, se toman y se acaban

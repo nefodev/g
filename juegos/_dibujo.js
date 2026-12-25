@@ -1,5 +1,5 @@
 // Un dibujo es una lista de trazos: [color, grosor, [x, y, x, y, ...]] con coordenadas de 0 a 1000
-const COLORES = 9, MAX = 5000; // números por dibujo
+const COLORES = 9, MAX = 16000; // números por dibujo
 function nuevo() {
   const t = []; let n = 0, ult = null;
   return {

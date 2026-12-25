@@ -40,7 +40,7 @@ function crear(sala) {
     mensaje(j, m, manda) {
       if (m.t === 'seguir' && manda && sala.fase === 'resultado') return seguir();
       if (!juega(j)) return;
-      if (m.t === 'adivina' && j.n === S.imp && (sala.fase === 'charla' || sala.fase === 'votar') && S.lista[m.i]) {
+      if (m.t === 'adivina' && j.n === S.imp && (sala.fase === 'charla' || sala.fase === 'votar') && Number.isInteger(m.i) && S.lista[m.i]) {
         return fin(S.lista[m.i] === S.lugar.lugar ? 'adivino' : 'fallo', { dijo: S.lista[m.i] });
       }
       if (m.t === 'apura' && sala.fase === 'charla') {

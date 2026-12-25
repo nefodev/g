@@ -27,7 +27,7 @@ JUEGO('mentira', {
         var preg=el('h2',E.pregunta.replace(/_+/,'______'));
         if(f==='escribir'){
           if(E.miMentira)return pon(centro(foto(),el('h2','Tu mentira: “'+E.miMentira+'”'),el('p','Esperando a los demás…')));
-          var fo=el('form'),i=el('input'),b=el('button','Enviar mentira'),er=el('p');i.id='mentira';i.maxLength=40;i.placeholder='Tu respuesta falsa';i.autocomplete='off';er.id='error';er.setAttribute('role','alert');
+          var fo=el('form'),i=K.campo('mentira','Tu respuesta falsa',40),b=el('button','Enviar mentira'),er=K.error();
           fo.appendChild(i);fo.appendChild(er);fo.appendChild(b);fo.onsubmit=function(e){e.preventDefault();er.textContent='';di({t:'mentira',texto:i.value})};
           vibra(60);return pon(el('p',E.categoria),preg,el('p','Inventa algo que los demás se crean.'),fo)}
         if(f==='votar'){
