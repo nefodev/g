@@ -28,7 +28,7 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
       const m = JSON.parse(e.data); if (m.t === 'cuadro') { F = m; mira(m); return; } if (m.t !== 'estado') return; ultimo = m;
       const texto = JSON.stringify(m); // la TV la ven todos: no puede recibir secretos antes de tiempo
       if (!['resultado', 'ultima'].includes(m.fase) && /"(imp|falso|soyFalso|impostor|palabra|lugar|rol)":/.test(texto)) mal.add('la TV recibió un secreto en ' + m.fase);
-      if (juego === 'trivia' && m.fase !== 'solucion' && 'ok' in m) mal.add('la TV recibió la respuesta antes');
+      if (juego === 'trivia' && m.fase !== 'solucion' && ('ok' in m || 'fuera' in m)) mal.add('la TV recibió la respuesta antes');
       if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x)).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
     };
     for (let i = 0; i < n; i++) {
@@ -44,6 +44,8 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
         if (['mentira', 'frase'].includes(juego) && f === 'votar' && m.ops.some(o => 'verdad' in o || 'de' in o)) mal.add('se supo el autor antes de votar');
         if (!nuevo) return;
         const otros = (m.orden || m.juegan || m.jugadores.map(j => j.n)).filter(x => x !== m.yo), otro = otros[al(otros.length)], opcion = l => l[al(l.length)].i;
+        if (f === 'tema' && m.temas) { b.i % 2 && di({ t: 'tema', i: 'length' }, 50); di({ t: 'tema', i: m.turnos || n + robots < 6 ? m.temas[al(m.temas.length - 1)][0] : 1 }); }
+        if (f === 'responder' && m.comodin && al(3) === 0) di({ t: 'comodin' }, 60);
         if (f === 'responder' && m.autor !== m.yo) di({ t: 'resp', i: al(m.nOps) });
         if (f === 'trampa') di({ t: 'trampa', p: 'Pregunta de ' + i, v: 'sí', f: ['no', 'tal vez'] });
         if (f === 'escribir') di(juego === 'frase' ? { t: 'frase', texto: 'broma ' + i } : { t: 'mentira', texto: `mentira ${i} ${m.ronda}` });

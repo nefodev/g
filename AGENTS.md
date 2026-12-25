@@ -16,6 +16,7 @@ Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola 
 | `servidor.js` | Archivos, WebSocket propio, salas, jugadores, límites por conexión. No tiene reglas de juegos |
 | `juegos/NOMBRE.js` | Reglas de cada juego. Tiempos y puntos en constantes al inicio |
 | `juegos/_util.js`, `_dibujo.js` | Funciones compartidas |
+| `juegos/_desafios.js` | Desafíos de la trivia creados al azar (figuras: `figura()` en `public/juegos/trivia.js`) |
 | `datos/` | Preguntas, frases, lugares y palabras |
 | `public/tv.html`, `public/control.html` | Base de la TV y del celular |
 | `public/juegos/NOMBRE.js` | Las dos pantallas de cada juego: `JUEGO('clave', { tv, control })` |
@@ -48,16 +49,18 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 
 ## Probar antes de subir
 ```
+node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
 node pruebas/basura.mjs     # 25 segundos
 node pruebas/jugar.mjs      # unos 4 minutos; también acepta nombres de juegos
 ```
 `jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
-Las dos deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
+Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
 
 ## Decisiones del dueño
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
 - Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane más o menos la mitad de las veces, con 2 o con 6.
+- Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
 - Robots en seis juegos; Completa la frase, El impostor, Teléfono descompuesto y Artista falsificador quedan solo entre personas (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 

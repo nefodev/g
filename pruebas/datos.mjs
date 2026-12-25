@@ -1,0 +1,19 @@
+// Revisa los datos de la trivia y de El mentiroso: formato, repetidas y respuestas iguales. Uso: node pruebas/datos.mjs
+import { createRequire } from 'node:module';
+const pide = createRequire(import.meta.url), { llano } = pide('../juegos/_util.js'), mal = [];
+const temas = pide('../datos/trivia-preguntas.js'), verdad = pide('../datos/trivia-verdad.js'), { banderas, melodias, palabras } = pide('../datos/trivia.js'), mentiras = pide('../datos/mentiroso.js');
+const crudo = t => t.trim().toLowerCase();
+const repetidas = (l, de) => l.filter((x, i) => l.indexOf(x) !== i).forEach(x => mal.push(`${de}, repetida: ${x}`));
+for (const t of temas) for (const q of t.preguntas) {
+  if (q.length !== 5 || q.some(x => !x)) mal.push(`${t.nombre}, deben ser una pregunta y 4 respuestas: ${q.join(' | ')}`);
+  else if (new Set(q.slice(1).map(crudo)).size !== 4) mal.push(`${t.nombre}, respuestas iguales: ${q[0]}`);
+  if (q[0].length > 110 || q.slice(1).some(x => x.length > 36)) mal.push(`${t.nombre}, muy larga para la TV: ${q.join(' | ')}`);
+}
+repetidas(temas.flatMap(t => t.preguntas.map(q => crudo(q[0]))), 'trivia');
+for (const v of verdad) if (v.length !== 2 || !['V', 'F'].includes(v[1])) mal.push('verdadero o falso: ' + v.join(' | '));
+repetidas(verdad.map(v => crudo(v[0])), 'verdadero o falso');
+repetidas(banderas.map(b => b.pais), 'banderas'); repetidas(banderas.map(b => JSON.stringify(b.d)), 'banderas iguales'); repetidas(melodias.map(m => m.nombre), 'melodías');
+for (const g of palabras) { if (g.length < 4 || g.some(p => p.length !== g[0].length || !/^[A-ZÑ]+$/.test(p))) mal.push('palabras de distinto largo: ' + g); repetidas(g.map(p => [...p].sort().join('')), 'palabras con las mismas letras'); }
+for (const q of mentiras) { const v = [q.v, ...(q.tambien || [])].map(llano); if (!q.p.includes('____') || q.f.length !== 3 || new Set(q.f.map(llano)).size !== 3 || q.f.some(f => v.includes(llano(f)))) mal.push('El mentiroso: ' + q.p); }
+console.log(`Trivia: ${temas.reduce((s, t) => s + t.preguntas.length, 0)} preguntas en ${temas.length} temas, ${verdad.length} de verdadero o falso, ${banderas.length} banderas y ${melodias.length} melodías. El mentiroso: ${mentiras.length}.`);
+mal.forEach(m => console.log('MAL  ' + m)); console.log(mal.length ? 'HAY FALLAS' : 'TODO BIEN'); process.exit(mal.length ? 1 : 0);
