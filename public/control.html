@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Control · Patio de Juegos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:T;src:url(/titulo.woff2)}@font-face{font-family:N;src:url(/texto.woff2)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:#e8442e;color:#2a1420;font:800 18px/1.35 N,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#todo{min-height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+h1,h2,button{font-family:T,Impact,sans-serif;font-weight:400;line-height:1.08}
+h1{font-size:44px;color:#fff6e3}h2{font-size:28px;color:#fff6e3}p{color:#fff;margin-top:8px}
+header{display:none;align-items:center;margin-bottom:14px;padding:6px 12px;background:#fff6e3;border:4px solid #2a1420;border-radius:16px}
+header i{width:22px;height:22px;border-radius:50%;border:3px solid #2a1420;margin-right:9px;flex:none}header b{margin-left:auto;white-space:nowrap;padding-left:10px}
+main{flex:1;display:flex;flex-direction:column}
+.medio{margin:auto 0;text-align:center}
+button{width:100%;font-size:24px;padding:15px 16px;margin-top:12px;border:4px solid #2a1420;border-radius:18px;background:#ffc928;color:#2a1420;box-shadow:0 6px 0 #2a1420;text-align:center}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 #2a1420}button:disabled{opacity:.5}
+button small{display:block;font:800 16px/1.3 N,sans-serif;margin-top:4px}
+button.claro{background:#fff6e3}button.poco{background:none;border:0;box-shadow:none;color:#fff;font:800 16px N,sans-serif;text-decoration:underline}
+button.voto{font:800 20px/1.25 N,sans-serif;background:#fff6e3}button.elegida{background:#ffc928}
+button:focus-visible,input:focus{outline:4px solid #fff}
+input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:4px solid #2a1420;border-radius:16px;background:#fff;color:#2a1420;-webkit-user-select:text;user-select:text}
+.retrato{width:190px;height:200px;display:block;margin:0 auto 10px}
+#codigo{text-align:center;text-transform:uppercase;font:400 38px T,sans-serif;letter-spacing:8px;padding:8px}#codigo::placeholder{letter-spacing:2px;opacity:.35}
+#error{min-height:26px;color:#fff;background:none;margin-top:10px}
+/* sumo */
+#zona{flex:1;min-height:240px;position:relative;touch-action:none;border:4px solid #2a1420;border-radius:26px;background:#d9a45c;overflow:hidden}
+#base,#perilla{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#base{width:190px;height:190px;left:50%;top:50%;background:#e9b872;border:10px solid #f6dfa4}
+#perilla{width:88px;height:88px;left:50%;top:50%;border:4px solid #2a1420}
+#emb{font-size:34px;padding:26px;touch-action:none;position:relative;overflow:hidden}
+#pelea{flex:1;display:flex;flex-direction:column}
+@media(orientation:landscape) and (max-height:520px){#pelea{flex-direction:row}#zona{min-height:0;margin-right:14px}#emb{width:34%;margin:0}.retrato{width:120px;height:120px}}
+</style></head><body><div id="todo"><header id="cab"><i></i><span></span><b></b></header><main id="m"></main></div>
+<script src="/arte.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},M=$('m'),E=null,w=null,clave='',bloqueo='',mem={};
+function lee(k){try{return localStorage.getItem(k)}catch(e){return mem[k]}}function guarda(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+var id=lee('patio-id');if(!id){id=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);guarda('patio-id',id)}
+var sala=((location.search.match(/sala=([a-z]{4})/i)||[])[1]||lee('patio-sala')||'').toUpperCase();if(location.search)try{guarda('patio-sala',sala);history.replaceState(null,'','/')}catch(e){}
+function di(o){if(w&&w.readyState===1)w.send(JSON.stringify(o))}
+function vibra(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function el(tag,txt,cl){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e}
+function pon(){M.textContent='';[].slice.call(arguments).forEach(function(x){if(x)M.appendChild(x)})}
+function boton(txt,fn,cl,chico){var b=el('button',txt,cl);if(chico)b.appendChild(el('small',chico));b.onclick=fn;return b}
+function centro(){var d=el('div',null,'medio');[].slice.call(arguments).forEach(function(x){if(x)d.appendChild(x)});return d}
+function yo(){return E.jugadores.filter(function(j){return j.n===E.yo})[0]||{nombre:'',puntos:0,n:0}}
+function nom(n){var j=E.jugadores.filter(function(x){return x.n===n})[0];return j?j.nombre:'?'}
+function foto(o){var k=el('canvas',null,'retrato');requestAnimationFrame(function(){retrato(k,E.yo,o)});return k}
+function pedirNombre(aviso){clave='nombre';$('cab').style.display='none';
+  var f=el('form'),i=el('input');i.id='nombre';i.setAttribute('aria-label','Tu nombre');var s=el('input'),er=el('p',typeof aviso==='string'?aviso:'');s.id='codigo';s.maxLength=4;s.placeholder='CÓDIGO';s.setAttribute('aria-label','Código de la sala');s.autocomplete='off';s.setAttribute('autocapitalize','characters');s.value=sala;er.id='error';er.setAttribute('role','alert');i.maxLength=12;i.placeholder='Tu nombre';i.autocomplete='off';i.value=lee('patio-nombre')||'';
+  var b=el('button','Entrar');f.appendChild(s);f.appendChild(i);f.appendChild(er);f.appendChild(b);f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala});i.blur()};
+  var d=centro(el('h1','Patio de Juegos'),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
+function elegir(otra){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
+  function b(t,g,s){var x=boton(t,function(){di({t:'jugar',juego:g})},'',s);x.disabled=falta;d.appendChild(x)}
+  b('Sumo','sumo','Empuja a los demás fuera de la tarima');b('El mentiroso','mentira','Inventa respuestas falsas y descubre la real');
+  if(falta)d.appendChild(el('p','Falta al menos un jugador más.'));return d}
+function pintar(){
+  var f=E.fase,j=yo(),a=E.jugadores.filter(function(x){return x.manda})[0],cab=$('cab');
+  cab.style.display='flex';cab.children[0].style.background=COLORES[E.yo];cab.children[1].textContent=j.nombre;cab.children[2].textContent=f==='sala'?'':j.puntos+(j.puntos===1?' punto':' puntos');
+  // la misma pantalla no se vuelve a dibujar, para no borrar lo escrito ni soltar la palanca
+  var vivo=E.vivos&&E.vivos.indexOf(E.yo)>=0,pelea=E.pelean&&E.pelean.indexOf(E.yo)>=0;
+  var k=[f,E.juego,E.ronda,E.manda];
+  if(f==='sala'||f==='final')k.push(E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join());
+  if(E.juego==='sumo')k=[vivo&&(f==='cuenta'||f==='pelea')?'control':f,vivo,pelea,E.ronda,f==='final'?k.join():''];
+  if(f==='escribir')k.push(E.miMentira);if(f==='votar')k.push(E.miVoto);
+  k=k.join('|');if(k===clave)return;var antes=clave;clave=k;soltar();
+  if(f==='sala')return E.manda?pon(centro(foto(),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego. Mira la TV.'),salir()));
+  if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);
+    return pon(centro(foto({triste:!g}),el('h1',g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir(1):el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
+  if(E.juego==='sumo'){
+    if(vivo&&(f==='cuenta'||f==='pelea'))return control();
+    if(!pelea)return pon(centro(foto(),el('h2','Entras en la próxima ronda')));
+    if(vivo)return vibra([60,50,160]),pon(centro(foto(),el('h1','¡Aguantaste!'),el('p','+3 puntos')));
+    if(antes.indexOf('control')===0)vibra(300);
+    return pon(centro(foto({triste:1}),el('h1','¡Te caíste!'),el('p',f==='finRonda'?'Prepárate para la que viene.':'Mira la TV: ¿quién aguanta?')));
+  }
+  var preg=el('h2',E.pregunta.replace(/_+/,'______'));
+  if(f==='escribir'){
+    if(E.miMentira)return pon(centro(foto(),el('h2','Tu mentira: “'+E.miMentira+'”'),el('p','Esperando a los demás…')));
+    var fo=el('form'),i=el('input'),b=el('button','Enviar mentira'),er=el('p');i.id='mentira';i.maxLength=40;i.placeholder='Tu respuesta falsa';i.autocomplete='off';er.id='error';er.setAttribute('role','alert');
+    fo.appendChild(i);fo.appendChild(er);fo.appendChild(b);fo.onsubmit=function(e){e.preventDefault();er.textContent='';di({t:'mentira',texto:i.value})};
+    vibra(60);return pon(preg,el('p','Inventa algo que los demás se crean.'),fo)}
+  if(f==='votar'){
+    if(E.miVoto>=0)return pon(centro(foto(),el('h2','Votaste: “'+E.ops[E.miVoto].texto+'”'),el('p','Esperando a los demás…')));
+    vibra(60);var d=el('div');E.ops.forEach(function(o){if(!o.mia)d.appendChild(boton(o.texto,function(){di({t:'voto',i:o.i})},'voto'))});
+    return pon(preg,el('p','¿Cuál es la verdadera?'),d)}
+  if(f==='revelar'){var g=(E.gana||{})[E.yo]||0,bien=E.ops.some(function(o){return o.verdad&&o.votos.indexOf(E.yo)>=0}),cayo=[];E.ops.forEach(function(o){if(o.de===E.yo)cayo=o.votos.map(nom)});
+    if(g)vibra([60,50,120]);
+    return pon(centro(foto({triste:!g}),el('h1',g?'+'+g+(g===1?' punto':' puntos'):'Nada esta vez'),el('p',bien?'Encontraste la verdad.':'La verdad era: '+E.ops.filter(function(o){return o.verdad})[0].texto+'.'),cayo.length?el('p','Engañaste a '+cayo.join(', ')+'.'):null,E.manda?boton('Seguir',function(){di({t:'seguir'})}):null,E.manda?boton('Terminar y volver a la sala',function(){di({t:'sala'})},'poco'):null))}
+}
+function salir(){return boton('Salir o cambiar nombre',function(){di({t:'salir'})},'poco')}
+/* ---- control de sumo ---- */
+var dedo=null,px=0,py=0,ox=0,oy=0,sucio=false;
+function soltar(){dedo=null;if(px||py)di({t:'palanca',x:0,y:0});px=py=0;sucio=false}
+function control(){
+  var d=el('div');d.id='pelea';var z=el('div'),ba=el('div'),pe=el('div'),b=el('button','¡Embiste!');z.id='zona';ba.id='base';pe.id='perilla';b.id='emb';pe.style.background=COLORES[E.yo];
+  z.setAttribute('aria-label','Palanca: arrastra el dedo para moverte');z.appendChild(ba);z.appendChild(pe);d.appendChild(z);d.appendChild(b);pon(d);
+  function pos(x,y){ba.style.left=x+'px';ba.style.top=y+'px'}
+  function mueve(e){var q=z.getBoundingClientRect(),x=e.clientX-q.left-ox,y=e.clientY-q.top-oy,l=Math.hypot(x,y),R=80;if(l>R){x*=R/l;y*=R/l}px=x/R;py=y/R;sucio=true;pe.style.left=ox+x+'px';pe.style.top=oy+y+'px'}
+  z.onpointerdown=function(e){if(dedo!==null)return;dedo=e.pointerId;try{z.setPointerCapture(dedo)}catch(_){}var q=z.getBoundingClientRect();ox=e.clientX-q.left;oy=e.clientY-q.top;pos(ox,oy);mueve(e);e.preventDefault()};
+  z.onpointermove=function(e){if(e.pointerId===dedo)mueve(e)};
+  z.onpointerup=z.onpointercancel=function(e){if(e.pointerId!==dedo)return;dedo=null;px=py=0;di({t:'palanca',x:0,y:0});sucio=false;ba.style.left=ba.style.top=pe.style.left=pe.style.top='50%'};
+  b.onpointerdown=function(e){e.preventDefault();if(b.disabled||!E||E.fase!=='pelea')return;if(sucio){di({t:'palanca',x:px,y:py});sucio=false}di({t:'embiste'});vibra(40);b.disabled=true;setTimeout(function(){b.disabled=false},2000)};
+}
+setInterval(function(){if(sucio){sucio=false;di({t:'palanca',x:Math.round(px*100)/100,y:Math.round(py*100)/100})}},33);
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if($('zona'))e.preventDefault()},{passive:false});
+/* ---- conexión ---- */
+function unir(){w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws');var este=w;
+  w.onopen=function(){if(sala)di({t:'hola',id:id,sala:sala});else pedirNombre()}; // si ya estaba en la partida, vuelve a su puesto
+  w.onmessage=function(e){var m=JSON.parse(e.data);
+    if(m.t==='estado'){E=m;guarda('patio-sala',m.sala);pintar()}
+    else if(m.t==='pedirNombre')pedirNombre();
+    else if(m.t==='noSala')pedirNombre(clave==='nombre'?'No existe esa sala. Revisa el código en la TV.':'Esa sala ya se cerró. Escribe el código nuevo.');
+    else if(m.t==='error'){if($('error'))$('error').textContent=m.texto;vibra(80)}
+    else if(m.t==='lleno'){clave='lleno';pon(centro(el('h1','Sala llena'),el('p','Ya hay 6 jugadores.'),boton('Reintentar',pedirNombre)))}
+    else if(m.t==='otra'){bloqueo='otra';clave='otra';pon(centro(el('h2','Abriste el control en otra pestaña'),boton('Usar esta',function(){location.reload()})))}};
+  w.onclose=function(){if(este!==w||bloqueo)return;clave='';$('cab').style.display='none';pon(centro(el('h2','Reconectando…'),el('p','Revisa tu conexión a internet.')));setTimeout(unir,1200)}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&w&&w.readyState>1&&!bloqueo)unir()});
+unir();
+})();
+</script></body></html>

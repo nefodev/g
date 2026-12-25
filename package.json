@@ -1,0 +1,8 @@
+{
+  "name": "g",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Juegos para la TV con los celulares como control",
+  "scripts": { "start": "node servidor.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,7 @@
+services:
+  patio:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PUERTO:-3000}:3000"
