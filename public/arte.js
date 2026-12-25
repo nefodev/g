@@ -38,6 +38,24 @@ function luchador(c, x, y, s, color, o) {
   c.fillStyle = 'rgba(232,68,46,.4)'; c.beginPath(); c.arc(ex - s * .38, hy + s * .2, s * .1, 0, 7); c.arc(ex + s * .38, hy + s * .2, s * .1, 0, 7); c.fill();
   c.restore();
 }
+// íconos de los poderes: arroz (gigante), rayo (rápido) y guante (fuerte)
+var COLOR_PODER = { grande: '#fff6e3', rapido: '#ffc928', fuerte: '#e8442e' };
+function icono(c, tipo, x, y, s) {
+  c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .14; c.strokeStyle = TINTA; c.fillStyle = COLOR_PODER[tipo];
+  c.beginPath();
+  if (tipo === 'grande') {
+    c.moveTo(0, -s * .85); c.quadraticCurveTo(s * .3, -s * .85, s * .85, s * .3); c.quadraticCurveTo(s * 1.05, s * .75, s * .55, s * .75);
+    c.lineTo(-s * .55, s * .75); c.quadraticCurveTo(-s * 1.05, s * .75, -s * .85, s * .3); c.quadraticCurveTo(-s * .3, -s * .85, 0, -s * .85); c.fill(); c.stroke();
+    c.fillStyle = TINTA; c.fillRect(-s * .32, s * .12, s * .64, s * .6);
+  } else if (tipo === 'rapido') {
+    c.moveTo(s * .25, -s * .95); c.lineTo(-s * .65, s * .12); c.lineTo(-s * .05, s * .12); c.lineTo(-s * .25, s * .95); c.lineTo(s * .65, -s * .18); c.lineTo(s * .05, -s * .18); c.closePath(); c.fill(); c.stroke();
+  } else {
+    c.ellipse(-s * .5, s * .02, s * .26, s * .34, -.4, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-s * .42, s * .45); c.quadraticCurveTo(-s * .62, -s * .8, s * .12, -s * .82); c.quadraticCurveTo(s * .9, -s * .8, s * .72, 0); c.quadraticCurveTo(s * .62, s * .35, s * .42, s * .45); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fff6e3'; c.beginPath(); c.rect(-s * .42, s * .45, s * .84, s * .34); c.fill(); c.stroke();
+  }
+  c.restore();
+}
 function retrato(canvas, n, o) {
   var d = window.devicePixelRatio || 1, w = canvas.clientWidth * d, h = canvas.clientHeight * d;
   if (!w || !h) return;

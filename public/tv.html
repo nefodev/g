@@ -31,6 +31,8 @@ section.ver{display:block}
 #ops{display:grid;grid-template-columns:1fr 1fr;grid-gap:1.6vh 1.6vw;margin-top:4vh}
 .op{padding:1.5vh 1.4vw;font-size:3.7vh;line-height:1.15;position:relative}
 .op small{display:block;font-size:2.4vh;margin-top:.6vh}
+.op.ahora{transform:scale(1.05);box-shadow:0 0 0 1vh #ffc928}#cat{align-self:center;font-size:2.8vh;background:#2a1420;color:#fff6e3;border-radius:3vh;padding:.4vh 1.4vw;margin-bottom:2vh}
+#son{position:absolute;left:4vw;top:46vh;font:800 2.6vh N,sans-serif;background:#ffc928;color:#2a1420;border:.5vh solid #2a1420;border-radius:3vh;padding:1.1vh 1.6vw;cursor:pointer}#son:focus{outline:.6vh solid #fff}#son.on{background:#fff6e3}
 .op.si{background:#ffc928}.op.nada{opacity:.6}
 .ficha{display:inline-block;color:#2a1420;border:.35vh solid #2a1420;border-radius:3vh;padding:.1vh .7vw;margin:0 .4vw .4vh 0}
 #fin h1{font-size:11vh;text-align:center;color:#fff6e3;text-shadow:0 .9vh 0 #2a1420}
@@ -39,16 +41,16 @@ section.ver{display:block}
 </style></head><body>
 <canvas id="lienzo"></canvas>
 <section id="sala"><h1>Patio<br>de Juegos</h1><p id="aviso"></p>
-<div id="qr" class="caja"><canvas id="cqr"></canvas><div id="dir"></div><div id="cod"></div></div></section>
-<section id="mentira"><h2 id="preg"></h2><div id="inst"></div><div id="ops"></div></section>
+<button id="son">Activar sonido (OK)</button><div id="qr" class="caja"><canvas id="cqr"></canvas><div id="dir"></div><div id="cod"></div></div></section>
+<section id="mentira"><div id="cat"></div><h2 id="preg"></h2><div id="inst"></div><div id="ops"></div></section>
 <section id="fin"><h1 id="campeon"></h1><p>El anfitrión elige en su celular: revancha u otro juego</p></section>
 <div id="grande"></div>
 <div id="barra"><span id="titulo"></span><span id="reloj"></span></div><div id="puntos"></div>
 <div id="corte" class="caja">Se perdió la conexión. Reintentando…</div>
-<script src="/qr.js"></script><script src="/arte.js"></script>
+<script src="/qr.js"></script><script src="/arte.js"></script><script src="/sonido.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},E={fase:'sala',jugadores:[]},vence=0,F=null,suave={},chK=0,chispas=[],llegada={},qrUrl='';
+var $=function(i){return document.getElementById(i)},E={fase:'sala',jugadores:[]},vence=0,F=null,suave={},chK=0,vistos={},chispas=[],tenia={},llegada={},qrUrl='';
 var cv=$('lienzo'),c=cv.getContext('2d'),W,H;
 function medir(){W=cv.width=innerWidth;H=cv.height=innerHeight}medir();addEventListener('resize',medir);
 function jug(n){return E.jugadores.filter(function(j){return j.n===n})[0]||{n:n,nombre:'?',puntos:0}}
@@ -66,11 +68,11 @@ function pintar(){
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(j){return j.puntos}).concat(0)),g=E.jugadores.filter(function(j){return j.puntos===m}).map(function(j){return j.nombre});
     $('campeon').textContent=g.length>1?'¡Empate! '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]:'¡Ganó '+g[0]+'!'}
   if(s==='mentira'&&jugando){
-    $('preg').textContent=E.pregunta.replace(/_+/,'______');
-    $('inst').textContent=f==='escribir'?'Inventa en tu celular una respuesta falsa que parezca verdadera':f==='votar'?'¿Cuál es la verdadera? Vota en tu celular':'';
+    $('cat').textContent=E.categoria;$('preg').textContent=E.pregunta.replace(/_+/,'______');
+    $('inst').textContent=f==='escribir'?'Inventa en tu celular una respuesta falsa que parezca verdadera':f==='votar'?'¿Cuál es la verdadera? Vota en tu celular':f==='suspenso'?(E.redoble?'Y la verdad es…':'¿Quién cayó?'):'';
     var o=$('ops');o.textContent='';if(f!=='escribir')E.ops.forEach(function(x){
-      var d=nodo('div','caja op'+(f==='revelar'?(x.verdad?' si':x.votos.length?'':' nada'):''),x.texto);
-      if(f==='revelar'){var q=nodo('small');q.appendChild(document.createTextNode(x.verdad?'¡La verdad! ':x.de!=null?'Mentira de '+jug(x.de).nombre+'. ':'Mentira del juego. '));x.votos.forEach(function(v){q.appendChild(ficha(v))});d.appendChild(q)}
+      var d=nodo('div','caja op'+(f==='suspenso'?(x.i===E.actual?' ahora':x.dicha?' nada':''):f==='revelar'?(x.verdad?' si':x.votos.length?'':' nada'):''),x.texto);
+      if(f==='revelar'||x.votos){var q=nodo('small');q.appendChild(document.createTextNode(f==='suspenso'&&!x.dicha?'':x.verdad?'¡La verdad! ':x.de!=null?'Mentira de '+jug(x.de).nombre+'. ':'Mentira del juego. '));x.votos.forEach(function(v){q.appendChild(ficha(v))});d.appendChild(q)}
       o.appendChild(d)})}
 }
 /* ---- dibujo ---- */
@@ -87,9 +89,12 @@ function dohyo(cx,cy,rx,ry,alto){ // tarima de greda con borde de paja
 }
 function nombre(t,x,y,z){c.font=z+'px N,sans-serif';c.textAlign='center';c.lineWidth=z*.28;c.lineJoin='round';c.strokeStyle=TINTA;c.strokeText(t,x,y);c.fillStyle='#fff';c.fillText(t,x,y)}
 function sumo(t,dt){
-  var cx=W/2,cy=H*.5,RX=Math.min(W*.4,H*.66),RY=RX*.5,r=Math.max(.01,F.r);rayos(cx,cy,t);dohyo(cx,cy,RX*r,RY*r,H*.07);
+  F.l.forEach(function(p){if(p[7]&&p[7]!==tenia[p[0]])SON.poder();tenia[p[0]]=p[7]});
+  var cx=W/2,cy=H*.5,RX=Math.min(W*.4,H*.66),RY=RX*.5,r=Math.max(.01,F.r);rayos(cx,cy,t);
+  if(F.a){c.fillStyle='rgba(42,20,32,.22)';c.beginPath();c.ellipse(cx,cy+H*.07,RX*1.06,RY*1.06,0,0,7);c.fill()}
+  dohyo(cx,cy,RX*r,RY*r,H*.07);
   var k=1-Math.exp(-dt*22),s=RX*.115,atras=[],arriba=[];
-  F.l.forEach(function(p){var q=suave[p[0]];if(!q||Math.abs(q.x-p[1])+Math.abs(q.y-p[2])>.9&&p[3])q=suave[p[0]]={x:p[1],y:p[2],cae:0,mx:0,rap:0};
+  F.l.forEach(function(p){var q=suave[p[0]];if(!q||Math.abs(q.x-p[1])+Math.abs(q.y-p[2])>.9&&p[3])q=suave[p[0]]={x:p[1],y:p[2],cae:0,mx:0,rap:0,esc:1};
     if(p[3]){var ax=q.x,ay=q.y;q.x+=(p[1]-q.x)*k;q.y+=(p[2]-q.y)*k;q.rap+=(Math.min(1,Math.hypot(q.x-ax,q.y-ay)/Math.max(dt,.001)*2.5)-q.rap)*.2;q.mx+=(p[4]-q.mx)*.2;q.cae=0}
     else{q.cae+=dt;var d=Math.hypot(p[1],p[2])||1;q.x+=p[1]/d*dt*.6;q.y+=p[2]/d*dt*.6}
     q.p=p;(q.cae&&q.y<0?atras:arriba).push(q)});
@@ -97,12 +102,16 @@ function sumo(t,dt){
     if(q.cae>1.1)return;
     if(q.cae)y+=q.cae*q.cae*H*1.1-q.cae*H*.25;
     else{c.fillStyle='rgba(42,20,32,.25)';c.beginPath();c.ellipse(x+s*.15,y,s*1.05,s*.42,0,0,7);c.fill()}
-    luchador(c,x,y,s,COLORES[p[0]],{mira:q.mx,t:t,anda:q.rap,empuja:p[6],triste:q.cae>0,giro:q.cae*5*(q.x<0?-1:1)});
-    if(!q.cae)nombre(j.nombre,x,y-s*2.75,H*.03)}
+    var z=s*(q.esc+=((p[7]==='grande'?1.45:1)-q.esc)*.15);
+    if(p[7]&&!q.cae){c.strokeStyle=COLOR_PODER[p[7]];c.lineWidth=H*.009;c.beginPath();c.ellipse(x,y,z*(1.2+Math.sin(t*9)*.08),z*(.5+Math.sin(t*9)*.03),0,0,7);c.stroke();
+      if(p[7]==='rapido')for(var i=0;i<3;i++){c.lineWidth=H*.005;c.beginPath();c.moveTo(x-q.mx*z*1.3,y-z*(.4+i*.6));c.lineTo(x-q.mx*z*(1.9+(i%2)*.4),y-z*(.4+i*.6));c.stroke()}}
+    luchador(c,x,y,z,COLORES[p[0]],{mira:q.mx,t:t,anda:q.rap,empuja:p[6],triste:q.cae>0,giro:q.cae*5*(q.x<0?-1:1)});
+    if(!q.cae){nombre(j.nombre,x,y-z*2.75,H*.03);if(p[7])icono(c,p[7],x+z*1.25,y-z*2.1,s*.36)}}
   // quienes caen por atrás van detrás de la tarima
   if(atras.length){atras.forEach(uno);dohyo(cx,cy,RX*r,RY*r,H*.07)}
+  (F.p||[]).forEach(function(o){if(!vistos[o[0]]){vistos[o[0]]=t;SON.aparece()}var e=Math.min(1,(t-vistos[o[0]])*3),x=cx+o[2]*RX,y=cy+o[3]*RY,b=Math.sin(t*4+o[0])*H*.006;c.fillStyle='rgba(42,20,32,.25)';c.beginPath();c.ellipse(x,y+s*.35,s*.6,s*.22,0,0,7);c.fill();icono(c,o[1],x,y-s*.45+b-(1-e)*(1-e)*H*.6,s*.62)});
   arriba.sort(function(a,b){return a.y-b.y}).forEach(uno);
-  if(F.c&&F.c.k!==chK){if(chK||F.c.k===1)for(var i=0;i<9;i++)chispas.push({x:cx+F.c.x*RX,y:cy+F.c.y*RY-s,a:i*.7,v:0});chK=F.c.k}
+  if(F.c&&F.c.k!==chK){if(chK||F.c.k===1)SON.golpe(F.c.v);if(chK||F.c.k===1)for(var i=0;i<9;i++)chispas.push({x:cx+F.c.x*RX,y:cy+F.c.y*RY-s,a:i*.7,v:0});chK=F.c.k}
   chispas=chispas.filter(function(z){z.v+=dt*3;if(z.v>1)return false;var d=s*(.6+z.v*1.6);c.strokeStyle='#fff6e3';c.lineWidth=H*.008*(1-z.v);c.beginPath();c.moveTo(z.x+Math.cos(z.a)*d,z.y+Math.sin(z.a)*d);c.lineTo(z.x+Math.cos(z.a)*d*1.35,z.y+Math.sin(z.a)*d*1.35);c.stroke();return true});
 }
 function fila(t,orden,final){ // luchadores parados en la sala o en el podio
@@ -114,23 +123,38 @@ function fila(t,orden,final){ // luchadores parados en la sala o en el podio
     luchador(c,x,y,s,COLORES[j.n],{t:t+i,anda:.25,triste:final&&!gana,empuja:gana});c.globalAlpha=1;
     nombre(j.nombre,x,y-s*2.8,H*.034);if(final)nombre(j.puntos+(j.puntos===1?' punto':' puntos'),x,H*.93,H*.03)});
 }
-var ant=0;
+var ant=0,tSub=0;
 function cuadro(ms){var t=ms/1000,dt=Math.min(.05,t-ant);ant=t;requestAnimationFrame(cuadro);
   var f=E.fase,resta=Math.max(0,vence-t),g='';
   if(E.juego==='sumo'&&f!=='final'&&F){sumo(t,dt);
     if(f==='cuenta')g=resta>.5?Math.ceil(resta-.5):'¡Listos!';
     else if(f==='pelea'&&t-desde<.9)g='¡Ya!';
-    else if(f==='finRonda')g=E.empate?'¡Cayeron juntos!':E.ganan.length?'¡'+jug(E.ganan[0]).nombre+' aguantó!':''}
+    else if(E.subita&&f==='pelea'&&t-tSub<1.3)g='¡Muerte súbita!';
+    else if(f==='finRonda')g=E.ganan.length?'¡'+jug(E.ganan[0]).nombre+' aguantó!':''}
   else if(f==='sala')fila(t,E.jugadores.slice(0,6));
   else if(f==='final')fila(t,E.jugadores.slice().sort(function(a,b){return b.puntos-a.puntos}),1);
   else rayos(W/2,H*1.1,t);
-  if($('grande').textContent!==String(g))$('grande').textContent=g;
-  var r=E.juego==='mentira'&&(f==='escribir'||f==='votar')?Math.ceil(resta)+' s':'';if($('reloj').textContent!==r)$('reloj').textContent=r;
+  if($('grande').textContent!==String(g)){$('grande').textContent=g;if(f==='cuenta')SON.cuenta()}
+  var r=E.juego==='mentira'&&(f==='escribir'||f==='votar')?Math.ceil(resta)+' s':'';if($('reloj').textContent!==r){$('reloj').textContent=r;if(r&&resta<=5&&resta>0)SON.tic()}
 }
+/* ---- sonidos según lo que cambió ---- */
+function suena(a,b){
+  if(b.jugadores.length>a.jugadores.length&&b.fase==='sala')SON.entra();
+  if(b.vivos&&a.vivos&&b.ronda===a.ronda&&b.vivos.length<a.vivos.length)SON.cae();
+  if(b.subita&&!a.subita)SON.alarma();
+  if(b.fase===a.fase&&b.listos&&a.listos&&b.listos.length>a.listos.length)SON.listo();
+  if(b.fase==='suspenso'&&(a.fase!=='suspenso'||a.paso!==b.paso)){if(b.redoble)SON.redoble();else if(b.paso%2)SON.mentira();else SON.senala()}
+  if(a.fase===b.fase)return;
+  if(b.fase==='pelea')SON.gong();else if(b.fase==='finRonda')SON.ronda();else if(b.fase==='final')SON.gana();else if(b.fase==='escribir'||b.fase==='votar')SON.pregunta();else if(b.fase==='revelar')SON.verdad();
+}
+var bs=$('son');function verSon(){bs.className=SON.activo()?'on':'';bs.textContent=SON.activo()?'Sonido activado':'Activar sonido (OK)'}
+bs.onclick=function(){SON.cambiar(verSon)};SON.alCambiar=verSon;verSon();try{bs.focus({preventScroll:true})}catch(e){}
+var luz=null;function despierta(){if(navigator.wakeLock&&!luz&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
+document.addEventListener('visibilitychange',despierta);despierta();
 var con=null,desde=0,sala='';try{sala=sessionStorage.getItem('patio-sala')||''}catch(e){}
 function unir(){var w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws-tv?sala='+sala);con=w;
   w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
-    if(m.t==='cuadro')F=m;else{if(m.fase!==E.fase){desde=performance.now()/1000;if(m.fase==='cuenta'){suave={};F=null;chK=0}}E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
+    if(m.t==='cuadro')F=m;else{if(m.fase!==E.fase){desde=performance.now()/1000;if(m.fase==='cuenta'){suave={};F=null;chK=0;vistos={}}}if(m.subita&&!E.subita)tSub=performance.now()/1000;suena(E,m);E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
   w.onclose=function(){$('corte').style.display='block';setTimeout(unir,1500)}}
 setInterval(function(){if(E.jugadores.length&&con&&con.readyState===1)con.send('{"t":"vivo"}')},60000); // evita que el hosting gratis se duerma jugando
 unir();requestAnimationFrame(cuadro);

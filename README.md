@@ -32,9 +32,13 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Reglas
 
-**Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. La tarima se achica desde los 8 segundos. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1. Si los últimos caen juntos, cada uno gana 1.
+**Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. La tarima se achica desde los 6 segundos y a los 16 empieza la muerte súbita, así que una ronda nunca pasa de 19. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
 
-**El mentiroso** (5 rondas): inventa una respuesta falsa y luego vota por la verdadera. Acertar da 2 puntos y cada persona que engañes te da 1.
+Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el rayo te hace más rápido y el guante te hace empujar más fuerte.
+
+**El mentiroso** (5 rondas): inventa una respuesta falsa y luego vota por la verdadera. Las mentiras que engañaron a alguien se revelan de a una y la verdad al final. Acertar da 2 puntos y cada persona que engañes te da 1.
+
+**Sonido**: en la TV, presiona OK (o haz clic) en "Activar sonido".
 
 ## Jugar sin internet
 
@@ -42,7 +46,8 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 
 ## Para cambiar cosas
 
-- Preguntas: `preguntas.js`
-- Rondas y tiempos: al inicio de `servidor.js`
+- Preguntas (112, por categoría): `preguntas.js`
+- Rondas, tiempos y poderes: al inicio de `servidor.js`
+- Sonidos: `public/sonido.js`
 
 Incluye qrcode-generator (licencia MIT) y las fuentes Lilita One y Nunito (licencia OFL).

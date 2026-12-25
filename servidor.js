@@ -7,7 +7,10 @@ const PREGUNTAS = require('./preguntas.js');
 const PUERTO = Number(process.env.PORT) || 3000;
 const MAX = 6, MIN = 2;
 const SUMO_RONDAS = 3, MENTIRA_RONDAS = 5;
-const SEG = { cuenta: 3.5, finRonda: 4, escribir: 75, votar: 45, revelar: 14 };
+const SEG = { cuenta: 3.5, finRonda: 4, escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
+// Sumo: segundos con la tarima completa, segundos hasta quedar chica y segundos hasta desaparecer
+const TARIMA = { completa: 6, achica: 10, final: 3, chica: .32 };
+const PODERES = { grande: 6, rapido: 6, fuerte: 7 }, CADA_PODER = 4; // duración de cada uno y cada cuánto cae uno nuevo
 
 /* ---------- dirección de red ---------- */
 function direcciones() {
@@ -25,7 +28,7 @@ const urlJugar = () => `http://${forzada || direcciones()[0] || 'localhost'}:${P
 /* ---------- archivos ---------- */
 const ARCHIVOS = {
   '/': ['control.html', 'text/html; charset=utf-8'], '/tv': ['tv.html', 'text/html; charset=utf-8'],
-  '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
+  '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/sonido.js': ['sonido.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
   '/titulo.woff2': ['titulo.woff2', 'font/woff2'], '/texto.woff2': ['texto.woff2', 'font/woff2']
 };
 const servidor = http.createServer((req, res) => {
@@ -164,46 +167,72 @@ function rondaSumo() {
   const l = azar(conectados());
   if (l.length < MIN) { S = { juego: null, fase: 'sala' }; return avisar(); }
   S.ronda++; S.radio = 1; S.ganan = [];
-  S.luch = l.map((j, i) => { const a = i / l.length * Math.PI * 2 + Math.PI; return { j, x: Math.cos(a) * .62, y: Math.sin(a) * .62, vx: 0, vy: 0, dx: -Math.cos(a), dy: -Math.sin(a), vivo: true, lista: 0, golpe: 0 }; });
+  S.luch = l.map((j, i) => { const a = i / l.length * Math.PI * 2 + Math.PI; return { j, x: Math.cos(a) * .62, y: Math.sin(a) * .62, vx: 0, vy: 0, dx: -Math.cos(a), dy: -Math.sin(a), vivo: true, lista: 0, golpe: 0, poder: null, hasta: 0 }; });
+  S.items = []; S.subita = false; S.proximo = 0;
   fase('cuenta', SEG.cuenta); avisar();
 }
 function embestir(j) {
   if (S.juego !== 'sumo' || S.fase !== 'pelea') return;
   const p = S.luch.find(l => l.j === j), t = ahora();
   if (!p || !p.vivo || t < p.lista) return;
-  p.lista = t + 2; p.vx += p.dx * 1.7; p.vy += p.dy * 1.7; p.golpe = t + .35;
+  p.lista = t + 2; const f = p.poder === 'grande' ? 1.45 : 1.7; p.vx += p.dx * f; p.vy += p.dy * f; p.golpe = t + .35;
+}
+const radio = p => p.poder === 'grande' ? R * 1.45 : R;
+function poderes(t) { // aparecen, se toman y se acaban
+  let cambio = false;
+  for (const p of S.luch) if (p.poder && t > p.hasta) { p.poder = null; cambio = true; }
+  if (t > S.proximo && S.items.length < 2 && S.radio > .45) {
+    S.proximo = t + CADA_PODER;
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * S.radio * .72, x = Math.cos(a) * d, y = Math.sin(a) * d;
+      if (S.luch.some(p => p.vivo && Math.hypot(p.x - x, p.y - y) < .3) || S.items.some(o => Math.hypot(o.x - x, o.y - y) < .3)) continue;
+      S.items.push({ k: S.kItem = (S.kItem || 0) + 1, tipo: azar(Object.keys(PODERES))[0], x, y }); break;
+    }
+  }
+  S.items = S.items.filter(o => {
+    if (Math.hypot(o.x, o.y) > S.radio - .04) return false;
+    const p = S.luch.filter(l => l.vivo && Math.hypot(l.x - o.x, l.y - o.y) < radio(l) + .07)[0];
+    if (!p) return true;
+    p.poder = o.tipo; p.hasta = t + PODERES[o.tipo]; cambio = true; return false;
+  });
+  if (cambio) avisar();
 }
 function paso(dt) {
   const vivos = S.luch.filter(l => l.vivo);
   for (const p of vivos) {
     const { x, y } = p.j, d = Math.hypot(x, y);
     if (d > .15) { p.dx = x / d; p.dy = y / d; }
-    p.vx += x * 2.9 * dt; p.vy += y * 2.9 * dt;
+    const ac = p.poder === 'rapido' ? 4.2 : 2.9; p.vx += x * ac * dt; p.vy += y * ac * dt;
     const f = Math.exp(-2.3 * dt); p.vx *= f; p.vy *= f;
     p.x += p.vx * dt; p.y += p.vy * dt;
   }
   for (let i = 0; i < vivos.length; i++) for (let k = i + 1; k < vivos.length; k++) {
     const a = vivos[i], b = vivos[k]; let nx = b.x - a.x, ny = b.y - a.y, d = Math.hypot(nx, ny);
-    if (d >= R * 2) continue;
+    const toca = radio(a) + radio(b);
+    if (d >= toca) continue;
     if (d < 1e-6) { nx = 1; ny = 0; d = 1; } nx /= d; ny /= d;
-    const sep = (R * 2 - Math.min(d, R * 2)) / 2;
-    a.x -= nx * sep; a.y -= ny * sep; b.x += nx * sep; b.y += ny * sep;
+    // el grande pesa el doble: se mueve menos y empuja más
+    const ma = a.poder === 'grande' ? 2.2 : 1, mb = b.poder === 'grande' ? 2.2 : 1, ka = 2 * mb / (ma + mb), kb = 2 * ma / (ma + mb), sep = (toca - Math.min(d, toca)) / 2;
+    a.x -= nx * sep * ka; a.y -= ny * sep * ka; b.x += nx * sep * kb; b.y += ny * sep * kb;
     const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
     if (v > 0) { // rebote con un poco de empuje extra para que se sienta
-      const imp = v + .28; a.vx -= nx * imp; a.vy -= ny * imp; b.vx += nx * imp; b.vy += ny * imp;
+      const fa = a.poder === 'fuerte', fb = b.poder === 'fuerte', ia = (v + .28) * ka * (fb ? 1.75 : 1) * (fa ? .6 : 1), ib = (v + .28) * kb * (fa ? 1.75 : 1) * (fb ? .6 : 1);
+      a.vx -= nx * ia; a.vy -= ny * ia; b.vx += nx * ib; b.vy += ny * ib;
       const t = ahora();
-      if (v > .5) S.choque = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, k: (S.choque ? S.choque.k : 0) + 1 };
+      if (v > .5) S.choque = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, k: (S.choque ? S.choque.k : 0) + 1, v: Math.round(v * 10) / 10 };
       if (v > .5) { if (a.golpe > t) a.vx *= .5, a.vy *= .5; if (b.golpe > t) b.vx *= .5, b.vy *= .5; }
     }
   }
-  const caen = vivos.filter(p => Math.hypot(p.x, p.y) > S.radio);
+  let caen = vivos.filter(p => Math.hypot(p.x, p.y) > S.radio);
+  // si caen todos los que quedaban a la vez, gana el que estaba más al centro: así no hay empates
+  if (caen.length && caen.length === vivos.length) { const mejor = caen.reduce((a, b) => Math.hypot(b.x, b.y) < Math.hypot(a.x, a.y) ? b : a); caen = caen.filter(p => p !== mejor); }
   caen.forEach(p => { p.vivo = false; });
   const quedan = vivos.length - caen.length;
   if (quedan <= 1) {
-    const g = quedan ? vivos.filter(p => p.vivo) : caen; // si caen juntos, empatan
-    g.forEach(p => { p.j.puntos += quedan ? 3 : 1; });
-    if (quedan && S.luch.length > 2) caen.forEach(p => { p.j.puntos += 1; });
-    S.ganan = g.map(p => p.j.n); S.empate = !quedan;
+    const g = vivos.filter(p => p.vivo);
+    g.forEach(p => { p.j.puntos += 3; });
+    if (S.luch.length > 2) caen.forEach(p => { p.j.puntos += 1; });
+    S.ganan = g.map(p => p.j.n);
     fase('finRonda', SEG.finRonda);
   }
   if (caen.length) avisar();
@@ -235,6 +264,15 @@ function recibirVoto(j, i) {
   if (S.fase !== 'votar' || !Number.isInteger(i) || !S.ops[i] || S.ops[i].de === j.n || S.votos.has(j.n)) return;
   S.votos.set(j.n, i); revisar(); avisar();
 }
+function suspenso() { // primero las mentiras que engañaron a alguien, una por una; la verdad al final
+  const veces = new Map(); for (const i of S.votos.values()) veces.set(i, (veces.get(i) || 0) + 1);
+  S.orden = [...veces.keys()].filter(i => !S.ops[i].verdad).sort((a, b) => veces.get(a) - veces.get(b));
+  S.paso = 0; pasoSuspenso();
+}
+function pasoSuspenso() { // cada mentira: primero se señala con sus votos y luego se dice de quién es
+  if (S.paso >= S.orden.length * 2) { if (S.paso > S.orden.length * 2) return revelar(); fase('suspenso', SEG.redoble); }
+  else fase('suspenso', S.paso % 2 ? SEG.suspenso * .55 : SEG.suspenso * .45);
+}
 function revelar() {
   S.gana = {};
   const suma = (n, k) => { const j = jugadores.find(x => x.n === n); if (j) { j.puntos += k; S.gana[n] = (S.gana[n] || 0) + k; } };
@@ -245,7 +283,7 @@ function finRevelar() { if (S.ronda >= MENTIRA_RONDAS) fase('final'); else ronda
 function revisar() {
   const c = conectados(); if (!c.length) return;
   if (S.fase === 'escribir' && c.every(j => S.mentiras.has(j.n))) abrirVotos();
-  else if (S.fase === 'votar' && c.every(j => S.votos.has(j.n))) revelar();
+  else if (S.fase === 'votar' && c.every(j => S.votos.has(j.n))) suspenso();
 }
 
 /* ---------- lo que ve cada pantalla ---------- */
@@ -257,12 +295,22 @@ function vista(j) {
     jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a }))
   };
   if (S.juego === 'sumo' && S.luch) {
-    v.vivos = S.luch.filter(l => l.vivo).map(l => l.j.n); v.pelean = S.luch.map(l => l.j.n); v.ganan = S.ganan; v.empate = S.empate;
+    v.vivos = S.luch.filter(l => l.vivo).map(l => l.j.n); v.pelean = S.luch.map(l => l.j.n); v.ganan = S.ganan; v.subita = S.subita;
+    const l = j && S.luch.find(p => p.j === j);
+    if (l && l.poder) v.poder = { tipo: l.poder, resta: Math.max(0, l.hasta - ahora()) };
   }
   if (S.juego === 'mentira' && S.q && S.fase !== 'final') {
-    v.pregunta = S.q.p;
+    v.pregunta = S.q.p; v.categoria = S.q.c;
     v.listos = S.fase === 'escribir' ? [...S.mentiras.keys()] : S.fase === 'votar' ? [...S.votos.keys()] : [];
     if (S.fase === 'votar') v.ops = S.ops.map((o, i) => ({ i, texto: o.texto, mia: !!j && o.de === j.n }));
+    if (S.fase === 'suspenso') { // no se manda a nadie lo que todavía no se revela
+      const s = Math.floor(S.paso / 2); v.paso = S.paso; v.redoble = s >= S.orden.length; v.actual = v.redoble ? -1 : S.orden[s];
+      v.ops = S.ops.map((o, i) => {
+        const k = S.orden.indexOf(i), votos = [...S.votos].filter(x => x[1] === i).map(x => x[0]);
+        if (k < 0 || k > s) return { i, texto: o.texto };
+        return k < s || S.paso % 2 ? { i, texto: o.texto, dicha: true, de: o.de, votos } : { i, texto: o.texto, votos };
+      });
+    }
     if (S.fase === 'revelar') {
       v.ops = S.ops.map((o, i) => ({ i, texto: o.texto, verdad: !!o.verdad, de: o.de, votos: [...S.votos].filter(x => x[1] === i).map(x => x[0]) }));
       v.gana = S.gana;
@@ -291,18 +339,22 @@ function tic() {
   if (S.juego === 'sumo') {
     if (S.fase === 'cuenta' && vencio) { fase('pelea'); empezo = t; avisar(); }
     else if (S.fase === 'pelea') {
-      S.radio = Math.max(0, 1 - Math.max(0, t - empezo - 8) / 50); // desde los 8 s se achica
+      const e = t - empezo - TARIMA.completa;
+      S.radio = e < 0 ? 1 : e < TARIMA.achica ? 1 - (1 - TARIMA.chica) * e / TARIMA.achica : Math.max(0, TARIMA.chica * (1 - (e - TARIMA.achica) / TARIMA.final));
+      if (!S.subita && e >= TARIMA.achica) { S.subita = true; avisar(); }
+      if (!S.proximo) S.proximo = t + 2;
+      poderes(t);
       for (let i = 0; i < 3 && S.fase === 'pelea'; i++) paso(dt / 3);
     } else if (S.fase === 'finRonda' && vencio) { if (S.ronda >= SUMO_RONDAS) { fase('final'); avisar(); } else rondaSumo(); }
     if (S.luch && S.fase !== 'final') {
       const r = n => Math.round(n * 1000) / 1000;
-      const f = { t: 'cuadro', r: r(S.radio), c: S.choque, l: S.luch.map(p => [p.j.n, r(p.x), r(p.y), p.vivo ? 1 : 0, r(p.dx), r(p.dy), p.golpe > t ? 1 : 0]) };
+      const f = { t: 'cuadro', r: r(S.radio), c: S.choque, a: S.radio < 1 ? 1 : 0, p: S.items.map(o => [o.k, o.tipo, r(o.x), r(o.y)]), l: S.luch.map(p => [p.j.n, r(p.x), r(p.y), p.vivo ? 1 : 0, r(p.dx), r(p.dy), p.golpe > t ? 1 : 0, p.poder || 0]) };
       teles.forEach(c => c.enviar(f, true));
     }
   } else if (S.juego === 'mentira') {
     if (S.fase === 'escribir' || S.fase === 'votar') { const f = S.fase; revisar(); if (S.fase !== f) avisar(); }
     if (vencio && S.hasta && t >= S.hasta) {
-      if (S.fase === 'escribir') abrirVotos(); else if (S.fase === 'votar') revelar(); else if (S.fase === 'revelar') finRevelar();
+      if (S.fase === 'escribir') abrirVotos(); else if (S.fase === 'votar') suspenso(); else if (S.fase === 'suspenso') { S.paso++; pasoSuspenso(); } else if (S.fase === 'revelar') finRevelar();
       avisar();
     }
   }

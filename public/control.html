@@ -28,6 +28,7 @@ input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:
 #base,#perilla{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 #base{width:190px;height:190px;left:50%;top:50%;background:#e9b872;border:10px solid #f6dfa4}
 #perilla{width:88px;height:88px;left:50%;top:50%;border:4px solid #2a1420}
+#poder{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 22px T,sans-serif;color:#2a1420;pointer-events:none}
 #emb{font-size:34px;padding:26px;touch-action:none;position:relative;overflow:hidden}
 #pelea{flex:1;display:flex;flex-direction:column}
 @media(orientation:landscape) and (max-height:520px){#pelea{flex-direction:row}#zona{min-height:0;margin-right:14px}#emb{width:34%;margin:0}.retrato{width:120px;height:120px}}
@@ -61,6 +62,7 @@ function pintar(){
   cab.style.display='flex';cab.children[0].style.background=COLORES[E.yo];cab.children[1].textContent=j.nombre;cab.children[2].textContent=f==='sala'?'':j.puntos+(j.puntos===1?' punto':' puntos');
   // la misma pantalla no se vuelve a dibujar, para no borrar lo escrito ni soltar la palanca
   var vivo=E.vivos&&E.vivos.indexOf(E.yo)>=0,pelea=E.pelean&&E.pelean.indexOf(E.yo)>=0;
+  verPoder();
   var k=[f,E.juego,E.ronda,E.manda];
   if(f==='sala'||f==='final')k.push(E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join());
   if(E.juego==='sumo')k=[vivo&&(f==='cuenta'||f==='pelea')?'control':f,vivo,pelea,E.ronda,f==='final'?k.join():''];
@@ -81,22 +83,25 @@ function pintar(){
     if(E.miMentira)return pon(centro(foto(),el('h2','Tu mentira: “'+E.miMentira+'”'),el('p','Esperando a los demás…')));
     var fo=el('form'),i=el('input'),b=el('button','Enviar mentira'),er=el('p');i.id='mentira';i.maxLength=40;i.placeholder='Tu respuesta falsa';i.autocomplete='off';er.id='error';er.setAttribute('role','alert');
     fo.appendChild(i);fo.appendChild(er);fo.appendChild(b);fo.onsubmit=function(e){e.preventDefault();er.textContent='';di({t:'mentira',texto:i.value})};
-    vibra(60);return pon(preg,el('p','Inventa algo que los demás se crean.'),fo)}
+    vibra(60);return pon(el('p',E.categoria),preg,el('p','Inventa algo que los demás se crean.'),fo)}
   if(f==='votar'){
     if(E.miVoto>=0)return pon(centro(foto(),el('h2','Votaste: “'+E.ops[E.miVoto].texto+'”'),el('p','Esperando a los demás…')));
     vibra(60);var d=el('div');E.ops.forEach(function(o){if(!o.mia)d.appendChild(boton(o.texto,function(){di({t:'voto',i:o.i})},'voto'))});
     return pon(preg,el('p','¿Cuál es la verdadera?'),d)}
+  if(f==='suspenso')return pon(centro(foto(),el('h2',E.miVoto>=0?'Votaste: “'+E.ops[E.miVoto].texto+'”':'No alcanzaste a votar'),el('p','¡Mira la TV!')));
   if(f==='revelar'){var g=(E.gana||{})[E.yo]||0,bien=E.ops.some(function(o){return o.verdad&&o.votos.indexOf(E.yo)>=0}),cayo=[];E.ops.forEach(function(o){if(o.de===E.yo)cayo=o.votos.map(nom)});
     if(g)vibra([60,50,120]);
     return pon(centro(foto({triste:!g}),el('h1',g?'+'+g+(g===1?' punto':' puntos'):'Nada esta vez'),el('p',bien?'Encontraste la verdad.':'La verdad era: '+E.ops.filter(function(o){return o.verdad})[0].texto+'.'),cayo.length?el('p','Engañaste a '+cayo.join(', ')+'.'):null,E.manda?boton('Seguir',function(){di({t:'seguir'})}):null,E.manda?boton('Terminar y volver a la sala',function(){di({t:'sala'})},'poco'):null))}
 }
 function salir(){return boton('Salir o cambiar nombre',function(){di({t:'salir'})},'poco')}
 /* ---- control de sumo ---- */
+var PODER={grande:'¡Eres gigante!',rapido:'¡Más rápido!',fuerte:'¡Empujas más fuerte!'},poderDe='',poderFin=0;
+function verPoder(){var p=E.fase==='pelea'&&E.poder,t=p?p.tipo:'',fin=p?Date.now()+p.resta*1000:0;if(t&&(t!==poderDe||fin>poderFin+800))vibra([30,40,30]);poderDe=t;poderFin=fin;if($('poder'))$('poder').textContent=t?PODER[t]:''}
 var dedo=null,px=0,py=0,ox=0,oy=0,sucio=false;
 function soltar(){dedo=null;if(px||py)di({t:'palanca',x:0,y:0});px=py=0;sucio=false}
 function control(){
   var d=el('div');d.id='pelea';var z=el('div'),ba=el('div'),pe=el('div'),b=el('button','¡Embiste!');z.id='zona';ba.id='base';pe.id='perilla';b.id='emb';pe.style.background=COLORES[E.yo];
-  z.setAttribute('aria-label','Palanca: arrastra el dedo para moverte');z.appendChild(ba);z.appendChild(pe);d.appendChild(z);d.appendChild(b);pon(d);
+  z.setAttribute('aria-label','Palanca: arrastra el dedo para moverte');var po=el('div');po.id='poder';po.setAttribute('role','status');z.appendChild(po);z.appendChild(ba);z.appendChild(pe);d.appendChild(z);d.appendChild(b);pon(d);
   function pos(x,y){ba.style.left=x+'px';ba.style.top=y+'px'}
   function mueve(e){var q=z.getBoundingClientRect(),x=e.clientX-q.left-ox,y=e.clientY-q.top-oy,l=Math.hypot(x,y),R=80;if(l>R){x*=R/l;y*=R/l}px=x/R;py=y/R;sucio=true;pe.style.left=ox+x+'px';pe.style.top=oy+y+'px'}
   z.onpointerdown=function(e){if(dedo!==null)return;dedo=e.pointerId;try{z.setPointerCapture(dedo)}catch(_){}var q=z.getBoundingClientRect();ox=e.clientX-q.left;oy=e.clientY-q.top;pos(ox,oy);mueve(e);e.preventDefault()};
@@ -107,6 +112,10 @@ function control(){
 setInterval(function(){if(sucio){sucio=false;di({t:'palanca',x:Math.round(px*100)/100,y:Math.round(py*100)/100})}},33);
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('touchmove',function(e){if($('zona'))e.preventDefault()},{passive:false});
+/* ---- pantalla siempre encendida (solo con https) ---- */
+var luz=null;
+function despierta(){if(!navigator.wakeLock||luz||document.hidden)return;navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
+document.addEventListener('visibilitychange',despierta);document.addEventListener('pointerup',despierta);despierta();
 /* ---- conexión ---- */
 function unir(){w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws');var este=w;
   w.onopen=function(){if(sala)di({t:'hola',id:id,sala:sala});else pedirNombre()}; // si ya estaba en la partida, vuelve a su puesto
