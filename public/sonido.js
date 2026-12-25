@@ -52,6 +52,11 @@ var SON = (function () {
     mentira: function () { nota(311, 0, .28, 'sawtooth', .14, 277); nota(262, .26, .6, 'sawtooth', .15, 185); },
     redoble: function () { for (var i = 0; i < 46; i++) ruido(i * .052, .06, .1 + i * .006, 1100); },
     verdad: function () { ruido(0, .5, .3, 6000); notas([784, 988, 1175, 1568], .07, .5, 'triangle', .28); },
+    disparo: function () { ruido(0, .22, .9, 5000); nota(220, 0, .18, 'square', .25, 60); },
+    viento: function () { ruido(0, 2.2, .1, 500); },
+    chicle: function () { nota(500, 0, .22, 'sine', .3, 140); ruido(.02, .12, .25, 700); },
+    turbo: function () { nota(180, 0, .5, 'sawtooth', .16, 900); },
+    melodia: function (notas, pulso) { var t = .1; notas.forEach(function (n) { var f = 261.63 * Math.pow(2, n[0] / 12); nota(f, t, n[1] * pulso * .95, 'triangle', .42); nota(f * 2, t, n[1] * pulso * .5, 'sine', .1); t += n[1] * pulso; }); },
     gana: function () { notas([523, 523, 523, 698, 0, 659, 698, 880], .13, .32, 'triangle', .32); notas([262, 0, 262, 349, 0, 0, 349, 440], .13, .3, 'square', .09); }
   };
   if (!mudo) { crear(); if (a) a.resume(); } // si ya hubo un toque en esta web, algunos navegadores lo dejan partir solo

@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Dos juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Seis juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -32,6 +32,14 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Reglas
 
+**Trivia rápida** (8 preguntas): la TV muestra la pregunta y cada celular, 4 botones de colores. Acertar da entre 500 y 1.000 puntos según la rapidez. Hay preguntas de texto, banderas, melodías (solo si el sonido de la TV está activado) y contar estrellas. Al final cada jugador escribe una pregunta trampa y gana 400 puntos por cada persona que se equivoque.
+
+**Carrera de caracoles** (3 carreras): alterna Izq y Der lo más rápido posible. Al llenar la barra eliges turbo o lanzarle un chicle al rival mejor ubicado. Puntos por lugar: 5, 3, 2 y 1.
+
+**Duelo de vaqueros**: toca cuando diga "¡FUEGO!". Si te adelantas, pierdes. Todos contra todos (5 duelos si son dos). El tiempo se mide en cada celular. Se puede desenfundar con movimiento si se activa en el celular.
+
+**Completa la frase** (4 rondas, desde 3 jugadores): cada voto da 1 punto y la mejor respuesta, 1 extra. La última ronda vale doble.
+
 **Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. Una barrera de paja protege el borde: cada uno de sus 8 tramos aguanta 3 golpes (los fuertes valen por 2) y, cuando se rompe, por ahí se puede caer. La tarima se achica desde los 14 segundos y a los 28 empieza la muerte súbita, sin barrera, así que una ronda nunca pasa de 32. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
 
 Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el rayo te hace más rápido y el guante te hace empujar más fuerte.
@@ -46,8 +54,9 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 
 ## Para cambiar cosas
 
-- Preguntas (112, por categoría): `preguntas.js`
-- Rondas, tiempos, poderes, peso de los luchadores (`PESO`) y barrera (`BARRERA`): al inicio de `servidor.js`
+- Cada juego tiene dos archivos: `juegos/NOMBRE.js` (reglas, tiempos y puntos, al inicio) y `public/juegos/NOMBRE.js` (pantallas de la TV y del celular)
+- Para agregar un juego: crea esos dos archivos y suma su nombre a la lista `JUEGOS` de `servidor.js` y a los `<script>` de `public/tv.html` y `public/control.html`
+- Preguntas y frases: carpeta `datos`
 - Sonidos: `public/sonido.js`
 
 Incluye qrcode-generator (licencia MIT) y las fuentes Lilita One y Nunito (licencia OFL).

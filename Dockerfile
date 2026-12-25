@@ -1,6 +1,8 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json servidor.js preguntas.js ./
+COPY package.json servidor.js ./
+COPY juegos ./juegos
+COPY datos ./datos
 COPY public ./public
 ENV NODE_ENV=production PORT=3000
 USER node
