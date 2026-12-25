@@ -1,0 +1,32 @@
+// Lugares de "El impostor", cada uno con sus roles. Agrega los tuyos copiando una línea.
+const L = (lugar, ...roles) => ({ lugar, roles });
+module.exports = [
+  L('Un submarino', 'Capitán', 'Cocinero', 'Mecánico', 'Operador de radar', 'Marinero mareado', 'Polizón'),
+  L('Un hospital', 'Cirujana', 'Paciente', 'Enfermero', 'Visita con flores', 'Conductor de ambulancia', 'Guardia'),
+  L('La Luna', 'Astronauta', 'Turista espacial', 'Científica', 'Extraterrestre', 'Mecánico de la nave', 'Reportero en vivo'),
+  L('Una playa', 'Salvavidas', 'Vendedor de palmeras', 'Surfista', 'Turista quemado por el sol', 'Niño con balde', 'Pescadora'),
+  L('Un colegio', 'Profesora', 'Alumno atrasado', 'Director', 'Auxiliar', 'Apoderada', 'Presidente de curso'),
+  L('Un avión', 'Piloto', 'Auxiliar de vuelo', 'Pasajero con miedo', 'Guagua llorando', 'Pasajera dormida', 'Copiloto'),
+  L('Un circo', 'Payaso', 'Trapecista', 'Mago', 'Vendedora de cabritas', 'Malabarista', 'Presentador'),
+  L('Un supermercado', 'Cajera', 'Reponedor', 'Cliente apurado', 'Guardia', 'Empaquetador', 'Niño perdido'),
+  L('Un cine', 'Acomodador', 'Espectador que habla', 'Vendedora de cabritas', 'Pareja en su cita', 'Crítico de cine', 'Proyeccionista'),
+  L('Un estadio de fútbol', 'Arquero', 'Árbitro', 'Hincha', 'Entrenadora', 'Pasapelotas', 'Relatora'),
+  L('Un barco pirata', 'Capitana', 'Loro', 'Prisionero', 'Cocinero', 'Vigía', 'Pirata novato'),
+  L('Un castillo', 'Reina', 'Caballero', 'Bufón', 'Dragón', 'Cocinera real', 'Fantasma'),
+  L('Una fonda', 'Bailarín de cueca', 'Parrillero', 'Cantora', 'Vendedor de volantines', 'Turista', 'Señora de las empanadas'),
+  L('Un zoológico', 'Veterinaria', 'Cuidador de leones', 'Visitante', 'Fotógrafo', 'Guía', 'Mono escapado'),
+  L('Una estación de bomberos', 'Bombera', 'Conductor del carro', 'Perro dálmata', 'Comandante', 'Voluntario nuevo', 'Vecina asustada'),
+  L('Un restaurante', 'Chef', 'Garzona', 'Cliente alegador', 'Lavaplatos', 'Crítica de comida', 'Cumpleañero'),
+  L('La Antártica', 'Científica', 'Pingüino', 'Explorador', 'Cocinero de la base', 'Piloto de helicóptero', 'Fotógrafa'),
+  L('Un matrimonio', 'Novia', 'Novio', 'DJ', 'Tío bailarín', 'Fotógrafa', 'Colado'),
+  L('Una biblioteca', 'Bibliotecaria', 'Estudiante', 'Escritor', 'Niño que hace ruido', 'Señor dormido', 'Ratón de biblioteca'),
+  L('El metro', 'Conductor', 'Pasajera apretada', 'Músico', 'Guardia', 'Estudiante atrasado', 'Turista perdida'),
+  L('Una peluquería', 'Peluquera', 'Cliente arrepentido', 'Barbero', 'Copuchenta', 'Aprendiz', 'Modelo'),
+  L('Un parque de diversiones', 'Operador de la montaña rusa', 'Niña mareada', 'Vendedor de algodón de azúcar', 'Papá cansado', 'Mascota disfrazada', 'Mecánica'),
+  L('Una granja', 'Granjera', 'Espantapájaros', 'Veterinario', 'Vaca', 'Conductor del tractor', 'Vendedora de huevos'),
+  L('Una casa embrujada', 'Fantasma', 'Cazadora de fantasmas', 'Vampiro', 'Visita perdida', 'Mayordomo', 'Gato negro'),
+  L('Un gimnasio', 'Entrenadora', 'Novato', 'Fisicoculturista', 'Recepcionista', 'Profesora de zumba', 'El que solo se saca fotos'),
+  L('Un canal de televisión', 'Animadora', 'Camarógrafo', 'Invitado famoso', 'Maquilladora', 'Público', 'Meteorólogo'),
+  L('Una montaña nevada', 'Esquiadora', 'Instructor', 'Montañista', 'Rescatista', 'Turista que se cae', 'Yeti'),
+  L('Un museo', 'Guía', 'Guardia nocturno', 'Artista', 'Ladrona de cuadros', 'Curso de paseo', 'Momia')
+];

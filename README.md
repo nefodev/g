@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Seis juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Nueve juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -39,6 +39,12 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 **Duelo de vaqueros**: toca cuando diga "¡FUEGO!". Si te adelantas, pierdes. Todos contra todos (5 duelos si son dos). El tiempo se mide en cada celular. Se puede desenfundar con movimiento si se activa en el celular.
 
 **Completa la frase** (4 rondas, desde 3 jugadores): cada voto da 1 punto y la mejor respuesta, 1 extra. La última ronda vale doble.
+
+**El impostor** (3 rondas, desde 3 jugadores, mejor desde 4): todos reciben un lugar secreto y un rol, menos el impostor. Conversan hasta 5 minutos y votan. Se vota antes si más de la mitad lo pide. El impostor gana 4 puntos si adivina el lugar y 3 si no lo descubren. Si lo atrapan, 2 puntos a quienes votaron por él y 1 al resto del grupo. Si adivina mal, 2 puntos a cada uno del grupo.
+
+**Teléfono descompuesto** (desde 3 jugadores, mejor desde 4): cada uno escribe una frase, otro la dibuja en 45 segundos, el siguiente adivina el dibujo, y así. Al final la TV muestra cada cuaderno y se vota por la mejor hoja (1 punto por voto).
+
+**Artista falsificador** (3 rondas, desde 3 jugadores, mejor desde 4): entre todos hacen un dibujo, un trazo por turno y dos vueltas. Uno no sabe la palabra. Si no lo descubren gana 3 puntos. Si lo descubren puede adivinar la palabra: si acierta gana 2 y el grupo 1; si no, el grupo gana 2.
 
 **Sumo** (3 rondas): arrastra el dedo para moverte y toca "¡Embiste!" para empujar. Una barrera de paja protege el borde: cada uno de sus 8 tramos aguanta 3 golpes (los fuertes valen por 2) y, cuando se rompe, por ahí se puede caer. La tarima se achica desde los 14 segundos y a los 28 empieza la muerte súbita, sin barrera, así que una ronda nunca pasa de 32. El último en pie gana 3 puntos. Con 3 o más jugadores, el último en caer gana 1.
 

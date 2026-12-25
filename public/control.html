@@ -34,6 +34,14 @@ input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:
 #poder{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 22px T,sans-serif;color:#2a1420;pointer-events:none}
 #emb{font-size:34px;padding:26px;touch-action:none;position:relative;overflow:hidden}
 #pelea{flex:1;display:flex;flex-direction:column}
+.menu{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;margin-top:12px}.menu button.juego{margin:0;font-size:20px;padding:10px 8px;min-height:92px}.menu small{font-size:14px;line-height:1.2}.menu p{grid-column:1/3}
+/* dibujo */
+#pizarra canvas,.mira{display:block;width:100%;max-width:min(100%,58vh);aspect-ratio:1;margin:10px auto 0;border:4px solid #2a1420;border-radius:18px;background:#fff}#pizarra canvas{touch-action:none}
+#paleta{display:grid;grid-template-columns:repeat(9,1fr);grid-gap:5px;margin-top:10px}#paleta button{margin:0;padding:0;height:40px;border-radius:12px;border-width:3px;box-shadow:none;font:800 11px N,sans-serif}#paleta .elegido{outline:4px solid #fff}
+#herramientas{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px}#herramientas button{margin-top:8px;padding:8px 4px;font-size:17px;box-shadow:0 4px 0 #2a1420}
+/* carta secreta */
+#carta{min-height:210px;touch-action:none;background:#2a1420;color:#fff6e3;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:14px}#carta.abierta{background:#fff6e3;color:#2a1420;font-size:34px}#carta.abierta.malo{background:#ffc928}#carta small{font-size:18px}
+button.chico{font:800 17px/1.2 N,sans-serif;padding:11px 8px;margin-top:0;box-shadow:0 4px 0 #2a1420;background:#fff6e3}.dos{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;margin-top:12px}
 /* trivia */
 form button.poco{margin-top:0;padding:10px}
 #cuatro{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;min-height:340px}#cuatro button{margin:0;height:100%;display:flex;align-items:center;justify-content:center;touch-action:none}#cuatro canvas{width:96px;height:96px}
@@ -45,8 +53,8 @@ form button.poco{margin-top:0;padding:10px}
 #gatillo{flex:1;min-height:300px;font-size:56px;margin:0;touch-action:none;background:#2a1420;color:#fff6e3}#gatillo.fuego{background:#ffc928;color:#2a1420}
 @media(orientation:landscape) and (max-height:520px){#pelea{flex-direction:row}#zona{min-height:0;margin-right:14px}#emb{width:34%;margin:0}.retrato{width:120px;height:120px}}
 </style></head><body><div id="todo"><header id="cab"><i></i><span></span><b></b><button id="fin">Terminar</button></header><main id="m"></main></div>
-<script src="/arte.js"></script>
-<script src="/juegos/trivia.js"></script><script src="/juegos/carrera.js"></script><script src="/juegos/duelo.js"></script><script src="/juegos/frase.js"></script><script src="/juegos/sumo.js"></script><script src="/juegos/mentira.js"></script>
+<script src="/arte.js"></script><script src="/dibujo.js"></script>
+<script src="/juegos/trivia.js"></script><script src="/juegos/carrera.js"></script><script src="/juegos/duelo.js"></script><script src="/juegos/frase.js"></script><script src="/juegos/sumo.js"></script><script src="/juegos/mentira.js"></script><script src="/juegos/impostor.js"></script><script src="/juegos/telefono.js"></script><script src="/juegos/artista.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},M=$('m'),E=null,w=null,clave='',bloqueo='',mem={};
@@ -69,11 +77,11 @@ function pedirNombre(aviso){clave='nombre';$('cab').style.display='none';
   var b=el('button','Entrar');f.appendChild(s);f.appendChild(i);f.appendChild(er);f.appendChild(b);f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala});i.blur()};
   var d=centro(marca(),el('p','Escribe el código que aparece en la TV y tu nombre.'),f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));pon(d)}
 var hechos={},ultimo=null;
-var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,yo:yo,E:function(){return E},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
+var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,yo:yo,E:function(){return E},repinta:function(){clave='';pintar()},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
   campo:function(id,txt,max){var i=el('input');i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
 function elegido(c){if(!hechos[c])hechos[c]=JUEGOS[c].control(K);return hechos[c]}
 function elegir(otra){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
-  E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min;d.appendChild(b)});
+  d.className='menu';E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min;d.appendChild(b)});
   if(falta)d.appendChild(el('p','Falta al menos un jugador más.'));return d}
 function pintar(){
   var f=E.fase,j=yo(),a=E.jugadores.filter(function(x){return x.manda})[0],cab=$('cab');
@@ -92,7 +100,7 @@ function pintar(){
 function salir(){return boton('Salir o cambiar nombre',function(){di({t:'salir'})},'poco')}
 var seg=null;$('fin').onclick=function(){var b=$('fin');if(b.className){b.className='';b.textContent='Terminar';clearTimeout(seg);return di({t:'sala'})}b.className='seguro';b.textContent='¿Seguro?';seg=setTimeout(function(){b.className='';b.textContent='Terminar'},3000)};
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
-document.addEventListener('touchmove',function(e){if($('zona')||$('pista')||$('gatillo'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',function(e){if(($('zona')||$('pista')||$('gatillo')||$('pizarra'))&&e.cancelable)e.preventDefault()},{passive:false});
 /* ---- pantalla siempre encendida (solo con https) ---- */
 var luz=null;
 function despierta(){if(!navigator.wakeLock||luz||document.hidden)return;navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
@@ -103,6 +111,7 @@ function unir(){w=new WebSocket(location.protocol.replace('http','ws')+'//'+loca
   w.onmessage=function(e){var m=JSON.parse(e.data);
     if(m.t==='estado'){E=m;guarda('patio-sala',m.sala);pintar()}
     else if(m.t==='pedirNombre')pedirNombre();
+    else if(m.t==='dibujo'){if(ultimo&&ultimo.dibujo)ultimo.dibujo(m.d)}
     else if(m.t==='noSala')pedirNombre(clave==='nombre'?'No existe esa sala. Revisa el código en la TV.':'Esa sala ya se cerró. Escribe el código nuevo.');
     else if(m.t==='error'){if($('error'))$('error').textContent=m.texto;vibra(80)}
     else if(m.t==='lleno'){clave='lleno';pon(centro(el('h1','Sala llena'),el('p','Ya hay 6 jugadores.'),boton('Reintentar',pedirNombre)))}
