@@ -68,7 +68,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ## Probar antes de subir
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
-node pruebas/salas.mjs      # 1 a 4 minutos: salir, reiniciar, sacar y sala nueva
+node pruebas/salas.mjs      # unos 2 minutos: salir, reiniciar, sacar y sala nueva
 node pruebas/basura.mjs     # 25 segundos
 node pruebas/jugar.mjs      # unos 8 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```

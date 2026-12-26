@@ -1,5 +1,5 @@
 // Prueba el menú: salir, reiniciar, sacar a alguien y sala nueva, y que solo pueda quien manda.
-// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; 1 a 4 minutos)
+// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; unos 2 minutos)
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 const PUERTO = 3997, U = 'ws://127.0.0.1:' + PUERTO, pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -48,15 +48,16 @@ async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l =
   ve('en un torneo, reiniciar repite el juego sin perder la cuenta', tv.e.juego === g && tv.e.torneo && tv.e.torneo.van === 1); }
 
 { const [tv, l] = await mesa('HHHH', 2);
-  l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'torneo' }); let visto = 0;
-  for (let i = 0; i < 1600 && tv.e.fase !== 'final'; i++) { if (l[0].e.fase === 'resultado') l[0].di({ t: 'seguir' }); await pausa(150); }
+  l[0].di({ t: 'largo', v: 'corta' }); let visto = 0;
+  for (let i = 0; i < 300 && tv.e.juego !== 'duelo'; i++) { l[0].di({ t: 'sala' }); l[0].di({ t: 'torneo' }); await pausa(60); } // el primer juego es al azar: se repite hasta que toque uno corto
+  for (let i = 0; i < 900 && tv.e.fase !== 'final'; i++) { if (tv.e.fase === 'fuego') l[0].di({ t: 'tiro', ms: 200 }); await pausa(150); }
   if (tv.e.fase === 'final' && !tv.e.torneo.fin) { l[1].w.close(); await pausa(200); l[0].di({ t: 'siguiente' }); await pausa(500); visto = tv.e.fase === 'final' && tv.e.espera && tv.e.espera.length === 1; await entra('HHHH', 1); await pausa(400); }
   ve('«Siguiente» espera a quien se acaba de cortar y el torneo sigue', visto && tv.e.torneo && tv.e.torneo.van === 2 && tv.e.fase !== 'sala'); }
 
 { const [tv, l] = await mesa('GGGG', 2);
   l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'jugar', juego: 'duelo' });
-  for (let i = 0; i < 400 && tv.e.fase !== 'final'; i++) { if (tv.e.fase === 'fuego') l[0].di({ t: 'tiro', ms: 200 }); await pausa(150); }
-  const fin = tv.e.fase; l[0].di({ t: 'reinicia' }); await pausa(300);
+  for (let i = 0; i < 900 && tv.e.fase !== 'final'; i++) { if (tv.e.fase === 'fuego') l[0].di({ t: 'tiro', ms: 200 }); await pausa(150); }
+  const fin = tv.e.fase; if (fin !== 'final') console.log('      (el duelo no alcanzó a terminar: ' + fin + ')'); l[0].di({ t: 'reinicia' }); await pausa(300);
   ve('la revancha parte de cero', fin === 'final' && tv.e.juego === 'duelo' && tv.e.fase !== 'final' && tv.e.jugadores.every(j => !j.puntos)); }
 
 if (errores) console.log(errores.slice(0, 1500));
