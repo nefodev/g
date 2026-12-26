@@ -1,4 +1,4 @@
-// Revisa los datos de la trivia y de El mentiroso: formato, repetidas y respuestas iguales. Uso: node pruebas/datos.mjs
+// Revisa las preguntas y palabras de los juegos: formato, repetidas y respuestas iguales. Uso: node pruebas/datos.mjs
 import { createRequire } from 'node:module';
 const pide = createRequire(import.meta.url), { llano } = pide('../juegos/_util.js'), mal = [];
 const temas = pide('../datos/trivia-preguntas.js'), verdad = pide('../datos/trivia-verdad.js'), { banderas, melodias, palabras } = pide('../datos/trivia.js'), mentiras = pide('../datos/mentiroso.js');
@@ -15,5 +15,8 @@ repetidas(verdad.map(v => crudo(v[0])), 'verdadero o falso');
 repetidas(banderas.map(b => b.pais), 'banderas'); repetidas(banderas.map(b => JSON.stringify(b.d)), 'banderas iguales'); repetidas(melodias.map(m => m.nombre), 'melodías');
 for (const g of palabras) { if (g.length < 4 || g.some(p => p.length !== g[0].length || !/^[A-ZÑ]+$/.test(p))) mal.push('palabras de distinto largo: ' + g); repetidas(g.map(p => [...p].sort().join('')), 'palabras con las mismas letras'); }
 for (const q of mentiras) { const v = [q.v, ...(q.tambien || [])].map(llano); if (!q.p.includes('____') || q.f.length !== 3 || new Set(q.f.map(llano)).size !== 3 || q.f.some(f => v.includes(llano(f)))) mal.push('El mentiroso: ' + q.p); }
-console.log(`Trivia: ${temas.reduce((s, t) => s + t.preguntas.length, 0)} preguntas en ${temas.length} temas, ${verdad.length} de verdadero o falso, ${banderas.length} banderas y ${melodias.length} melodías. El mentiroso: ${mentiras.length}.`);
+const dib = pide('../datos/dibujables.js'), quien = pide('../datos/quien.js');
+repetidas(Object.values(dib).flat().map(llano), 'dibuja y adivina'); Object.values(dib).flat().filter(p => p.length > 22 || llano(p).length < 2).forEach(p => mal.push('dibuja y adivina: ' + p));
+repetidas(quien.map(q => q[0]), '¿quién sería?'); repetidas(quien.map(q => q[1]), 'premios'); quien.filter(q => q.length !== 2 || q[0].length > 62 || q[1].length > 30).forEach(q => mal.push('¿quién sería?: ' + q.join(' | ')));
+console.log(`Trivia: ${temas.reduce((s, t) => s + t.preguntas.length, 0)} preguntas en ${temas.length} temas, ${verdad.length} de verdadero o falso, ${banderas.length} banderas y ${melodias.length} melodías. El mentiroso: ${mentiras.length}. Dibuja y adivina: ${Object.values(dib).flat().length}. ¿Quién sería?: ${quien.length}.`);
 mal.forEach(m => console.log('MAL  ' + m)); console.log(mal.length ? 'HAY FALLAS' : 'TODO BIEN'); process.exit(mal.length ? 1 : 0);

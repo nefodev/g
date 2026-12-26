@@ -83,6 +83,7 @@ JUEGO('nave', {
       var m = K.$('modo'), d = K.$('fuego'), esc = E.modo === 'escudo'; m.textContent = esc ? 'Ser torreta' : 'Ser escudo'; d.disabled = esc; d.textContent = esc ? 'Cubriendo' : 'Disparar'; if (esc) dispara(false);
     }
     return {
+      fija: true, // la pantalla solo cambia con su clave: no se suelta la palanca
       siempre: function () { E = K.E(); estado(); },
       clave: function (E) { return E.dentro ? 'mando' : 'fuera' + E.ronda; },
       suelta: function () { dispara(false); },

@@ -75,6 +75,7 @@ JUEGO('sumo', {
     }
     function yo(l) { return !!l && l.indexOf(E.yo) >= 0; }
     return {
+      fija: true, // la pantalla solo cambia con su clave: no se suelta la palanca
       siempre: function () { E = K.E(); verPoder(); },
       clave: function () { var v = yo(E.vivos); return [v && (E.fase === 'cuenta' || E.fase === 'pelea') ? 'control' : E.fase, v, yo(E.pelean), E.ronda].join(); },
       pinta: function (antes) {

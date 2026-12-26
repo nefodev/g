@@ -58,6 +58,14 @@ Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el
 
 **El mentiroso** (5 rondas): inventa una respuesta falsa y luego vota por la verdadera. Las mentiras que engañaron a alguien se revelan de a una y la verdad al final. Acertar da 2 puntos y cada persona que engañes te da 1.
 
+**Papa caliente** (10 rondas): quien tiene la papa corre un poco más y debe tocar a otro para pasarla. Nadie sabe cuándo explota (entre 9 y 19 segundos). Todos ganan 1 punto, menos quien la tenía. "¡Salta!" da un impulso.
+
+**Un, dos, tres, momia es** (4 rondas): mantén apretado para correr y suelta cuando la momia se dé vuelta. Si te ve moviéndote, retrocedes. Puntos por llegada: 5, 3, 2 y 1.
+
+**Dibuja y adivina** (desde 2 jugadores): por turnos, uno elige entre 3 palabras y la dibuja en su celular mientras se ve en vivo en la TV. Los demás escriben qué es: hasta 100 puntos según la rapidez, y 40 para quien dibuja por cada acierto. Las difíciles valen una vez y media.
+
+**¿Quién sería?** (10 rondas, desde 3 jugadores): todos votan por quien mejor calce con la frase. Votar igual que la mayoría da 2 puntos, y 3 si es unánime. Al final se entregan los premios.
+
 **Sonido**: en la TV, presiona OK (o haz clic) en "Activar sonido".
 
 ## Jugar sin internet

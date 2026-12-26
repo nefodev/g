@@ -43,7 +43,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 - **Texto de los jugadores**: con `textContent` o canvas, nunca como HTML.
 - **TV antiguas**: el código de `public/` es ES5 (sin `=>`, `let`, `?.`). Nada de servicios externos: fuentes y librerías van en el repositorio.
 - **Celular**: todo botón debe alcanzarse en 360×560. Lo que se arrastra lleva `touch-action: none`; el resto debe poder deslizarse.
-- La pantalla del celular se redibuja solo si cambia `clave()`: así no se borra lo escrito ni se suelta la palanca.
+- La pantalla del celular se redibuja solo si cambia `clave()`: así no se borra lo escrito ni se suelta la palanca. Con `fija: true` se ignoran además la ronda, la fase y quién manda.
 - El sonido exige un toque en la TV, y la pantalla encendida y el movimiento exigen https.
 - Marcas y personajes conocidos no: los dibujos son propios y las melodías, de dominio público.
 
@@ -61,7 +61,8 @@ Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
 - Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane más o menos la mitad de las veces, con 2 o con 6.
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
-- Robots en seis juegos; Completa la frase, El impostor, Teléfono descompuesto y Artista falsificador quedan solo entre personas (dic 2026).
+- Robots en ocho juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina y ¿Quién sería? quedan solo entre personas (dic 2026).
+- ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
 ## Pendiente

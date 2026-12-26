@@ -53,13 +53,15 @@ form button.poco{margin-top:0;padding:10px}
 #pista{flex:1;display:flex;flex-direction:column}#pies{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;min-height:240px;touch-action:none}#pies button{margin:0;height:100%;font-size:34px;touch-action:none}#pies button.ya{background:#fff6e3}
 #barra{height:22px;border:4px solid #2a1420;border-radius:12px;background:#fff6e3;overflow:hidden;margin-top:12px}#barra i{display:block;height:100%;width:0;background:#ffc928}
 #extras{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;margin-bottom:12px}#extras button{touch-action:none}
+/* momia */
+#corre{flex:1;min-height:300px;margin:0;font-size:46px;touch-action:none}#corre.va{background:#1fa35b;color:#fff;transform:none}#corre.pillo{background:#2a1420;color:#fff6e3}
 /* duelo */
 #gatillo{flex:1;min-height:300px;font-size:56px;margin:0;touch-action:none;background:#2a1420;color:#fff6e3}#gatillo.fuego{background:#ffc928;color:#2a1420}
 @media(max-height:640px) and (orientation:portrait){#pizarra+#error{min-height:0;margin-top:0}main>h2{font-size:22px}}
-@media(orientation:landscape) and (max-height:520px){#todo{padding-top:8px;padding-bottom:12px}header{margin-bottom:8px;padding:2px 12px}#pies,#gatillo{min-height:0!important}#cuatro{min-height:0!important;grid-template-columns:repeat(4,1fr)!important}#cuatro button{grid-column:auto!important}#cuatro canvas{width:72px;height:72px}#mando{flex-direction:row}#mando #zona{min-height:0}#mando .dos{width:34%;grid-template-columns:1fr}#mando .vida{display:none}#barra{margin-top:4px;height:16px}#extras{margin-bottom:4px}#extras button{padding:8px;margin-top:6px}#pista #error{min-height:0;margin:0}#pelea{flex-direction:row}#zona{min-height:0;margin-right:14px}#emb{width:34%;margin:0}.retrato{width:120px;height:120px}}
+@media(orientation:landscape) and (max-height:520px){#todo{padding-top:8px;padding-bottom:12px}header{margin-bottom:8px;padding:2px 12px}#pies,#gatillo,#corre{min-height:0!important}#cuatro{min-height:0!important;grid-template-columns:repeat(4,1fr)!important}#cuatro button{grid-column:auto!important}#cuatro canvas{width:72px;height:72px}#mando{flex-direction:row}#mando #zona{min-height:0}#mando .dos{width:34%;grid-template-columns:1fr}#mando .vida{display:none}#barra{margin-top:4px;height:16px}#extras{margin-bottom:4px}#extras button{padding:8px;margin-top:6px}#pista #error{min-height:0;margin:0}#pelea{flex-direction:row}#zona{min-height:0;margin-right:14px}#emb{width:34%;margin:0}.retrato{width:120px;height:120px}}
 </style></head><body><div id="todo"><header id="cab"><i></i><span></span><b></b><button id="fin">Terminar</button></header><main id="m"></main></div>
 <script src="/arte.js"></script><script src="/dibujo.js"></script><script src="/palanca.js"></script>
-<script src="/juegos/trivia.js"></script><script src="/juegos/carrera.js"></script><script src="/juegos/duelo.js"></script><script src="/juegos/frase.js"></script><script src="/juegos/sumo.js"></script><script src="/juegos/mentira.js"></script><script src="/juegos/impostor.js"></script><script src="/juegos/telefono.js"></script><script src="/juegos/artista.js"></script><script src="/juegos/nave.js"></script>
+<script src="/juegos/trivia.js"></script><script src="/juegos/carrera.js"></script><script src="/juegos/duelo.js"></script><script src="/juegos/frase.js"></script><script src="/juegos/sumo.js"></script><script src="/juegos/mentira.js"></script><script src="/juegos/impostor.js"></script><script src="/juegos/telefono.js"></script><script src="/juegos/artista.js"></script><script src="/juegos/nave.js"></script><script src="/juegos/papa.js"></script><script src="/juegos/momia.js"></script><script src="/juegos/pinta.js"></script><script src="/juegos/quien.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},M=$('m'),E=null,w=null,clave='',bloqueo='',mem={};
@@ -98,7 +100,7 @@ function pintar(){
   $('fin').style.display=E.manda&&f!=='sala'&&f!=='final'?'':'none';
   // la misma pantalla no se vuelve a dibujar, para no borrar lo escrito ni soltar la palanca
   var G=E.juego&&f!=='sala'&&f!=='final'?elegido(E.juego):null,k=[f,E.juego,E.ronda,E.manda].join();
-  if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(E.juego==='sumo'||E.juego==='nave'?'':k):k}
+  if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(G.fija?'':k):k}
   else k+=E.nivel+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
   if(!G)borrador={};if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
   if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego y puede agregar robots desde su celular.'),salir()));
@@ -109,7 +111,7 @@ function pintar(){
 function salir(){return boton('Salir o cambiar nombre',function(){di({t:'salir'})},'poco')}
 var seg=null;$('fin').onclick=function(){var b=$('fin');if(b.className){b.className='';b.textContent='Terminar';clearTimeout(seg);return di({t:'sala'})}b.className='seguro';b.textContent='¿Seguro?';seg=setTimeout(function(){b.className='';b.textContent='Terminar'},3000)};
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
-document.addEventListener('touchmove',function(e){if(e.cancelable&&e.target.closest&&e.target.closest('#zona,#pies,#extras,#gatillo,#pizarra canvas,#cuatro,#mando .dos'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',function(e){if(e.cancelable&&e.target.closest&&e.target.closest('#zona,#pies,#extras,#gatillo,#pizarra canvas,#cuatro,#mando .dos,#corre'))e.preventDefault()},{passive:false});
 /* ---- pantalla siempre encendida (solo con https) ---- */
 var luz=null;
 function despierta(){if(!navigator.wakeLock||luz||document.hidden)return;navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}

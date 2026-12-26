@@ -4,12 +4,13 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 const raiz = path.join(import.meta.dirname, '..'), PUERTO = 3999, U = 'ws://127.0.0.1:' + PUERTO, LETRAS = 'BCDFGHJKLMNPQRSTVWXZ';
-const TODOS = { trivia: [2, 6], carrera: [2, 6], duelo: [2, 3], frase: [3, 6], sumo: [2, 5], mentira: [2, 4], impostor: [3, 6], telefono: [3, 6], artista: [3, 5], nave: [2, 4] };
+const TODOS = { trivia: [2, 6], carrera: [2, 6], duelo: [2, 3], frase: [3, 6], sumo: [2, 5], mentira: [2, 4], impostor: [3, 6], telefono: [3, 6], artista: [3, 5], nave: [2, 4], papa: [2, 5], momia: [2, 5], pinta: [2, 5], quien: [3, 6] };
 const pedidos = process.argv.slice(2).filter(j => TODOS[j]), lista = pedidos.length ? pedidos : Object.keys(TODOS);
 const al = n => Math.floor(Math.random() * n);
 const linea = () => { const p = []; let x = 500, y = 500; for (let i = 0; i < 40; i++) { x = Math.max(0, Math.min(1000, x + al(80) - 40)); y = Math.max(0, Math.min(1000, y + al(80) - 40)); p.push(x, y); } return p; };
 
-const CON_ROBOTS = ['trivia', 'carrera', 'duelo', 'sumo', 'mentira', 'nave']; // una sola persona con 1 y con 5 robots
+const palabras = {}; // el dibujante de prueba la deja aquí para que los demás acierten
+const CON_ROBOTS = ['trivia', 'carrera', 'duelo', 'sumo', 'mentira', 'nave', 'papa', 'momia']; // una sola persona con 1 y con 5 robots
 
 function partida(juego, n, sala, robots = 0, nivel = 'normal') {
   return new Promise(listo => {
@@ -17,10 +18,13 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
     let F = null, ultimo = null;
     const fin = ok => { clearTimeout(tope); clearInterval(reloj); abiertos.forEach(w => w.close()); listo({ juego, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
     const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, 290000);
-    const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'] }, visto = new Set(); // lo que debe pasar al menos una vez
+    const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'], papa: ['pasar la papa', 'saltar'], momia: ['ser pillado por la momia', 'llegar a la meta'], pinta: ['ver el dibujo en la TV', 'adivinar'] }, visto = new Set(); // lo que debe pasar al menos una vez
     const mira = m => {
       if (juego === 'sumo' && m.l.some(l => l[6])) visto.add('embestir');
       if (juego === 'carrera') { if (m.l.some(l => l[3])) visto.add('usar el turbo'); if (m.o.length) visto.add('tirar chicle'); }
+      if (juego === 'papa') { if (m.k) visto.add('pasar la papa'); if (m.l.some(l => l[4])) visto.add('saltar'); }
+      if (juego === 'momia') { if (m.l.some(l => l[3])) visto.add('ser pillado por la momia'); if (m.l.some(l => l[1] === 1)) visto.add('llegar a la meta'); }
+      if (juego === 'pinta' && m.l.length) visto.add('ver el dibujo en la TV');
       if (juego === 'nave') { if (m.b.length) visto.add('disparar'); if (m.e.some(e => e[1] === 'escudo')) visto.add('cubrir con el escudo'); }
     };
     const tv = new WebSocket(`${U}/ws-tv?sala=${sala}`); abiertos.push(tv);
@@ -28,6 +32,7 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
       const m = JSON.parse(e.data); if (m.t === 'cuadro') { F = m; mira(m); return; } if (m.t !== 'estado') return; ultimo = m;
       const texto = JSON.stringify(m); // la TV la ven todos: no puede recibir secretos antes de tiempo
       if (!['resultado', 'ultima'].includes(m.fase) && /"(imp|falso|soyFalso|impostor|palabra|lugar|rol)":/.test(texto)) mal.add('la TV recibió un secreto en ' + m.fase);
+      if (juego === 'pinta' && (m.listos || []).length) visto.add('adivinar');
       if (juego === 'trivia' && m.fase !== 'solucion' && ('ok' in m || 'fuera' in m)) mal.add('la TV recibió la respuesta antes');
       if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x)).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
     };
@@ -52,11 +57,16 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
         if (f === 'votar') di(juego === 'telefono' ? { t: 'voto', i: opcion(m.hojas.filter(h => h.de !== m.yo)) } : m.ops ? { t: 'voto', i: opcion(m.ops.filter(o => !o.mia)) } : { t: 'voto', n: otro });
         if (f === 'charla') { if (m.impostor && al(3) === 0) di({ t: 'adivina', i: al(16) }); di({ t: 'apura' }, 800 + i * 40); }
         if (f === 'frase' || f === 'adivinar') di({ t: 'texto', texto: 'algo raro ' + i });
-        if (f === 'dibujar') { for (let k = 0; k < 4; k++) di({ t: 'trazo', k, c: k, g: 8, p: linea() }, 60 + k * 40); di({ t: 'listo' }, 700); }
+        if (juego === 'pinta') {
+          if (f !== 'resultado' && m.quien !== m.yo && ('palabra' in m || 'ops' in m)) mal.add('se supo la palabra');
+          if (m.ops) di({ t: 'palabra', i: al(3) });
+          if (f === 'dibujar' && m.palabra) { palabras[sala] = m.palabra; for (let k = 0; k < 4; k++) di({ t: 'trazo', k, c: k, g: 8, p: linea() }, 60 + k * 40); di({ t: 'deshace' }, 400); }
+          else if (f === 'dibujar') { di({ t: 'intento', texto: 'zzz ' + i }, 300); di({ t: 'intento', texto: 'x' }, 700); setTimeout(() => di({ t: 'intento', texto: palabras[sala] }, 0), 1500 + i * 300); }
+        } else if (f === 'dibujar') { for (let k = 0; k < 4; k++) di({ t: 'trazo', k, c: k, g: 8, p: linea() }, 60 + k * 40); di({ t: 'listo' }, 700); }
         if (f === 'turno' && m.quien === m.yo) { di({ t: 'trazo', k: 1, p: linea() }, 60); di({ t: 'listo' }, 300); }
         if (f === 'ultima' && m.opciones) di({ t: 'adivina', i: al(8) });
         if (f === 'fuego' && juego === 'duelo' && m.par.includes(m.yo)) { const ms = 180 + al(200); di({ t: 'tiro', ms }, ms); }
-        if (['solucion', 'resultado', 'muestra', 'revelar'].includes(f) && m.manda) di({ t: 'seguir' }, 400);
+        if (['solucion', 'resultado', 'muestra', 'revelar', 'premios'].includes(f) && m.manda) di({ t: 'seguir' }, 400);
       };
     }
     let pie = 0;
@@ -65,6 +75,8 @@ function partida(juego, n, sala, robots = 0, nivel = 'normal') {
       for (const b of bots) {
         if (!b.e || b.w.readyState !== 1) continue; const env = o => b.w.send(JSON.stringify(o));
         if (f === 'corre') { env({ t: 'paso', l: pie ? 'i' : 'd' }); if (b.e.lleno) env({ t: al(2) ? 'turbo' : 'chicle' }); }
+        if (juego === 'momia' && f === 'pelea' && F && F.l) { env({ t: 'corre', v: F.o === 'canta' || (b.i === 0 && al(6) === 0) ? 1 : 0 }); continue; }
+        if (juego === 'papa' && f === 'pelea' && F && F.l) { const y = F.l.find(l => l[0] === b.e.yo), q = F.l.find(l => (l[0] === F.p) !== (y[0] === F.p)) || y, s = y[0] === F.p ? 1 : -1; env({ t: 'palanca', x: (q[1] - y[1]) * s * 3, y: (q[2] - y[2]) * s * 3 }); if (al(20) === 0) env({ t: 'embiste' }); continue; }
         if (f === 'pelea' && F && F.l) {
           const y = F.l.find(l => l[0] === b.e.yo), r = F.l.find(l => l !== y && l[3]); if (!y || !y[3]) continue;
           const lejos = Math.hypot(y[1], y[2]) > F.r * .75, x = (lejos || !r ? 0 : r[1]) - y[1], z = (lejos || !r ? 0 : r[2]) - y[2], d = Math.hypot(x, z) || 1;
