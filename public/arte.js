@@ -1,8 +1,8 @@
 // Personajes de los jugadores (un animal por color, o un robot), compartidos por la TV y los celulares
-var COLORES = ['#2f6bff', '#ffc928', '#1fa35b', '#ff7ac0', '#7b3ff2', '#35c9e8'];
+var COLORES = ['#2f6bff', '#ffc928', '#1fa35b', '#ff7ac0', '#7b3ff2', '#c4203a'];
 var TINTA = '#2a1420';
 // tonos pastel de cada uno: base, sombra y claro. En orden: osito, pollito, ranita, conejo, gatito y shih tzu
-var PASTEL = [['#9cc0ff', '#7099ee', '#e6efff'], ['#ffe28f', '#f6bd59', '#fff7dc'], ['#a6e6ad', '#6fc78a', '#ecfbe6'], ['#ffbdd8', '#f48ab5', '#fff0f6'], ['#cfb6ff', '#a583ec', '#f3ecff'], ['#8fe4ee', '#56c3d6', '#ffffff']];
+var PASTEL = [['#70a8ff', '#447de6', '#dfeaff'], ['#ffe28f', '#f6bd59', '#fff7dc'], ['#a6e6ad', '#6fc78a', '#ecfbe6'], ['#ffbdd8', '#f48ab5', '#fff0f6'], ['#b88eff', '#8c5ce0', '#efe5ff'], ['#f2766f', '#cc4550', '#ffe4e0']];
 var PELO = ['#fdf1e0', '#e6cdb0', '#ffffff'], CAFE = ['#dfb07a', '#c08a55', '#8f6040']; // shih tzu: crema con manchas café claro y las puntas de las orejas más oscuras (colores elegidos por el dueño)
 var ROBOTS = {}; // colores que en esta sala son robots
 function anotaRobots(l) { ROBOTS = {}; l.forEach(function (j) { if (j.robot) ROBOTS[COLORES[j.n]] = 1; }); }
@@ -11,7 +11,7 @@ var PIEZAS = {}, NPIEZAS = 0;
 function pieza(n, rob, parte, s) {
   var z = Math.max(16, Math.ceil(s / 12) * 12), k = [n, rob, parte, z].join(), v = PIEZAS[k]; if (v) return v;
   if (++NPIEZAS > 90) { PIEZAS = {}; NPIEZAS = 1; }
-  v = document.createElement('canvas'); v.width = Math.ceil(z * 3.2); v.height = Math.ceil(z * 3.6); var c = v.getContext('2d'), P = !rob && n === 5 ? PELO : PASTEL[n], A = rob ? ['#dfe6f2', '#b3bed4', '#ffffff'] : P;
+  v = document.createElement('canvas'); v.width = Math.ceil(z * 3.2); v.height = Math.ceil(z * 3.6); var c = v.getContext('2d'), P = !rob && n === 5 ? PELO : PASTEL[n], A = P;
   c.scale(z, z); c.translate(1.6, 3.35); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = TINTA;
   function f(fn, col, som, lw) { // figura con sombra a la derecha y abajo
     c.beginPath(); fn(); c.fillStyle = col; c.fill();
@@ -25,7 +25,7 @@ function pieza(n, rob, parte, s) {
     if (!rob && n === 3) f(e(.56, -.4, .2, .2), '#fff', P[2]);
     if (!rob && n === 5) f(function () { c.moveTo(.35, -.5); c.quadraticCurveTo(.7, -1.25, 1.02, -.95); c.quadraticCurveTo(1.12, -.75, .9, -.7); c.quadraticCurveTo(1, -.5, .75, -.42); c.closePath(); }, CAFE[0], CAFE[1]);
     f(function () { c.moveTo(-.33, -1.05); c.bezierCurveTo(-.78, -.7, -.72, -.1, 0, -.1); c.bezierCurveTo(.72, -.1, .78, -.7, .33, -1.05); c.closePath(); }, A[0], A[1]);
-    f(e(0, -.45, .34, .29), rob ? P[0] : P[2], null, 0); if (rob) f(e(0, -.45, .13, .13), P[2], P[1], .05);
+    f(e(0, -.45, .34, .29), rob ? '#eef2f8' : P[2], null, 0); if (rob) f(e(0, -.45, .13, .13), COLORES[n], null, .05);
     if (!rob && n === 5) {
       c.save(); c.beginPath(); c.moveTo(-.33, -1.05); c.bezierCurveTo(-.78, -.7, -.72, -.1, 0, -.1); c.lineTo(0, -1.05); c.clip(); f(e(-.56, -.42, .26, .24, .4), CAFE[0], null, 0); c.restore();
       var pan = function () { c.moveTo(-.52, -.92); c.quadraticCurveTo(0, -.66, .52, -.92); c.lineTo(.52, -.72); c.quadraticCurveTo(.3, -.6, .17, -.56); c.lineTo(0, -.24); c.lineTo(-.17, -.56); c.quadraticCurveTo(-.3, -.6, -.52, -.72); c.closePath(); };
@@ -33,7 +33,7 @@ function pieza(n, rob, parte, s) {
     }
   } else {
     var hy = -1.62;
-    if (rob) { c.lineWidth = .09; c.beginPath(); c.moveTo(0, -2.4); c.lineTo(0, -2.68); c.stroke(); f(e(0, -2.78, .15, .15), P[0], P[1]); par(function (k) { f(e(k * .99, hy, .17, .27), P[0], P[1]); }); }
+    if (rob) { c.lineWidth = .09; c.beginPath(); c.moveTo(0, -2.4); c.lineTo(0, -2.68); c.stroke(); f(e(0, -2.78, .15, .15), '#ffffff', '#c9d2e0'); par(function (k) { f(e(k * .99, hy, .17, .27), '#dfe6f2', '#b3bed4'); }); }
     else if (n === 0) par(function (k) { f(e(k * .68, -2.28, .31, .31), P[0], P[1]); f(e(k * .68, -2.26, .15, .15), '#ffc9d6', null, 0); });
     else if (n === 1) f(function () { c.moveTo(-.2, -2.42); c.quadraticCurveTo(-.38, -2.85, -.05, -2.72); c.quadraticCurveTo(.05, -3.05, .2, -2.72); c.quadraticCurveTo(.5, -2.8, .2, -2.42); }, P[0], P[1]);
     else if (n === 2) par(function (k) { f(e(k * .5, -2.3, .4, .4), P[0], P[1]); });
@@ -57,7 +57,7 @@ function pieza(n, rob, parte, s) {
 }
 // x,y = punto de apoyo de los pies; s = tamaño. o: t, anda (0 a 1), mira (-1 a 1), empuja (contento), triste, giro, cinto (de sumo)
 function luchador(c, x, y, s, color, o) {
-  o = o || {}; var n = Math.max(0, COLORES.indexOf(color)), rob = !!ROBOTS[color], P = !rob && n === 5 ? PELO : PASTEL[n], A = rob ? ['#dfe6f2', '#b3bed4'] : P, t = o.t || 0, q = o.anda || 0, fe = o.empuja && !o.triste, tr = o.triste, k, z = s * .83;
+  o = o || {}; var n = Math.max(0, COLORES.indexOf(color)), rob = !!ROBOTS[color], P = !rob && n === 5 ? PELO : PASTEL[n], A = P, t = o.t || 0, q = o.anda || 0, fe = o.empuja && !o.triste, tr = o.triste, k, z = s * .83;
   var bote = Math.abs(Math.sin(t * 6)) * q * .12, paso = Math.sin(t * 9) * .17 * q, respira = Math.sin(t * 3) * .025 + (tr ? .07 : 0), X = (o.mira || 0) * .17;
   c.save(); c.translate(x, y); if (o.giro) { c.translate(0, -s); c.rotate(o.giro); c.translate(0, s); } c.scale(z, z); c.translate(0, -bote); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = TINTA;
   function chico(a, b, w, h, g, col) { // pies y manos
@@ -135,7 +135,7 @@ function forma(c, i, x, y, s, relleno) {
   c.closePath(); c.fillStyle = relleno || '#fff6e3'; c.fill(); c.lineWidth = s * .14; c.strokeStyle = TINTA; c.stroke(); c.restore();
 }
 function lienzoForma(k, i) { var d = window.devicePixelRatio || 1, w = k.clientWidth * d; if (!w) return; k.width = k.height = w; forma(k.getContext('2d'), i, w / 2, w / 2, w * .4); }
-function subeSombrero(color, s) { return color === COLORES[2] && !ROBOTS[color] ? s * .5 : 0; } // la ranita tiene los ojos arriba de la cabeza
+function subeSombrero(color, s) { return color === COLORES[2] && !ROBOTS[color] ? s * .4 : 0; } // la ranita tiene los ojos arriba de la cabeza
 function sombrero(c, x, y, s, color) {
   c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineWidth = s * .09; c.strokeStyle = TINTA; c.fillStyle = '#7a4a24';
   c.beginPath(); c.moveTo(-s * .5, 0); c.quadraticCurveTo(-s * .5, -s * .75, -s * .2, -s * .68); c.quadraticCurveTo(0, -s * .52, s * .2, -s * .68); c.quadraticCurveTo(s * .5, -s * .75, s * .5, 0); c.closePath(); c.fill(); c.stroke();
@@ -162,7 +162,7 @@ function caracol(c, x, y, s, color, o) {
   o = o || {}; var P = PASTEL[Math.max(0, COLORES.indexOf(color))], t = o.t || 0, e = Math.sin(t * 14) * (o.v || 0) * .12;
   c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .1; c.strokeStyle = TINTA;
   if (o.turbo > .02) { c.rotate(-.05 * o.turbo); c.translate(0, Math.sin(t * 55) * s * .025 * o.turbo); cohete(c, s, t, o.turbo); }
-  c.fillStyle = ROBOTS[color] ? '#dfe6f2' : P[2] === '#ffffff' ? '#effdff' : P[2]; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = ROBOTS[color] ? '#dfe6f2' : P[2]; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
   [[1.05, -.12], [1.38, .12]].forEach(function (q) { var ox = s * (q[0] + q[1] * .4), oy = -s * (1.78 + (o.pegado ? -.25 : 0)); c.beginPath(); c.moveTo(s * q[0], -s * 1.25); c.lineTo(ox, oy); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox, oy, s * .24, 0, 7); c.fill(); c.stroke(); c.fillStyle = TINTA; c.beginPath(); c.ellipse(ox + s * .05, oy, s * .11, s * .15, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox + s * .08, oy - s * .06, s * .045, 0, 7); c.fill(); }); c.fillStyle = 'rgba(255,110,145,.5)'; c.beginPath(); c.ellipse(s * .98, -s * .78, s * .13, s * .09, 0, 0, 7); c.fill();
   c.lineWidth = s * .08; c.beginPath(); if (o.pegado) c.arc(s * 1.28, -s * .62, s * .14, Math.PI * 1.1, Math.PI * 1.9); else c.arc(s * 1.25, -s * .85, s * .17, .2, Math.PI - .4); c.stroke();
   c.lineWidth = s * .1; c.save(); c.translate(-s * .15, -s * (1.02 + Math.abs(e) * .5)); c.fillStyle = P[0]; c.beginPath(); c.arc(0, 0, s * .86, 0, 7); c.fill(); c.stroke();

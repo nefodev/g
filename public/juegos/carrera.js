@@ -42,7 +42,7 @@ JUEGO('carrera', {
       var d = el('div'), pies = el('div'), b = [el('button', 'Izq'), el('button', 'Der')], ex = el('div'), tu = el('button', '¡Turbo!'), ch = el('button', '¡Chicle!'), ba = el('div'), av = K.error();
       d.id = 'pista'; pies.id = 'pies'; ex.id = 'extras'; ba.id = 'barra'; tu.id = 'turbo'; ch.id = 'chicle'; ch.style.background = '#ff7ac0'; lado = ''; cuenta = 0; ba.appendChild(el('i')); ba.setAttribute('aria-hidden', 'true');
       b.forEach(function (x, i) {
-        x.style.background = COLORES[E.yo]; if (E.yo === 0 || E.yo === 2 || E.yo === 4) x.style.color = '#fff'; var l = i ? 'd' : 'i';
+        x.style.background = COLORES[E.yo]; if (E.yo === 0 || E.yo === 2 || E.yo > 3) x.style.color = '#fff'; var l = i ? 'd' : 'i';
         x.onpointerdown = function (e) { e.preventDefault(); if (K.E().fase !== 'corre' || lado === l || K.E().pegado) return; lado = l; K.di({ t: 'paso', l: l }); if (cuenta < 20) cuenta++; K.$('barra').firstChild.style.width = cuenta / 22 * 100 + '%'; b[i].style.opacity = .55; b[1 - i].style.opacity = 1; };
         pies.appendChild(x);
       });

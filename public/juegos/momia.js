@@ -40,7 +40,9 @@ JUEGO('momia', {
           var q = suave[p[0]] || (suave[p[0]] = { x: p[1] }), s = Math.min(H * .052, (y1 - y0) / n * .42), y = n === 1 ? (y0 + y1) / 2 : y0 + H * .05 + (y1 - y0 - H * .05) * k / (n - 1), x, gana = E.gana && E.gana[p[0]]; q.x += (p[1] - q.x) * Math.min(1, dt * 9); x = x0 + q.x * (x1 - x0) + (p[1] >= 1 ? W * .055 : 0);
           c.strokeStyle = 'rgba(42,20,32,.18)'; c.lineWidth = H * .003; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(x, y, s * 1.1, s * .35, 0, 0, 7); c.fill();
           luchador(c, x + (p[3] ? Math.sin(t * 50) * s * .08 : 0), y - (p[1] >= 1 ? Math.abs(Math.sin(t * 5 + k)) * s * .5 : 0), s, COLORES[p[0]], { t: t * 1.8 + k, mira: 1, anda: p[2], triste: !!p[3], empuja: p[1] >= 1 || F.o === 'vigila' && !p[3] && f === 'pelea' });
-          T.nombre(T.jug(p[0]).nombre + (gana ? ' +' + gana : ''), x, y - s * 2.75, H * .027); if (p[3]) T.nombre('¡Te vi!', x + s * 3.3, y - s * 1.2, H * .032);
+          var et = T.jug(p[0]).nombre + (gana ? ' +' + gana : '');
+          if (n > 4) { et += p[3] ? ' ¡Te vi!' : ''; c.font = H * .029 + 'px N,sans-serif'; T.nombre(et, x + (p[1] >= 1 ? -1 : 1) * (s * 1.5 + c.measureText(et).width / 2), y - s * .8, H * .029); return; } // con muchos, el nombre va al lado para no tapar al de arriba
+          T.nombre(et, x, y - s * 2.75, H * .027); if (p[3]) T.nombre('¡Te vi!', x + s * 3.3, y - s * 1.2, H * .032);
         });
         momia(W * .89, H * .83, H * .17, vuelta, t, F.o === 'vigila' && f === 'pelea');
         if (f === 'cuenta') return Math.ceil(T.resta(t)) || '';

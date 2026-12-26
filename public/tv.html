@@ -63,7 +63,7 @@ var cv=$('lienzo'),c=cv.getContext('2d'),W,H;
 function medir(){W=cv.width=innerWidth;H=cv.height=innerHeight}medir();addEventListener('resize',medir);
 function jug(n){return E.jugadores.filter(function(j){return j.n===n})[0]||{n:n,nombre:'?',puntos:0}}
 function nodo(tag,cl,txt){var e=document.createElement(tag);if(cl)e.className=cl;if(txt!=null)e.textContent=txt;return e}
-function ficha(n){var f=nodo('span','ficha',jug(n).nombre);f.style.background=COLORES[n];if(n===0||n===4||n===2)f.style.color='#fff';return f}
+function ficha(n){var f=nodo('span','ficha',jug(n).nombre);f.style.background=COLORES[n];if(n===0||n===4||n===2||n===5)f.style.color='#fff';return f}
 function qr(u){if(u===qrUrl)return;qrUrl=u;var q=qrcode(0,'M');q.addData(u);q.make();var n=q.getModuleCount(),k=$('cqr'),z=8;k.width=k.height=(n+4)*z;var x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.width);x.fillStyle='#000';for(var a=0;a<n;a++)for(var b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((b+2)*z,(a+2)*z,z,z);$('dir').textContent='Entra a '+u.replace(/^https?:\/\//,'').replace(/\/\?.*/,'')+' con el código';$('cod').textContent=E.sala}
 function pintar(){
   anotaRobots(E.jugadores);

@@ -84,7 +84,7 @@ Las cuatro deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mir
 - Ojo de lince (dic 2026): el dueño lo prefirió a Dudo. Nombre, dibujos (`DIB` en `public/juegos/lince.js`) y fichas con forma de tapa son propios; no usar el nombre ni el diseño del juego de marca.
 - Robots en doce juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
-- Personajes (dic 2026): estilo caricatura tierna, línea oscura, sombra simple y tonos pastel. Osito, pollito, ranita, conejo, gatito y shih tzu (crema y café claro, cinta roja y pañuelo a rayas, según una foto del dueño). En Sumo llevan cinturón.
+- Personajes (dic 2026): estilo caricatura tierna, línea oscura, sombra simple y tonos pastel. Osito, pollito, ranita, conejo, gatito y shih tzu (crema y café claro, cinta roja y pañuelo a rayas, según una foto del dueño). En Sumo llevan cinturón. El sexto color de jugador es rojo (antes celeste) para que calce con el shih tzu, y los robots van enteros de su color, para que nadie se confunda.
 - Duración a elección y modo torneo (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
