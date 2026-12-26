@@ -6,7 +6,7 @@ const { ahora, azar, limpio } = require('./juegos/_util.js');
 // cada juego es un archivo de la carpeta juegos (servidor) y otro de public/juegos (pantallas)
 // habilidad de los robots, de 0 a 1
 const NIVELES = { facil: .3, normal: .62, dificil: .92 }, NOMBRES = ['Tuerca', 'Chispa', 'Tornillo', 'Pila', 'Bujía', 'Resorte', 'Perno', 'Antena'];
-const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista', 'nave', 'papa', 'momia', 'pinta', 'quien'].map(n => require('./juegos/' + n + '.js'));
+const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista', 'nave', 'papa', 'momia', 'pinta', 'quien', 'pichanga', 'pintura', 'mimica', 'verdades'].map(n => require('./juegos/' + n + '.js'));
 
 const LARGOS = { corta: .5, normal: 1, larga: 1.5 }, TORNEO = { corta: 3, normal: 5, larga: 7 }, LUGAR = [5, 3, 2, 1]; // duración de las partidas, juegos por torneo y puntos por lugar
 

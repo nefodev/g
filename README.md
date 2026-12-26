@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Catorce juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Dieciocho juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -32,7 +32,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Robots
 
-Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso, Defensa de la nave, Papa caliente y Un, dos, tres, momia es. Los otros seis juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
+Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso, Defensa de la nave, Papa caliente, Un, dos, tres, momia es, Pichanga y Guerra de pintura. Los otros ocho juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
 
 ## Duración y torneo
 
@@ -71,6 +71,14 @@ Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el
 **Dibuja y adivina** (desde 2 jugadores): por turnos, uno elige entre 3 palabras y la dibuja en su celular mientras se ve en vivo en la TV. Los demás escriben qué es: hasta 100 puntos según la rapidez, y 40 para quien dibuja por cada acierto. Las difíciles valen una vez y media.
 
 **¿Quién sería?** (10 rondas, desde 3 jugadores): todos votan por quien mejor calce con la frase. Votar igual que la mayoría da 2 puntos, y 3 si es unánime. Al final se entregan los premios.
+
+**Pichanga** (4 partidos de 45 segundos): fútbol en dos equipos que se mezclan en cada partido. Cada arco tiene un arquero automático, más rápido si el equipo tiene menos gente. Ganar da 3 puntos, empatar 1 y cada gol propio 1.
+
+**Guerra de pintura** (3 rondas de 40 segundos): cada uno pinta el piso por donde pasa. "¡Bomba de pintura!" mancha un círculo y frena a quien esté debajo. Puntos por superficie: 5, 3, 2 y 1.
+
+**Mímica** (desde 3 jugadores): por turnos de 1 minuto, uno actúa sin hablar lo que dice su celular y los demás adivinan en voz alta. Quien actúa toca el nombre de quien acertó: 2 puntos para esa persona y 1 para quien actúa. Se puede pasar 2 veces por turno.
+
+**Dos verdades y una mentira** (desde 3 jugadores): cada uno escribe tres cosas sobre sí mismo y los demás buscan la falsa. Descubrirla da 2 puntos, y engañar 1 por persona.
 
 **Si a la TV le sale el protector de pantalla**: la página trata de evitarlo, pero algunas TV no hacen caso. En Android TV, busca en Configuración «Protector de pantalla» o «Modo ambiente» y elige «Nunca» o el tiempo más largo.
 

@@ -63,9 +63,9 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
 node pruebas/basura.mjs     # 25 segundos
-node pruebas/jugar.mjs      # unos 5 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
+node pruebas/jugar.mjs      # unos 6 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```
-`jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
+`jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo, gol, pintar…): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
 Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
 
@@ -73,12 +73,12 @@ Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
 - Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane unas 7 de cada 10 veces, con 2 o con 6.
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
-- Robots en ocho juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina y ¿Quién sería? quedan solo entre personas (dic 2026).
+- Robots en diez juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
 - Duración a elección y modo torneo (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
 ## Pendiente
 - Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave y de los robots, duración de El impostor.
-- Pedido por el dueño: más juegos de acción y más de conversar y reírse.
+- Juegos propuestos y no hechos: Sillas musicales, Culebras, Palabra prohibida y ¿Qué prefieres?
 - Ideas: tarimas distintas en Sumo, última ronda doble en El mentiroso.
