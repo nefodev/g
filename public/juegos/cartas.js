@@ -62,7 +62,7 @@
             c.fillStyle = 'rgba(42,20,32,.3)'; c.beginPath(); c.ellipse(o.x, o.y, s * 1.1, s * .4, 0, 0, 7); c.fill();
             c.globalAlpha = j.aqui === false ? .4 : 1; luchador(c, o.x, o.y - (gana ? Math.abs(Math.sin(t * 5)) * s : 0), s, COLORES[o.n], { t: t + o.n, anda: toca ? .6 : .2, mira: lado, empuja: gana, triste: f === 'resultado' && !gana });
             var fx = o.x - lado * s * 2.5, z = s * 1.35; for (i = 0; i < m; i++) { var g = (i - (m - 1) / 2) * Math.min(.16, 1.3 / m); carta(c, fx + Math.sin(g) * s * 2.2, o.y - s * .5 - Math.cos(g) * s * .6, z, 0, null, g); }
-            if (o.k) letra(c, String(o.k), fx, o.y + s * .3, s * (o.k === 1 ? 1.25 : .95)); c.globalAlpha = 1; T.nombre(j.nombre, o.x, o.y - s * 2.75, H * .031);
+            if (o.k) letra(c, String(o.k), fx, o.y + s * .3, s * (o.k === 1 ? 1.25 : .95)); c.globalAlpha = 1; T.nombre(j.nombre, o.x, o.y - s * 2.75, H * .034);
             if (E.pillable === o.n) T.nombre('¡No dijo «Última»!', o.x, o.y - s * 3.5, H * (.032 + Math.sin(t * 10) * .002));
           });
           vuelan = vuelan.filter(function (z) { var e = (t - z.t) / .42; if (e < 0) return true; if (e >= 1) return false; e = 1 - (1 - e) * (1 - e); carta(c, z.x + (z.X - z.x) * e, z.y + (z.Y - z.y) * e - Math.sin(e * Math.PI) * H * .06, h * (z.sobre ? .5 + .5 * e : 1 - .65 * e), z.p || 0, z.v, (1 - e) * 2 + .05); return true; });

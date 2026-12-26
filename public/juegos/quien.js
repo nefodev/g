@@ -30,7 +30,7 @@ JUEGO('quien', {
         if (f === 'premios') { var p = E.premios.filter(function (x) { return x[0] === E.yo; })[0]; return K.pon(K.centro(K.foto(), el('h2', p ? 'Tus premios' : 'Esta vez, sin premios'), el('p', p ? p[1].join(' · ') : 'Pasaste desapercibido.'), sig)); }
         if (f === 'resultado') { var g = E.gana[E.yo] || 0, gane = E.ganan.length === 1 && E.ganan[0] === E.yo; if (gane) K.vibra([80, 60, 200]); return K.pon(K.centro(K.foto({ triste: !g && !gane }), el('h1', gane ? '¡Eres tú!' : g ? '+' + g + ' puntos' : 'Otra vez será'), el('p', gane ? 'Ganaste el premio «' + E.premio + '»' + (g ? ' y ' + g + ' puntos.' : '.') : g ? 'Votaste igual que la mayoría.' : 'No votaste con la mayoría.'), sig)); }
         if (E.miVoto != null) return K.pon(K.centro(K.foto(), el('h2', 'Votaste por ' + (E.miVoto === E.yo ? 'ti' : K.nom(E.miVoto))), el('p', 'Esperando a los demás…')));
-        K.vibra(50); var d = el('div', null, 'dos'); E.quienes.forEach(function (n) { var b = K.boton(K.nom(n) + (n === E.yo ? ' (yo)' : ''), function () { K.di({ t: 'voto', n: n }); }); b.style.background = COLORES[n]; if (n === 0 || n === 2 || n > 3) b.style.color = '#fff'; b.style.minHeight = '84px'; b.style.marginTop = 0; d.appendChild(b); });
+        K.vibra(50); var d = el('div', null, 'dos'); E.quienes.forEach(function (n) { var b = K.boton(K.nom(n) + (n === E.yo ? ' (yo)' : ''), function () { K.di({ t: 'voto', n: n }); }); K.conCara(n, b); b.style.background = COLORES[n]; if (n === 0 || n === 2 || n > 3) b.style.color = '#fff'; b.style.minHeight = '84px'; b.style.marginTop = 0; d.appendChild(b); });
         K.pon(el('h2', '¿Quién ' + E.frase + '?'), el('p', 'Sumas si votas igual que la mayoría.'), d);
       }
     };

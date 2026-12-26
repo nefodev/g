@@ -32,7 +32,7 @@ JUEGO('mimica', {
         if (f === 'resultado') return K.pon(K.centro(K.foto(), el('h2', 'Terminó el turno'), el('p', 'Mira la TV.'), E.manda ? K.boton('Siguiente', function () { K.di({ t: 'seguir' }); }) : null));
         if (!mio) return K.pon(K.centro(K.foto(), el('h2', f === 'prepara' ? K.nom(E.quien) + ' va a actuar' : '¡Adivina en voz alta!'), el('p', f === 'prepara' ? 'Prepárate para adivinar.' : K.nom(E.quien) + ' marca en su celular quién acertó.')));
         K.vibra([80, 50, 80]); if (f === 'prepara') return K.pon(K.centro(K.foto(), el('h1', 'Te toca actuar'), el('p', 'Ponte frente a todos. No puedes hablar ni hacer sonidos. Que nadie vea tu celular.'), K.boton('¡Estoy listo!', function () { K.di({ t: 'listo' }); })));
-        d = el('div', null, 'dos'); E.jugadores.forEach(function (j) { if (j.n === E.yo || !j.aqui) return; var b = K.boton(j.nombre, function () { K.di({ t: 'adivino', n: j.n }); }); b.style.background = COLORES[j.n]; if (j.n === 0 || j.n === 2 || j.n > 3) b.style.color = '#fff'; b.style.marginTop = 0; b.style.minHeight = '72px'; d.appendChild(b); });
+        d = el('div', null, 'dos'); E.jugadores.forEach(function (j) { if (j.n === E.yo || !j.aqui) return; var b = K.boton(j.nombre, function () { K.di({ t: 'adivino', n: j.n }); }); K.conCara(j.n, b); b.style.background = COLORES[j.n]; if (j.n === 0 || j.n === 2 || j.n > 3) b.style.color = '#fff'; b.style.marginTop = 0; b.style.minHeight = '72px'; d.appendChild(b); });
         K.pon(el('p', 'Actúa: ' + E.tipo.toLowerCase()), el('h1', E.palabra), el('p', '¿Quién adivinó? Toca su nombre:'), d, E.pasa ? K.boton('Pasar (te quedan ' + E.pasa + ')', function () { K.di({ t: 'paso' }); }, 'claro') : null);
       }
     };

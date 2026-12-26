@@ -49,7 +49,7 @@ JUEGO('impostor', {
         var bt = K.boton('Adivinar el lugar', function () { adivina = true; K.repinta(); }); // lo ven todos: así no delata al impostor
         if (f === 'votar') {
           if (E.miVoto >= 0) return K.pon(K.centro(K.foto(), el('h2', 'Votaste por ' + K.nom(E.miVoto)), el('p', 'Esperando a los demás…'), bt));
-          d = el('div'); E.juegan.forEach(function (n) { if (n !== E.yo) d.appendChild(K.boton(K.nom(n), function () { K.di({ t: 'voto', n: n }); }, 'voto')); });
+          d = el('div'); E.juegan.forEach(function (n) { if (n !== E.yo) d.appendChild(K.conCara(n, K.boton(K.nom(n), function () { K.di({ t: 'voto', n: n }); }, 'voto'))); });
           K.vibra(100); return K.pon(el('h2', '¿Quién es el impostor?'), d, bt);
         }
         K.pon(carta(E), bt, K.boton(E.apuro ? 'Esperar para votar' : 'Quiero votar ya', function () { K.di({ t: 'apura' }); }, 'claro', 'Si más de la mitad quiere, se vota'), el('p', 'Pregunta y responde sin decir más de la cuenta.'));

@@ -11,19 +11,19 @@ JUEGO('carrera', {
       fase: function (E) { if (E.fase === 'cuenta') { suave = {}; tiros = {}; pego = {}; turbo = {}; T.borraCuadro(); } },
       dibuja: function (t, dt) {
         W = T.W(); H = T.H(); var E = T.E(), F = T.F(), f = E.fase, r = T.resta(t); pasto();
-        var n = E.corren.length, y0 = H * .165, alto = H * .68 / n, xa = W * .13, xb = W * .86, s = Math.min(alto * .3, H * .075), pos = {}, k = 1 - Math.exp(-dt * 14);
+        var n = E.corren.length, y0 = H * .165, alto = H * .68 / n, xa = W * .13, xb = W * .86, s = Math.min(alto * .29, H * .08), pos = {}, k = 1 - Math.exp(-dt * 14);
         c.fillStyle = '#c98f5a'; c.strokeStyle = TINTA; c.lineWidth = H * .007; c.beginPath(); c.rect(W * .055, y0, W * .89, alto * n); c.fill(); c.stroke();
         for (var i = 0; i < n; i++) { if (i % 2) { c.fillStyle = '#bf834e'; c.fillRect(W * .0575, y0 + alto * i, W * .885, alto); } if (i) { c.setLineDash([H * .025, H * .02]); c.strokeStyle = '#fff6e3'; c.lineWidth = H * .004; c.beginPath(); c.moveTo(W * .06, y0 + alto * i); c.lineTo(W * .94, y0 + alto * i); c.stroke(); c.setLineDash([]); } }
         var q = alto * n / Math.round(alto * n / (H * .03)); for (i = 0; i * q < alto * n - 1; i++) for (var z = 0; z < 2; z++) { c.fillStyle = (i + z) % 2 ? TINTA : '#fff'; c.fillRect(xb + s * 1.4 + z * q, y0 + i * q, q, q); }
         E.corren.forEach(function (id, i) {
           var p = F && F.l.filter(function (l) { return l[0] === id; })[0] || [id, 0, 0, 0, 0, 0, 0], u = suave[id] || (suave[id] = { x: 0, turbo: 0 }); u.x += (p[1] - u.x) * k; u.turbo += (p[3] - u.turbo) * k; // el cohete sale y se guarda de a poco
-          var x = xa + u.x * (xb - xa), y = y0 + alto * (i + .82), j = T.jug(id); pos[id] = [x, y - s];
+          var x = xa + u.x * (xb - xa), y = y0 + alto * (i + .88), j = T.jug(id); pos[id] = [x, y - s];
           c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(xa - s, y + s * .06); c.lineTo(x, y - s * .1); c.lineTo(x, y + s * .16); c.closePath(); c.fill();
           c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(x, y + s * .05, s * 1.6, s * .2, 0, 0, 7); c.fill();
           if (p[3] && !turbo[id]) SON.turbo(); turbo[id] = p[3];
-          caracol(c, x, y, s, COLORES[id], { t: t, v: Math.min(1, p[2] * 14), pegado: p[4], turbo: u.turbo });
+          caracol(c, x, y, s, COLORES[id], { t: t, v: Math.min(1, p[2] * 14), pegado: p[4], turbo: u.turbo, jinete: 1, gana: f === 'finRonda' && E.lugares && E.lugares[0] === id });
           if (p[4]) { chicle(c, x + s * .1, y - s * .05, s * .95); if (!pego[id]) { pego[id] = 1; SON.chicle(); } } else pego[id] = 0;
-          T.nombre(j.nombre + (p[5] && f !== 'cuenta' ? ' · ' + p[5] + '°' : ''), Math.max(x, W * .1), y - s * 2.15, Math.min(H * .032, alto * .24));
+          var et = j.nombre + (p[5] && f !== 'cuenta' ? ' · ' + p[5] + '°' : ''), z = Math.min(H * .036, alto * .3), lado = u.x > .7 ? -1 : 1; c.font = z + 'px N,sans-serif'; T.nombre(et, x + lado * (s * (lado > 0 ? 1.9 : 2) + c.measureText(et).width / 2), y - s * .7, z);
         });
         (F && F.o || []).forEach(function (o) { var a = pos[o[1]], b = pos[o[2]]; if (!a || !b) return; if (!tiros[o[0]]) { tiros[o[0]] = 1; SON.aparece(); } chicle(c, a[0] + (b[0] - a[0]) * o[3], a[1] + (b[1] - a[1]) * o[3] - Math.sin(o[3] * Math.PI) * H * .16, s * .5); });
         if (f === 'cuenta') return r > .5 ? Math.ceil(r - .5) : '¡Listos!';

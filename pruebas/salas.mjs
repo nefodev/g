@@ -60,5 +60,15 @@ async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l =
   const fin = tv.e.fase; if (fin !== 'final') console.log('      (el duelo no alcanzó a terminar: ' + fin + ')'); l[0].di({ t: 'reinicia' }); await pausa(300);
   ve('la revancha parte de cero', fin === 'final' && tv.e.juego === 'duelo' && tv.e.fase !== 'final' && tv.e.jugadores.every(j => !j.puntos)); }
 
+{ const [tv, l] = await mesa('JJJJ', 2), n0 = l[0].e.yo, n1 = l[1].e.yo;
+  l[1].di({ t: 'puesto', n: n0 }); for (const n of [-1, 6, '3', null, 1.5]) l[1].di({ t: 'puesto', n }); await pausa(150);
+  const igual = l[1].e.yo === n1 && l[0].e.yo === n0; l[1].di({ t: 'puesto', n: 5 }); await pausa(150);
+  ve('se puede elegir un personaje libre, pero no el de otra persona', igual && l[1].e.yo === 5);
+  l[0].di({ t: 'robot', v: 1 }); await pausa(150); const r = tv.e.jugadores.find(j => j.robot).n; l[1].di({ t: 'puesto', n: r }); await pausa(150);
+  ve('un robot cede su personaje y nadie queda repetido', l[1].e.yo === r && new Set(tv.e.jugadores.map(j => j.n)).size === 3);
+  const p = await entra('JJJJ', 7, { n: 4 }), q = await entra('JJJJ', 8, { n: 4 }); ve('al entrar se recibe el favorito solo si está libre', p.e.yo === 4 && q.e.yo !== 4);
+  l[0].di({ t: 'robot', v: -1 }); l[0].di({ t: 'jugar', juego: 'sumo' }); await pausa(300); const antes = l[1].e.yo; l[1].di({ t: 'puesto', n: 2 }); await pausa(150);
+  ve('en plena partida no se cambia de personaje', tv.e.fase !== 'sala' && l[1].e.yo === antes); }
+
 if (errores) console.log(errores.slice(0, 1500));
 const bien = !fallas && !errores; console.log(bien ? '\nTODO BIEN' : '\nHAY FALLAS'); process.exit(bien ? 0 : 1);

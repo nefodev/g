@@ -69,7 +69,7 @@
           E.orden.forEach(function (o, i) { // los jugadores a los lados
             var iz = i % 2 === 0, fila = Math.floor(i / 2), hay = Math.ceil((n - (iz ? 0 : 1)) / 2), x = cx + (iz ? -1 : 1) * W * .36, y = H * (.56 + (fila - (hay - 1) / 2) * .25 + .04), s = H * .062, g = f === 'pilla' && u && u.n === o[0], j = T.jug(o[0]);
             c.fillStyle = 'rgba(42,20,32,.28)'; c.beginPath(); c.ellipse(x, y, s * 1.1, s * .4, 0, 0, 7); c.fill(); c.globalAlpha = j.aqui === false ? .4 : 1;
-            luchador(c, x, y - (g ? Math.abs(Math.sin(t * 7)) * s * .7 : 0), s, COLORES[o[0]], { t: t + i, anda: .25, mira: iz ? 1 : -1, empuja: g, triste: !!o[2] }); c.globalAlpha = 1; T.nombre(o[2] ? '¡No era ese!' : j.nombre, x, y - s * 2.75, H * .031);
+            luchador(c, x, y - (g ? Math.abs(Math.sin(t * 7)) * s * .7 : 0), s, COLORES[o[0]], { t: t + i, anda: .25, mira: iz ? 1 : -1, empuja: g, triste: !!o[2] }); c.globalAlpha = 1; T.nombre(o[2] ? '¡No era ese!' : j.nombre, x, y - s * 2.75, H * .034);
             var fx = x + (iz ? -1 : 1) * s * 2.1; ficha(c, fx, y - s * .8, s * .72, null, COLORES[o[0]]); T.nombre(String(o[1]), fx, y - s * .8 + H * .015, H * .042);
           });
           if (f === 'cuenta') { ficha(c, cx, cy, R, null, '#2a1420'); c.font = H * .034 + 'px N,sans-serif'; c.textAlign = 'center'; c.fillStyle = I; c.fillText(MODO[E.modo][0], cx, H * .38); T.nombre(MODO[E.modo][1], cx, H * .885, H * .038); c.font = H * .24 + 'px T,Impact,sans-serif'; c.fillStyle = I; c.fillText(Math.max(1, Math.ceil(T.resta(t) - .3)), cx, H * .64); return ''; }

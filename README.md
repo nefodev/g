@@ -27,7 +27,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 ## Para jugar
 
 1. En la TV entra a https://g.nefo.cl y elige "Usar esta pantalla como TV". También puedes ir directo a la dirección https://g.nefo.cl/tv.
-2. Cada jugador entra a la misma dirección en su celular y escribe el código, o escanea el QR.
+2. Cada jugador entra a la misma dirección en su celular y escribe el código, o escanea el QR. En la sala puede elegir su personaje.
 3. El primero en entrar es el anfitrión y elige el juego en su celular.
 
 ## Robots

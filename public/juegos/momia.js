@@ -11,18 +11,21 @@ JUEGO('momia', {
       g.fillStyle = '#d9a45c'; g.fillRect(0, H * .4, W, H * .6); g.fillStyle = '#e3b06f'; for (i = 0; i < 9; i += 2) g.fillRect(0, H * (.4 + i * .055), W, H * .055);
       c.drawImage(fon, 0, 0);
     }
-    function momia(x, y, s, v, t, mira) { // v: 0 de espaldas, 1 de frente
-      c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .06; c.strokeStyle = TINTA; var an = Math.max(.12, Math.abs(Math.cos(v * Math.PI))), fr = v > .5, i;
+    function momia(x, y, s, v, t, mira) { // v: 0 de espaldas, 1 de frente. Cabezona y redonda, como los demás personajes
+      c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; var an = Math.max(.12, Math.abs(Math.cos(v * Math.PI))), fr = v > .5, b = mira ? Math.sin(t * 20) * s * .025 : 0;
       c.fillStyle = 'rgba(42,20,32,.3)'; c.beginPath(); c.ellipse(0, 0, s * .8, s * .2, 0, 0, 7); c.fill(); c.scale(an, 1);
-      function venda(px, py, w, h) { c.fillStyle = '#f0e6cf'; c.beginPath(); c.rect(px - w / 2, py, w, h); c.fill(); c.save(); c.clip(); c.lineWidth = s * .03; c.strokeStyle = '#a99a7a'; for (var k = 0; k < h / (s * .16) + 1; k++) { c.beginPath(); c.moveTo(px - w / 2, py + k * s * .16); c.lineTo(px + w / 2, py + k * s * .16 + (k % 2 ? 1 : -1) * s * .06); c.stroke(); } c.restore(); c.lineWidth = s * .06; c.strokeStyle = TINTA; c.beginPath(); c.rect(px - w / 2, py, w, h); c.stroke(); }
-      venda(-s * .26, -s * .55, s * .3, s * .5); venda(s * .26, -s * .55, s * .3, s * .5);
-      var b = mira ? Math.sin(t * 20) * s * .02 : 0; if (fr) { venda(-s * .66, -s * 1.5 + b, s * .3, s * .36); venda(s * .66, -s * 1.5 - b, s * .3, s * .36); } else { venda(-s * .6, -s * 1.45, s * .24, s * .8); venda(s * .6, -s * 1.45, s * .24, s * .8); }
-      venda(0, -s * 1.6, s * .98, s * 1.1);
-      c.fillStyle = '#f0e6cf'; c.beginPath(); c.ellipse(0, -s * 2.02, s * .52, s * .52, 0, 0, 7); c.fill(); c.save(); c.clip(); c.strokeStyle = '#a99a7a'; c.lineWidth = s * .03; for (i = -3; i < 5; i++) { c.beginPath(); c.moveTo(-s * .6, -s * 2.02 + i * s * .15); c.lineTo(s * .6, -s * 2.02 + i * s * .15 + (i % 2 ? 1 : -1) * s * .08); c.stroke(); }
-      if (fr) { c.fillStyle = TINTA; c.fillRect(-s * .6, -s * 2.18, s * 1.2, s * .3); }
-      c.restore(); c.strokeStyle = TINTA; c.lineWidth = s * .06; c.beginPath(); c.ellipse(0, -s * 2.02, s * .52, s * .52, 0, 0, 7); c.stroke();
-      if (fr) [-1, 1].forEach(function (k) { c.fillStyle = mira ? '#ffc928' : '#fff6e3'; c.beginPath(); c.arc(k * s * .2, -s * 2.03, s * .11, 0, 7); c.fill(); c.fillStyle = '#e8442e'; c.beginPath(); c.arc(k * s * .2 - s * .04, -s * 2.03, s * .055, 0, 7); c.fill(); });
-      else { c.fillStyle = '#f0e6cf'; c.lineWidth = s * .05; c.beginPath(); c.moveTo(s * .1, -s * 1.62); c.quadraticCurveTo(s * .5, -s * 1.4, s * .3 + Math.sin(t * 3) * s * .1, -s * 1.1); c.lineTo(s * .18 + Math.sin(t * 3) * s * .1, -s * 1.12); c.quadraticCurveTo(s * .3, -s * 1.4, 0, -s * 1.58); c.closePath(); c.fill(); c.stroke(); }
+      function venda(px, py, rx, ry, giro) { // pieza redonda con vendas y sombra a la derecha
+        c.save(); c.translate(px, py); c.rotate(giro || 0); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.fillStyle = '#dccbab'; c.fill(); c.save(); c.clip(); c.fillStyle = '#fbf1dc'; c.beginPath(); c.ellipse(-s * .07, -s * .07, rx, ry, 0, 0, 7); c.fill();
+        c.lineWidth = s * .03; c.strokeStyle = '#bfa97f'; for (var k = -4; k < 5; k++) { c.beginPath(); c.moveTo(-rx, k * s * .2 + (k % 2 ? s * .05 : -s * .03)); c.quadraticCurveTo(0, k * s * .2 + s * .1, rx, k * s * .2 + (k % 2 ? -s * .05 : s * .04)); c.stroke(); } c.restore();
+        c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.lineWidth = s * .06; c.strokeStyle = TINTA; c.stroke(); c.restore();
+      }
+      venda(-s * .27, -s * .1, s * .26, s * .16); venda(s * .27, -s * .1, s * .26, s * .16);
+      if (!fr) { venda(-s * .6, -s * .68, s * .17, s * .34, .45); venda(s * .6, -s * .68, s * .17, s * .34, -.45); }
+      venda(0, -s * .62, s * .56, s * .52);
+      if (fr) { venda(-s * .72, -s * .95 + b, s * .18, s * .36, -.9); venda(s * .72, -s * .95 - b, s * .18, s * .36, .9); }
+      venda(0, -s * 1.68, s * .92, s * .76);
+      if (fr) { c.fillStyle = '#3b2a45'; c.beginPath(); c.ellipse(0, -s * 1.68, s * .7, s * .3, 0, 0, 7); c.fill(); c.lineWidth = s * .05; c.strokeStyle = TINTA; c.stroke(); [-1, 1].forEach(function (k) { var ex = k * s * .32, ey = -s * 1.68; c.fillStyle = mira ? '#ffd84d' : '#fff'; c.beginPath(); c.ellipse(ex, ey, s * .15, s * .2, 0, 0, 7); c.fill(); c.fillStyle = mira ? '#e8442e' : TINTA; c.beginPath(); c.ellipse(ex - s * .04, ey + s * .02, s * .075, s * .1, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - s * .01, ey - s * .04, s * .03, 0, 7); c.fill(); if (mira) { c.lineWidth = s * .07; c.strokeStyle = TINTA; c.beginPath(); c.moveTo(ex + k * s * .18, ey - s * .27); c.lineTo(ex - k * s * .16, ey - s * .14); c.stroke(); } }); }
+      else { c.fillStyle = '#fbf1dc'; c.strokeStyle = TINTA; c.lineWidth = s * .05; var m = Math.sin(t * 3) * s * .1; c.beginPath(); c.moveTo(s * .16, -s * 1.3); c.quadraticCurveTo(s * .7, -s * 1.12, s * .5 + m, -s * .72); c.lineTo(s * .34 + m, -s * .76); c.quadraticCurveTo(s * .46, -s * 1.05, s * .04, -s * 1.2); c.closePath(); c.fill(); c.stroke(); }
       c.restore();
     }
     return {
@@ -41,10 +44,10 @@ JUEGO('momia', {
           c.strokeStyle = 'rgba(42,20,32,.18)'; c.lineWidth = H * .003; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(x, y, s * 1.1, s * .35, 0, 0, 7); c.fill();
           luchador(c, x + (p[3] ? Math.sin(t * 50) * s * .08 : 0), y - (p[1] >= 1 ? Math.abs(Math.sin(t * 5 + k)) * s * .5 : 0), s, COLORES[p[0]], { t: t * 1.8 + k, mira: 1, anda: p[2], triste: !!p[3], empuja: p[1] >= 1 || F.o === 'vigila' && !p[3] && f === 'pelea' });
           var et = T.jug(p[0]).nombre + (gana ? ' +' + gana : '');
-          if (n > 4) { et += p[3] ? ' ¡Te vi!' : ''; c.font = H * .029 + 'px N,sans-serif'; T.nombre(et, x + (p[1] >= 1 ? -1 : 1) * (s * 1.5 + c.measureText(et).width / 2), y - s * .8, H * .029); return; } // con muchos, el nombre va al lado para no tapar al de arriba
-          T.nombre(et, x, y - s * 2.75, H * .027); if (p[3]) T.nombre('¡Te vi!', x + s * 3.3, y - s * 1.2, H * .032);
+          if (n > 2) { et += p[3] ? ' ¡Te vi!' : ''; c.font = H * .033 + 'px N,sans-serif'; T.nombre(et, x + (p[1] >= 1 ? -1 : 1) * (s * 1.5 + c.measureText(et).width / 2), y - s * .8, H * .033); return; } // con muchos, el nombre va al lado para no tapar al de arriba
+          T.nombre(et, x, y - s * 2.75, H * .033); if (p[3]) T.nombre('¡Te vi!', x + s * 3.3, y - s * 1.2, H * .032);
         });
-        momia(W * .89, H * .83, H * .17, vuelta, t, F.o === 'vigila' && f === 'pelea');
+        momia(W * .895, H * .83, H * .15, vuelta, t, F.o === 'vigila' && f === 'pelea');
         if (f === 'cuenta') return Math.ceil(T.resta(t)) || '';
         if (f === 'finRonda') return E.llegan.length ? '¡Llegó ' + T.jug(E.llegan[0]).nombre + '!' : '¡Ganó la momia!';
         return F.o === 'canta' ? ['Un…', 'Un, dos…', 'Un, dos, tres…'][dijo - 1] || '' : F.o === 'vigila' && t - tiembla < 1.1 ? '¡Momia es!' : '';

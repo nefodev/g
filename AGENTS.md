@@ -40,6 +40,9 @@ Botón «Menú» del celular (`verMenu` en `control.html`) y «Sala nueva» en l
 - `reiniciar` pasa por `aLaSala()` para que las pantallas partan limpias; en un torneo conserva la cuenta. También lo usa «Revancha», en los resultados.
 - `salaNueva` cambia el código: las TV pasan a la sala nueva y los celulares reciben `cerrada`.
 
+### Personajes
+El puesto `n` (0 a 5) es a la vez color y animal. Se elige en la sala (`puesto`, `cambiarPuesto`): los robots y los cortados ceden el suyo, las personas no, y en plena partida no se cambia. El celular recuerda el favorito (`patio-animal`) y lo manda en `hola` como `n`. En pantalla: `luchador` (cuerpo entero), `carita` (solo la cara, en canvas), `caraWeb` (la cara como elemento de la página) y `K.conCara` (botón con la cara de alguien).
+
 ### Torneo
 Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre partidas cortas. La fase `final` lleva `torneo: { van, total, fin, sigue, tabla: [[n, total, ganó]] }`.
 

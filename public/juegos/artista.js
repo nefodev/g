@@ -49,7 +49,7 @@ JUEGO('artista', {
         }
         if (f === 'votar') {
           if (E.miVoto >= 0) return K.pon(K.centro(K.foto(), el('h2', 'Votaste por ' + K.nom(E.miVoto)), el('p', 'Esperando a los demás…')));
-          d = el('div'); E.orden.forEach(function (n) { if (n !== E.yo) d.appendChild(K.boton(K.nom(n), function () { K.di({ t: 'voto', n: n }); }, 'voto')); });
+          d = el('div'); E.orden.forEach(function (n) { if (n !== E.yo) d.appendChild(K.conCara(n, K.boton(K.nom(n), function () { K.di({ t: 'voto', n: n }); }, 'voto'))); });
           K.vibra(100); return K.pon(el('h2', '¿Quién es el falsificador?'), el('p', E.soyFalso ? 'Disimula y vota por otra persona.' : 'La palabra era: ' + E.palabra + '.'), d);
         }
         if (f === 'ultima') {

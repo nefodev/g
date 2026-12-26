@@ -57,12 +57,14 @@ function luchador(c, x, y, s, color, o) {
   }
   function linea(w, col, fn) { c.beginPath(); fn(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
   function pon(parte) { c.drawImage(pieza(n, rob, parte, z), -1.6, -3.35, 3.2, 3.6); }
+  if (!o.solo) {
   var pie = !rob && n === 1 ? ['#ffb066', '#ee8b45'] : A;
   chico(-.28 + paso, -.08 - Math.max(0, paso) * .6, .25, .15, 0, pie); chico(.28 - paso, -.08 - Math.max(0, -paso) * .6, .25, .15, 0, pie);
   if (!fe) { chico(-.6, -.6, .17, .31, .5, A); chico(.6, -.6, .17, .31, -.5, A); }
   pon('cuerpo');
   if (o.cinto) { c.save(); c.beginPath(); c.ellipse(0, -.55, .57, .46, 0, 0, 7); c.clip(); c.fillStyle = color; c.fillRect(-.7, -.5, 1.4, .24); c.fillRect(-.14, -.4, .28, .4); linea(.06, TINTA, function () { c.moveTo(-.7, -.5); c.lineTo(.7, -.5); c.moveTo(-.7, -.26); c.lineTo(-.14, -.26); c.lineTo(-.14, 0); c.moveTo(.7, -.26); c.lineTo(.14, -.26); c.lineTo(.14, 0); }); c.restore(); }
   if (fe) { var g = Math.sin(t * 10) * .15; chico(-.78, -.88, .17, .33, -.95 + g, A); chico(.78, -.88, .17, .33, .95 + g, A); }
+  }
   c.translate(0, respira); pon('cabeza');
   // cara: se corre un poco hacia donde mira
   var I = rob ? P[0] : TINTA, rana = !rob && n === 2, perro = !rob && n === 5, ey = rana ? -2.3 : -1.68, ex = rana ? .49 : .42;
@@ -86,6 +88,14 @@ function luchador(c, x, y, s, color, o) {
   }
   function boca(m) { c.beginPath(); c.moveTo(X - .18, m); c.quadraticCurveTo(X, m + .05, X + .18, m); c.quadraticCurveTo(X + .13, m + .3, X, m + .3); c.quadraticCurveTo(X - .13, m + .3, X - .18, m); c.fillStyle = '#ff7f9c'; c.fill(); c.lineWidth = .06; c.strokeStyle = TINTA; c.stroke(); }
   c.restore();
+}
+// solo la cara, centrada en x, y. r = radio
+function carita(c, x, y, r, color, o) { o = o || {}; luchador(c, x, y + r * 1.62, r / .83, color, { solo: 1, triste: o.triste, empuja: o.empuja, mira: o.mira }); }
+// una cara para los textos de la página, sobre un círculo del color del jugador
+var NOMBRES = ['Osito', 'Pollito', 'Ranita', 'Conejo', 'Gatito', 'Perrito'];
+function caraWeb(n, px, o) {
+  var k = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(px * d), c = k.getContext('2d'); k.width = k.height = w; k.className = 'cara'; k.style.width = k.style.height = px + 'px';
+  o = o || {}; if (!o.sola) { c.fillStyle = o.fondo || COLORES[n]; c.strokeStyle = TINTA; c.lineWidth = w * .05; c.beginPath(); c.arc(w / 2, w * .56, w * .41, 0, 7); c.fill(); c.stroke(); } carita(c, w / 2, w * .6, w * (o.sola ? .37 : .33), COLORES[n], o); return k;
 }
 // íconos de los poderes: arroz (gigante), rayo (rápido) y guante (fuerte)
 var COLOR_PODER = { grande: '#fff6e3', rapido: '#ffc928', fuerte: '#e8442e' };
@@ -126,7 +136,7 @@ function forma(c, i, x, y, s, relleno) {
   c.closePath(); c.fillStyle = relleno || '#fff6e3'; c.fill(); c.lineWidth = s * .14; c.strokeStyle = TINTA; c.stroke(); c.restore();
 }
 function lienzoForma(k, i) { var d = window.devicePixelRatio || 1, w = k.clientWidth * d; if (!w) return; k.width = k.height = w; forma(k.getContext('2d'), i, w / 2, w / 2, w * .4); }
-function subeSombrero(color, s) { return color === COLORES[2] && !ROBOTS[color] ? s * .4 : 0; } // la ranita tiene los ojos arriba de la cabeza
+function subeSombrero(color, s) { return color === COLORES[2] && !ROBOTS[color] ? s * .27 : 0; } // la ranita tiene los ojos arriba de la cabeza
 function sombrero(c, x, y, s, color) {
   c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineWidth = s * .09; c.strokeStyle = TINTA; c.fillStyle = '#7a4a24';
   c.beginPath(); c.moveTo(-s * .5, 0); c.quadraticCurveTo(-s * .5, -s * .75, -s * .2, -s * .68); c.quadraticCurveTo(0, -s * .52, s * .2, -s * .68); c.quadraticCurveTo(s * .5, -s * .75, s * .5, 0); c.closePath(); c.fill(); c.stroke();
@@ -156,7 +166,8 @@ function caracol(c, x, y, s, color, o) {
   c.fillStyle = ROBOTS[color] ? '#dfe6f2' : P[2]; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
   [[1.05, -.12], [1.38, .12]].forEach(function (q) { var ox = s * (q[0] + q[1] * .4), oy = -s * (1.78 + (o.pegado ? -.25 : 0)); c.beginPath(); c.moveTo(s * q[0], -s * 1.25); c.lineTo(ox, oy); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox, oy, s * .24, 0, 7); c.fill(); c.stroke(); c.fillStyle = TINTA; c.beginPath(); c.ellipse(ox + s * .05, oy, s * .11, s * .15, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox + s * .08, oy - s * .06, s * .045, 0, 7); c.fill(); }); c.fillStyle = 'rgba(255,110,145,.5)'; c.beginPath(); c.ellipse(s * .98, -s * .78, s * .13, s * .09, 0, 0, 7); c.fill();
   c.lineWidth = s * .08; c.beginPath(); if (o.pegado) c.arc(s * 1.28, -s * .62, s * .14, Math.PI * 1.1, Math.PI * 1.9); else c.arc(s * 1.25, -s * .85, s * .17, .2, Math.PI - .4); c.stroke();
-  c.lineWidth = s * .1; c.save(); c.translate(-s * .15, -s * (1.02 + Math.abs(e) * .5)); c.fillStyle = P[0]; c.beginPath(); c.arc(0, 0, s * .86, 0, 7); c.fill(); c.stroke();
+  if (o.jinete) luchador(c, -s * .15, -s * (1.32 + Math.abs(e) * .5), s * .72, color, { t: t, mira: .8, anda: 0, triste: o.pegado, empuja: o.turbo > .5 || o.gana }); // va sentado en la concha
+  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = TINTA; c.lineWidth = s * .1; c.save(); c.translate(-s * .15, -s * (1.02 + Math.abs(e) * .5)); c.fillStyle = P[0]; c.beginPath(); c.arc(0, 0, s * .86, 0, 7); c.fill(); c.stroke();
   c.save(); c.clip(); c.fillStyle = P[1]; c.beginPath(); c.rect(-s, -s, s * 2, s * 2); c.arc(-s * .13, -s * .13, s * .86, 0, 7); c.fill('evenodd'); c.restore();
   c.beginPath(); for (var a = 0; a < 11; a += .25) { var r = s * .66 * (1 - a / 12.5); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.strokeStyle = '#fff'; c.lineWidth = s * .12; c.stroke(); c.restore();
   c.restore();

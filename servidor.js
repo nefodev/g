@@ -188,6 +188,12 @@ const sala = {
   saca(k, lista) { if (!usados[k] || !usados[k].length) usados[k] = azar(lista); return usados[k].pop(); } // sin repetir hasta usarlas todas
 };
 
+// cada puesto es un personaje con su color. Se elige en la sala: los robots y quienes se cortaron ceden el suyo; las personas no
+function cambiarPuesto(j, n) {
+  if (faseA !== 'sala' || !Number.isInteger(n) || n < 0 || n >= MAX || n === j.n) return false;
+  const otro = jugadores.find(x => x.n === n); if (otro && otro.con && !otro.robot) return false;
+  if (otro) otro.n = j.n; j.n = n; return true;
+}
 function entrar(con, m) {
   const id = limpio(m.id, 40), nombre = limpio(m.nombre, 12);
   if (!id) return null;
@@ -206,7 +212,7 @@ function entrar(con, m) {
     const libre = q => { let n = 0; while (q(n)) n++; return n; }, usado = n => jugadores.some(x => x.n === n);
     let n = libre(k => usado(k) || (G && faseA !== 'final' && partieron.has(k))); if (n >= MAX) n = libre(usado);
     j = { id, n, nombre, puntos: 0 };
-    jugadores.push(j);
+    jugadores.push(j); if (faseA === 'sala') cambiarPuesto(j, m.n); // su personaje de la última vez, si está libre
   } else if (j.con && j.con !== con) { const vieja = j.con; j.con = null; vieja.enviar({ t: 'otra' }); setTimeout(vieja.cerrar, 200); }
   if (nombre) j.nombre = nombre;
   j.con = con; avisar(); return j;
@@ -228,6 +234,7 @@ function reiniciar() {
 function mensaje(j, m) {
   const manda = anfitrion() === j;
   if (m.t === 'salir') return quitar(j);
+  if (m.t === 'puesto') { cambiarPuesto(j, m.n); return avisar(); }
   if (manda && m.t === 'sala') return aLaSala();
   if (manda && m.t === 'reinicia') return reiniciar();
   if (manda && m.t === 'nueva') return salaNueva(esta);

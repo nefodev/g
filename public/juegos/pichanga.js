@@ -43,7 +43,7 @@ JUEGO('pichanga', {
           cosas.push({ y: q.y, f: function () {
             var x = px(q.x), y = py(q.y) + s * .45, fiesta = (f === 'gol' && eq[p[0]] === E.hizo) || (f === 'finRonda' && eq[p[0]] === E.gano); anillo(x, y, s, eq[p[0]]);
             if (f === 'pelea') { c.fillStyle = EQ[eq[p[0]]]; c.strokeStyle = TINTA; c.lineWidth = s * .12; c.save(); c.translate(x + p[3] * s * 1.75, y + p[4] * s * 1.1); c.rotate(Math.atan2(p[4], p[3])); c.beginPath(); c.moveTo(s * .4, 0); c.lineTo(-s * .2, -s * .3); c.lineTo(-s * .2, s * .3); c.closePath(); c.fill(); c.stroke(); c.restore(); }
-            luchador(c, x, y - (fiesta ? Math.abs(Math.sin(t * 7 + p[0])) * s * .8 : p[5] ? s * .25 : 0), s, COLORES[p[0]], { t: t, mira: q.m, anda: q.r, empuja: fiesta || p[5], triste: f === 'finRonda' && E.gano >= 0 && !fiesta }); T.nombre(T.jug(p[0]).nombre, x, y - s * 2.75, H * .028);
+            luchador(c, x, y - (fiesta ? Math.abs(Math.sin(t * 7 + p[0])) * s * .8 : p[5] ? s * .25 : 0), s, COLORES[p[0]], { t: t, mira: q.m, anda: q.r, empuja: fiesta || p[5], triste: f === 'finRonda' && E.gano >= 0 && !fiesta }); T.nombre(T.jug(p[0]).nombre, x, y - s * 2.75, H * .033);
           } });
         });
         cosas.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(); });
