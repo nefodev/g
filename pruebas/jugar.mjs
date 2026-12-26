@@ -131,7 +131,7 @@ const srv = spawn(process.execPath, ['servidor.js'], { cwd: raiz, env: { ...proc
 let errores = ''; srv.stderr.on('data', d => { errores += d; });
 await new Promise(r => srv.stdout.once('data', d => { if (/ya está en uso/.test(d)) { console.log(`El puerto ${PUERTO} está ocupado por otro servidor: ciérralo antes de probar.`); process.exit(1); } r(); }));
 process.on('exit', () => srv.kill()); // aunque la prueba falle, no queda un servidor abierto
-const r = await Promise.all(lista.flatMap((j, a) => TODOS[j].map((n, b) => partida(j, n, 'Z' + LETRAS[a] + LETRAS[b] + 'Z')).concat(CON_ROBOTS.includes(j) || j === 'torneo' ? [[1, 'dificil'], [5, 'facil']].map(([k, v], b) => partida(j, 1, 'R' + LETRAS[a] + LETRAS[b] + 'R', k, v)) : [])));
+const r = await Promise.all(lista.flatMap((j, a) => TODOS[j].map((n, b) => partida(j, n, 'Z' + LETRAS[a % 20] + LETRAS[b] + LETRAS[Math.floor(a / 20)])).concat(CON_ROBOTS.includes(j) || j === 'torneo' ? [[1, 'dificil'], [5, 'facil']].map(([k, v], b) => partida(j, 1, 'R' + LETRAS[a % 20] + LETRAS[b] + LETRAS[Math.floor(a / 20)], k, v)) : [])));
 srv.kill();
 r.forEach(x => console.log(`${x.ok ? 'BIEN' : 'MAL '}  ${x.juego} con ${x.n}${x.robots ? ` y ${x.robots} robot${x.robots > 1 ? 's' : ''} (${x.nivel})` : ''}${process.env.PUNTOS ? '  ' + (x.cierre || '') + ' ' + x.puntos : ''}${x.ok ? '' : '  -> ' + x.mal.join('; ') + ' (fase ' + x.fase + ')'}`));
 if (errores) console.log('Errores del servidor:\n' + errores.slice(0, 1500));
