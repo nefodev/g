@@ -3,7 +3,7 @@ const { ahora, azar, limpio, llano } = require('./_util.js');
 const { DESAFIOS, opciones } = require('./_desafios.js');
 const { banderas, melodias } = require('../datos/trivia.js');
 const TEMAS = require('../datos/trivia-preguntas.js'), VERDAD = require('../datos/trivia-verdad.js');
-const MIN = 2, RONDAS = 12, BLOQUE = 4, SEG = { tema: 40, leer: 3.2, responder: 14, solucion: 6, trampa: 110 };
+const MIN = 2, BASE = 12, SEG = { tema: 40, leer: 3.2, responder: 14, solucion: 6, trampa: 110 };
 const PUNTOS = { dorada: 2, racha: 200, desde: 3, engano: 400 }; // la racha suma desde 3 aciertos seguidos
 // qué se puede elegir. plan: tipos de pregunta que se van turnando ('tema' = del tema elegido, 'todas' = de cualquiera)
 const MENU = [
@@ -15,10 +15,12 @@ const MENU = [
   { nombre: 'Banderas', plan: ['bandera'] }, { nombre: 'Melodías', plan: ['melodia'], sonido: true }
 ];
 
-module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Elige un tema y responde rápido', min: MIN, rondas: RONDAS, robots: true, crear };
+module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Elige un tema y responde rápido', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
-  const S = { ronda: 0, q: null, trampas: null, cola: [], hechas: 0, menu: null, turnos: false, usados: [], elige: -1, racha: {}, comodin: new Set(), fuera: new Map(), doradas: [5 + Math.floor(Math.random() * 4), RONDAS] };
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
+  const BLOQUE = Math.ceil(RONDAS / 3); // en «El último elige», cada cuántas preguntas se cambia de tema
+  const S = { ronda: 0, q: null, trampas: null, cola: [], hechas: 0, menu: null, turnos: false, usados: [], elige: -1, racha: {}, comodin: new Set(), fuera: new Map(), doradas: [Math.round(RONDAS * (.4 + Math.random() * .25)), RONDAS] };
   const gente = () => sala.conectados().filter(j => !j.robot);
   const pregunta = t => { const [p, ok, ...f] = sala.saca('trivia ' + t.nombre, t.preguntas); return { c: t.nombre, p, ...opciones(ok, f) }; };
   function hacer(tipo) {
@@ -49,7 +51,7 @@ function crear(sala) {
       const l = azar(gente()).sort((a, b) => a.puntos - b.puntos); S.pedido = S.ronda; if (l.length) return pedirTema(l[0]); return alAzar();
     }
     if (S.ronda < RONDAS) { S.q = hacer(S.menu.plan[S.ronda % S.menu.plan.length]); S.q.dorada = S.doradas.includes(++S.ronda); }
-    else if (!S.trampas && gente().length < 2) return sala.terminar(); // jugando solo no hay a quién engañar
+    else if (!S.trampas && (gente().length < 2 || sala.corta())) return sala.terminar(); // jugando solo no hay a quién engañar, y la partida corta va al grano
     else if (!S.trampas) { S.trampas = new Map(); S.q = null; sala.pasar('trampa', SEG.trampa); return sala.avisar(); }
     else if (S.cola.length) { S.q = S.cola.shift(); S.hechas++; }
     else return sala.terminar();

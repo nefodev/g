@@ -29,10 +29,13 @@ Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola 
 3. Sumar la clave a `JUEGOS` en `servidor.js` y el `<script>` en `tv.html` y `control.html`.
 4. Sumarlo a `TODOS` en `pruebas/jugar.mjs` y describirlo en `README.md`.
 
-De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el estado a todos), `cuadro(o)` (solo a la TV, 30 por segundo), `terminar({ gano, titulo })`, `volver()`, `conectados()`, `saca(clave, lista)` (sin repetir).
+De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el estado a todos), `cuadro(o)` (solo a la TV, 30 por segundo), `terminar({ gano, titulo })`, `volver()`, `conectados()`, `saca(clave, lista)` (sin repetir), `rondas(n)` (ajusta la cantidad a partida corta, normal o larga: usarla siempre) y `corta()`. Un juego cooperativo exporta `coop: true` y no entra al torneo.
 
 ### Robots
 Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobot`). Un juego los admite si exporta `robots: true` y devuelve `robot(j, t, h)`, que corre 30 veces por segundo: `h` es la habilidad (0 a 1, `NIVELES`), `j.mem` su memoria, y actúa por las mismas funciones que un celular. No deben usar secretos de otros jugadores. Nunca son anfitriones, ceden su puesto en la sala si llega una persona, y si no queda ninguna persona el juego termina a los 30 segundos. En pantalla se dibujan distintos con `anotaRobots`.
+
+### Torneo
+Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre partidas cortas. La fase `final` lleva `torneo: { van, total, fin, sigue, tabla: [[n, total, ganó]] }`.
 
 ### Versión
 El servidor manda `version` (huella de `public/`). Si una pantalla abierta recibe otra distinta al reconectarse, se recarga sola.
@@ -51,7 +54,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
 node pruebas/basura.mjs     # 25 segundos
-node pruebas/jugar.mjs      # unos 4 minutos; también acepta nombres de juegos
+node pruebas/jugar.mjs      # unos 5 minutos; también acepta nombres de juegos y LARGO=corta o larga
 ```
 `jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
@@ -63,8 +66,10 @@ Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
 - Robots en ocho juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina y ¿Quién sería? quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
+- Duración a elección y modo torneo (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
 ## Pendiente
 - Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave y de los robots, duración de El impostor.
-- Ideas: modo torneo, partidas cortas o largas, tarimas distintas en Sumo, última ronda doble en El mentiroso.
+- Pedido por el dueño: más juegos de acción y más de conversar y reírse.
+- Ideas: tarimas distintas en Sumo, última ronda doble en El mentiroso.

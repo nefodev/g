@@ -1,13 +1,14 @@
 // Un, dos, tres, momia es: se corre cuando la momia no mira. Si te ve moviéndote, retrocedes.
-const RONDAS = 4, MIN = 2, SEG = { cuenta: 3, finRonda: 5.5 };
+const BASE = 4, MIN = 2, SEG = { cuenta: 3, finRonda: 5.5 };
 const MIRA = { canta: [1.5, 4.6], gira: .5, vigila: [1.3, 2.6] }; // segundos cantando, avisando que se da vuelta y mirando
 const GRACIA = .4;   // después de darse vuelta, para que la conexión no castigue a nadie
 const CORRE = { max: .085, sube: 3.2, baja: 7 }, CASTIGO = .22, TOPE = 80, CIERRE = 7; // velocidad (la pista mide 1), cuánto retrocede y segundos máximos
 const PUNTOS = [5, 3, 2, 1];
 
-module.exports = { clave: 'momia', nombre: 'Un, dos, tres, momia es', desc: 'Corre, y quédate quieto cuando mire', min: MIN, rondas: RONDAS, robots: true, crear };
+module.exports = { clave: 'momia', nombre: 'Un, dos, tres, momia es', desc: 'Corre, y quédate quieto cuando mire', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0, l: [] }, entre = ([a, b]) => a + Math.random() * (b - a);
   function ronda() {
     const js = sala.conectados(); if (js.length < MIN) return sala.volver();

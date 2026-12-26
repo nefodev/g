@@ -1,11 +1,12 @@
 // Completa la frase: la respuesta más graciosa gana los votos.
 const { limpio, azar } = require('./_util.js');
 const FRASES = require('../datos/frases.js');
-const MIN = 3, RONDAS = 4, SEG = { escribir: 75, votar: 45, resultado: 14 };
+const MIN = 3, BASE = 4, SEG = { escribir: 75, votar: 45, resultado: 14 };
 
-module.exports = { clave: 'frase', nombre: 'Completa la frase', desc: 'La respuesta más graciosa gana', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'frase', nombre: 'Completa la frase', desc: 'La respuesta más graciosa gana', min: MIN, rondas: BASE, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0 };
   function ronda() {
     if (sala.conectados().length < MIN) return sala.volver();

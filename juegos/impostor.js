@@ -1,12 +1,13 @@
 // El impostor: todos conocen el lugar secreto menos uno. Conversan, sospechan y votan.
 const { azar } = require('./_util.js');
 const LUGARES = require('../datos/lugares.js');
-const MIN = 3, RONDAS = 3, EN_LISTA = 16, SEG = { reparto: 12, charla: 300, votar: 45, resultado: 16, ausente: 15 };
+const MIN = 3, BASE = 3, EN_LISTA = 16, SEG = { reparto: 12, charla: 300, votar: 45, resultado: 16, ausente: 15 };
 const PUNTOS = { adivina: 4, escapa: 3, acusador: 2, grupo: 1, falla: 2 };
 
-module.exports = { clave: 'impostor', nombre: 'El impostor', desc: 'Todos saben dónde están, menos uno', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'impostor', nombre: 'El impostor', desc: 'Todos saben dónde están, menos uno', min: MIN, rondas: BASE, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0, fueron: [] };
   const jug = n => sala.todos().find(j => j.n === n);
   function ronda() {

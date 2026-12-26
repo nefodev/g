@@ -92,7 +92,9 @@ function elegir(){var falta=E.jugadores.filter(function(j){return j.aqui}).lengt
   var caja=el('div'),nr=E.jugadores.filter(function(j){return j.robot}).length,fila=el('div',null,'robots'),me=boton('−',function(){di({t:'robot',v:-1})}),ma=boton('+',function(){di({t:'robot',v:1})}),NV={facil:'Fácil',normal:'Normal',dificil:'Difícil'},OR=['facil','normal','dificil'];
   me.setAttribute('aria-label','Sacar un robot');ma.setAttribute('aria-label','Agregar un robot');me.disabled=!nr;ma.disabled=E.jugadores.length>=6;
   fila.appendChild(me);fila.appendChild(el('span',nr?nr+(nr===1?' robot':' robots'):'Sin robots'));fila.appendChild(ma);fila.appendChild(boton(NV[E.nivel],function(){di({t:'nivel',v:OR[(OR.indexOf(E.nivel)+1)%3]})},'nivel'));
-  if(falta)caja.appendChild(el('p','¿Estás solo? Agrega un robot para empezar.'));caja.appendChild(fila);caja.appendChild(d);return caja}
+  if(falta)caja.appendChild(el('p','¿Estás solo? Agrega un robot para empezar.'));caja.appendChild(fila);
+  var LG={corta:'Partida corta',normal:'Partida normal',larga:'Partida larga'},OL=['corta','normal','larga'],dos=el('div',null,'dos'),to=boton('Torneo',function(){di({t:'torneo'})},'juego',E.enTorneo+' juegos al azar');to.disabled=falta;to.style.margin=0;
+  dos.appendChild(boton(LG[E.largo],function(){di({t:'largo',v:OL[(OL.indexOf(E.largo)+1)%3]})},'claro juego','Toca para cambiar la duración'));dos.firstChild.style.margin=0;dos.appendChild(to);caja.appendChild(dos);caja.appendChild(d);return caja}
 function pintar(){
   anotaRobots(E.jugadores);
   var f=E.fase,j=yo(),a=E.jugadores.filter(function(x){return x.manda})[0],cab=$('cab');
@@ -101,9 +103,12 @@ function pintar(){
   // la misma pantalla no se vuelve a dibujar, para no borrar lo escrito ni soltar la palanca
   var G=E.juego&&f!=='sala'&&f!=='final'?elegido(E.juego):null,k=[f,E.juego,E.ronda,E.manda].join();
   if(G){if(G.siempre)G.siempre(E);k=G.clave?G.clave(E)+'|'+(G.fija?'':k):k}
-  else k+=E.nivel+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
+  else k+=E.nivel+E.largo+(E.torneo?E.torneo.van+E.torneo.sigue:'')+E.jugadores.map(function(x){return x.n+x.nombre+x.aqui+x.manda+x.puntos}).join();
   if(!G)borrador={};if(k===clave)return;var antes=clave;clave=k;if(ultimo&&ultimo.suelta)ultimo.suelta();ultimo=G;scrollTo(0,0);
   if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),elegir(),salir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' va a elegir el juego y puede agregar robots desde su celular.'),salir()));
+  if(f==='final'&&E.torneo){var tt=E.torneo,mi=tt.tabla.filter(function(x){return x[0]===E.yo})[0]||[0,0,0],lug=tt.tabla.filter(function(x){return x[1]>mi[1]}).length+1;if(tt.fin?lug===1:mi[2]===5)vibra([80,60,80,60,200]);
+    if(!tt.fin)return pon(centro(foto({triste:!mi[2]}),el('h1','+'+mi[2]+(mi[2]===1?' punto':' puntos')),el('p','Vas en el '+lug+'° lugar del torneo, con '+mi[1]+'.'),E.manda?boton('Siguiente',function(){di({t:'siguiente'})},null,tt.sigue):el('p','Ahora viene '+tt.sigue+'.'),E.manda?boton('Terminar el torneo',function(){di({t:'sala'})},'poco'):null));
+    return pon(centro(E.manda?chica(foto({triste:lug>1})):foto({triste:lug>1}),el('h1',lug===1?'¡Ganaste el torneo!':lug+'° en el torneo'),el('p',mi[1]+' puntos en '+tt.total+' juegos.'),E.manda?elegir():null,E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=E.cierre?E.cierre.gano:j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);
     return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir():el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   G.pinta(antes);

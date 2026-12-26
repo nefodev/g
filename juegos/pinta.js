@@ -27,7 +27,7 @@ function crear(sala) {
   function cerrar() { const j = jug(quien()), n = S.bien.size; S.pago = Math.round(PUNTOS.dibuja * n * nivel()); if (j) j.puntos += S.pago; sala.pasar('resultado', SEG.resultado); sala.avisar(); }
   function letra() { const l = [...S.pal.p].map((_, i) => i).filter(i => S.pal.p[i] !== ' ' && !S.muestra.has(i)); if (l.length > 2) { S.muestra.add(azar(l)[0]); sala.avisar(); } }
   return {
-    empezar() { const l = azar(sala.conectados()).map(j => j.n); for (let i = 0; i < VUELTAS[l.length]; i++) S.orden.push(...l); turno(); },
+    empezar() { const l = azar(sala.conectados()).map(j => j.n); for (let i = 0; i < sala.rondas(VUELTAS[l.length]); i++) S.orden.push(...l); turno(); },
     mensaje(j, m, manda) {
       const f = sala.fase, mio = j.n === quien();
       if (f === 'elige' && mio && m.t === 'palabra' && Number.isInteger(m.i) && S.ops[m.i]) return elegir(m.i);

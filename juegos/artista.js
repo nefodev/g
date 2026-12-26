@@ -2,12 +2,13 @@
 const { azar } = require('./_util.js');
 const Dibujo = require('./_dibujo.js');
 const TEMAS = require('../datos/temas.js');
-const MIN = 3, RONDAS = 3, VUELTAS = 2, SEG = { reparto: 9, turno: 22, votar: 60, ultima: 25, resultado: 15 };
+const MIN = 3, BASE = 3, VUELTAS = 2, SEG = { reparto: 9, turno: 22, votar: 60, ultima: 25, resultado: 15 };
 const PUNTOS = { escapa: 3, adivina: 2, grupoGana: 2, grupoCasi: 1 };
 
-module.exports = { clave: 'artista', nombre: 'Artista falsificador', desc: 'Todos dibujan lo mismo, uno está fingiendo', min: MIN, rondas: RONDAS, crear };
+module.exports = { clave: 'artista', nombre: 'Artista falsificador', desc: 'Todos dibujan lo mismo, uno está fingiendo', min: MIN, rondas: BASE, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0, fueron: [] };
   const jug = n => sala.todos().find(j => j.n === n);
   const ausente = j => !j || (!j.con && Date.now() - j.fuera > 5000); // un corte breve no hace perder el turno

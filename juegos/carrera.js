@@ -1,12 +1,13 @@
 // Carrera de caracoles: alterna izquierda y derecha lo más rápido posible. Con energía llena, turbo o chicle.
-const MIN = 2, RONDAS = 5, SEG = { cuenta: 3.5, finRonda: 5.5, maximo: 75, cierre: 9 };
+const MIN = 2, BASE = 5, SEG = { cuenta: 3.5, finRonda: 5.5, maximo: 75, cierre: 9 };
 const FISICA = { empuje: .0165, freno: 2.5, turbo: 1.7, turboSeg: 2.6, chicleSeg: 1.4, inmune: 3, energia: 22, colaza: .55 };
 const TOQUES = { porSeg: 22, juntos: 6 }; // tope de toques; deja pasar varios juntos, porque el wifi a veces los entrega así
 const PUNTOS = [5, 3, 2, 1, 0, 0];
 
-module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: RONDAS, robots: true, crear };
+module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0, tiros: [] };
   let reloj = 0;
   function ronda() {

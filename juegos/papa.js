@@ -1,14 +1,15 @@
 // Papa caliente: quien la tiene persigue a los demás para pasarla. Cuando explota, todos ganan un punto menos quien la tenía.
 const { azar } = require('./_util.js');
-const RONDAS = 10, MIN = 2, SEG = { cuenta: 3, finRonda: 3.6 };
+const BASE = 10, MIN = 2, SEG = { cuenta: 3, finRonda: 3.6 };
 const MECHA = [9, 19]; // segundos que puede durar: nadie sabe cuánto
 const CANCHA = { x: 1.6, y: .82 }, R = .1, ARBOL = .17; // medio ancho, medio alto y radios
 const MUEVE = { avance: 5.2, freno: 4, papa: 1.17, salto: 2.3, cada: 2.6 }; // quien tiene la papa corre un poco más
 const SUELTA = .8; // segundos en que no te la pueden devolver
 
-module.exports = { clave: 'papa', nombre: 'Papa caliente', desc: 'Pásala antes de que explote', min: MIN, rondas: RONDAS, robots: true, crear };
+module.exports = { clave: 'papa', nombre: 'Papa caliente', desc: 'Pásala antes de que explote', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0, l: [] };
   const lugar = (l, sep) => { for (let i = 0; ; i++) { const x = (Math.random() * 2 - 1) * (CANCHA.x - .25), y = (Math.random() * 2 - 1) * (CANCHA.y - .22); if (i > 200 || l.every(o => Math.hypot(o.x - x, o.y - y) > sep)) return { x, y }; } };
   function ronda() {

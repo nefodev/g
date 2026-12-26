@@ -34,6 +34,12 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso y Defensa de la nave. Los otros cuatro juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
 
+## Duración y torneo
+
+Quien manda elige en su celular si las partidas son cortas (la mitad), normales o largas (una vez y media).
+
+**Torneo**: varios juegos cortos seguidos, al azar y sin repetir, según cuántos sean y si hay robots: 3, 5 o 7 juegos con la duración corta, normal o larga. Cada juego da 5, 3, 2 y 1 puntos según el lugar. La nave no entra, porque es cooperativa.
+
 ## Reglas
 
 **Trivia rápida** (12 preguntas): quien manda elige en su celular uno de 15 temas, banderas, melodías (con el sonido de la TV activado) o un modo especial: «Mezcla de todo», «Desafíos» (memoria, colores tramposos, letras revueltas, espejo y otros, creados al azar), «Verdadero o falso» y «El último elige», donde cada 4 preguntas elige quien va perdiendo. La TV muestra la pregunta y cada celular, los botones de colores. Acertar da entre 500 y 1.000 puntos según la rapidez; dos preguntas doradas valen doble, desde 3 aciertos seguidos hay 200 de bono y cada persona tiene un comodín «50 y 50» por partida. Al final cada uno escribe una pregunta trampa y gana 400 puntos por cada persona que caiga. Para agregar preguntas: `datos/trivia-preguntas.js`, y después `node pruebas/datos.mjs`.

@@ -6,10 +6,10 @@ module.exports = { clave: 'duelo', nombre: 'Duelo de vaqueros', desc: 'Espera el
 
 function crear(sala) {
   const S = { ronda: 0, pares: [], aparte: [] }; // aparte: duelos entre robots, que no se muestran
-  function armar() { // todos contra todos, con las vueltas necesarias para que haya al menos 10 duelos; de a dos son 11, para que no empaten
+  function armar() { // todos contra todos, con las vueltas necesarias para que haya al menos 10 duelos (5 en la partida corta); de a dos son impares, para que no empaten
     const l = sala.conectados().map(j => j.n), p = [];
     for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) { if (jug(l[i]).robot && jug(l[k]).robot) { S.aparte.push([l[i], l[k]]); continue; } p.push(Math.random() < .5 ? [l[i], l[k]] : [l[k], l[i]]); }
-    const veces = S.veces = p.length === 1 ? 11 : Math.ceil(10 / p.length);
+    const veces = S.veces = p.length === 1 ? sala.rondas(10) | 1 : Math.ceil(sala.rondas(10) / p.length);
     for (let v = 0; v < veces; v++) S.pares.push(...azar(p));
     S.total = S.pares.length;
   }

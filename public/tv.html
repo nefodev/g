@@ -68,14 +68,15 @@ function pintar(){
   var f=E.fase;
   $('sala').className=f==='sala'?'ver':'';$('mentira').className=G&&G.panel&&f!=='sala'&&f!=='final'?'ver':'';$('fin').className=f==='final'?'ver':'';
   var jugando=f!=='sala'&&f!=='final';$('barra').className=jugando?'ver':'';$('puntos').className=jugando?'ver'+(E.jugadores.length>4?' muchos':''):'';
-  if(jugando){var ti=G.titulo;$('titulo').textContent=(typeof ti==='function'?ti(E):ti+' · ronda '+E.ronda+' de '+E.rondas)+' · sala '+E.sala}
+  if(jugando){var ti=G.titulo;$('titulo').textContent=(typeof ti==='function'?ti(E):ti+' · ronda '+E.ronda+' de '+E.rondas)+(E.torneo?' · torneo '+E.torneo.van+'/'+E.torneo.total:'')+' · sala '+E.sala}
   if(f==='sala'&&document.activeElement!==$('son'))try{$('son').focus({preventScroll:true})}catch(e){}
   if(f==='sala'){qr((/^(localhost|127\.)/.test(location.hostname)?E.local:location.origin)+'/?sala='+E.sala);var n=E.jugadores.length,a=E.jugadores.filter(function(j){return j.manda})[0];
     $('aviso').textContent=!n?'Escanea el QR con tu celular o entra a la web y escribe el código. De 2 a 6 jugadores.':n<E.min?'¡Falta alguien más! Invita a otra persona o agrega un robot desde tu celular.':(a?a.nombre:'El anfitrión')+' elige el juego en su celular.'}
   var p=$('puntos');p.textContent='';E.jugadores.forEach(function(j){var d=nodo('div','caja pt'+(j.aqui?'':' no')),i=nodo('i');i.style.background=COLORES[j.n];if(j.robot)i.className='rob';d.appendChild(i);d.appendChild(nodo('span','',j.nombre));if((E.listos||[]).indexOf(j.n)>=0)d.appendChild(document.createTextNode('\u00a0✓'));d.appendChild(nodo('b','',j.puntos));p.appendChild(d)});
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(j){return j.puntos}).concat(0)),g=E.jugadores.filter(function(j){return j.puntos===m}).map(function(j){return j.nombre});
     $('sub').textContent=E.cierre&&m>0?(g.length>1?'Los que más defendieron: ':'Quien más defendió: ')+g.join(', '):'El anfitrión elige en su celular: revancha u otro juego';
-    $('campeon').textContent=E.cierre?E.cierre.titulo:g.length>1?'¡Empate! '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]:'¡Ganó '+g[0]+'!'}
+    var to=E.torneo;if(to&&to.fin){m=Math.max.apply(null,to.tabla.map(function(x){return x[1]}));g=to.tabla.filter(function(x){return x[1]===m}).map(function(x){return jug(x[0]).nombre});$('sub').textContent='Torneo terminado. El anfitrión elige en su celular qué jugar ahora'}else if(to)$('sub').textContent='Torneo: juego '+to.van+' de '+to.total+' · Ahora viene '+to.sigue;
+    $('campeon').textContent=to&&to.fin?(g.length>1?'¡Empate en el torneo! ':'¡Campeón del torneo: ')+g.join(' y ')+(g.length>1?'':'!'):E.cierre?E.cierre.titulo:g.length>1?'¡Empate! '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]:'¡Ganó '+g[0]+'!'}
   if(jugando&&G.pintar)G.pintar(E);
 }
 /* ---- lo que usa cada juego ---- */
@@ -104,12 +105,13 @@ function fila(t,orden,final){ // luchadores parados en la sala o en el podio
     if(gana)s*=1.25;
     c.fillStyle='rgba(42,20,32,.25)';c.beginPath();c.ellipse(x,H*.88,s*1.05,s*.3,0,0,7);c.fill();c.globalAlpha=j.aqui?1:.45;
     luchador(c,x,y,s,COLORES[j.n],{t:t+i,anda:.25,triste:final&&!gana,empuja:gana});c.globalAlpha=1;
-    nombre(j.nombre,x,y-s*2.8,H*.034);if(final)nombre(j.puntos+(j.puntos===1?' punto':' puntos'),x,H*.93,H*.03)});
+    nombre(j.nombre,x,y-s*2.8,H*.034);if(final)nombre(j.dice||j.puntos+(j.puntos===1?' punto':' puntos'),x,H*.93,H*.03)});
 }
 var ant=0;
 function cuadro(ms){var t=ms/1000,dt=Math.min(.05,t-ant);ant=t;requestAnimationFrame(cuadro);
   var f=E.fase,resta=Math.max(0,vence-t),g='';
   if(f==='sala')fila(t,E.jugadores.slice(0,6));
+  else if(f==='final'&&E.torneo)fila(t,E.torneo.tabla.slice().sort(function(a,b){return b[1]-a[1]}).map(function(x){var j=jug(x[0]);return{n:j.n,nombre:j.nombre,aqui:j.aqui,puntos:E.torneo.fin?x[1]:x[2],dice:x[1]+(x[1]===1?' punto':' puntos')+(E.torneo.fin?'':' (+'+x[2]+')')}}),1);
   else if(f==='final')fila(t,E.jugadores.slice().sort(function(a,b){return b.puntos-a.puntos}),1);
   else if(G.dibuja)g=G.dibuja(t,dt)||'';
   else rayos(W/2,H*1.1,t,G.fondo);

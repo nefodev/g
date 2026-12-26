@@ -1,6 +1,6 @@
 // Defensa de la nave: todos juntos contra los meteoritos. Cada jugador gira alrededor de la nave como torreta o como escudo.
 const MIN = 2, SEG = { cuenta: 4, pausa: 4.5 };
-const VIDA = 10, OLEADAS = 6;
+const VIDA = 10, BASE = 6;
 // dificultad: meteoritos de base y por oleada, velocidad de base y por oleada, y cuánto crece la cantidad con más jugadores
 const DUREZA = { base: 6, suma: 3, vel: .12, velSuma: .018, equipo: .85, porJugador: .17 };
 const NAVE = .15, ORBITA = .29, ESCUDO = { radio: .37, arco: .38, pausa: .45 }; // medidas: la pantalla va de -1,6 a 1,6 y de -0,9 a 0,9
@@ -11,9 +11,10 @@ const TIPOS = {
   gigante: { r: .24, hp: 11, dano: 5, vel: .3, pts: 100 }, reparo: { r: .06, hp: Infinity, dano: 0, vel: .8, pts: 15 }
 };
 
-module.exports = { clave: 'nave', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: OLEADAS, robots: true, crear };
+module.exports = { clave: 'nave', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: BASE, coop: true, robots: true, crear };
 
 function crear(sala) {
+  const OLEADAS = sala.rondas(BASE), dura = () => S.ola * BASE / OLEADAS; // la última oleada es igual de difícil en una partida corta o larga
   const S = { ola: 0, vida: VIDA, m: [], b: [], ev: [], p: new Map(), k: 0 };
   let reloj = 0;
   const r3 = n => Math.round(n * 1000) / 1000;
@@ -23,11 +24,11 @@ function crear(sala) {
   function oleada() {
     const l = sala.conectados(); if (l.length < MIN) return sala.volver();
     S.ola++; l.forEach((j, i) => piloto(j, i, l.length));
-    const o = S.ola, n = l.length, cuantos = Math.round((DUREZA.base + DUREZA.suma * o) * (DUREZA.equipo + DUREZA.porJugador * n)), cola = [];
+    const o = dura(), n = l.length, cuantos = Math.round((DUREZA.base + DUREZA.suma * o) * (DUREZA.equipo + DUREZA.porJugador * n)), cola = [];
     for (let i = 0; i < cuantos; i++) { const z = Math.random(); cola.push(o >= 2 && z < .1 + .02 * o ? 'hierro' : o >= 2 && z < .24 + .05 * o ? 'grande' : 'roca'); }
     if (o >= 2 && !cola.includes('hierro')) cola[Math.floor(cola.length / 2)] = 'hierro';
     if (o % 2 === 0) cola.splice(Math.floor(cola.length * .6), 0, 'reparo');
-    if (o === OLEADAS) cola.splice(Math.floor(cola.length * .35), 0, 'gigante');
+    if (S.ola === OLEADAS) cola.splice(Math.floor(cola.length * .35), 0, 'gigante');
     S.cola = cola; S.cada = (15 + o) / cola.length; S.sig = 0; S.m = []; S.b = [];
     sala.pasar('cuenta', SEG.cuenta); sala.avisar();
   }
@@ -36,7 +37,7 @@ function crear(sala) {
     poner(tipo, c * d, s * d);
   }
   function poner(tipo, x, y) {
-    const T = TIPOS[tipo], d = Math.hypot(x, y), n = sala.conectados().length, v = (DUREZA.vel + DUREZA.velSuma * S.ola) * T.vel * (.9 + Math.random() * .25) * (d / 1.2 * .4 + .6);
+    const T = TIPOS[tipo], d = Math.hypot(x, y), n = sala.conectados().length, v = (DUREZA.vel + DUREZA.velSuma * dura()) * T.vel * (.9 + Math.random() * .25) * (d / 1.2 * .4 + .6);
     S.m.push({ k: ++S.k, tipo, x, y, vx: -x / d * v, vy: -y / d * v, hp: tipo === 'gigante' ? T.hp * n : T.hp, max: tipo === 'gigante' ? T.hp * n : T.hp });
   }
   function puntos(n, k) { const j = jug(n); if (j) j.puntos += k; }

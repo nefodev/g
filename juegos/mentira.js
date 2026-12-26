@@ -1,11 +1,12 @@
 // El mentiroso: inventa una respuesta falsa y descubre la verdadera.
 const { azar, limpio, llano } = require('./_util.js');
 const PREGUNTAS = require('../datos/mentiroso.js');
-const RONDAS = 5, MIN = 2, SEG = { escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
+const BASE = 5, MIN = 2, SEG = { escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
 
-module.exports = { clave: 'mentira', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: RONDAS, robots: true, crear };
+module.exports = { clave: 'mentira', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
+  const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
   const S = { ronda: 0 };
   function rondaMentira() {
     if (sala.conectados().length < MIN) return sala.volver();

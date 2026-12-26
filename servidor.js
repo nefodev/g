@@ -8,6 +8,8 @@ const { ahora, azar, limpio } = require('./juegos/_util.js');
 const NIVELES = { facil: .3, normal: .62, dificil: .92 }, NOMBRES = ['Tuerca', 'Chispa', 'Tornillo', 'Pila', 'Bujía', 'Resorte', 'Perno', 'Antena'];
 const JUEGOS = ['trivia', 'carrera', 'duelo', 'frase', 'sumo', 'mentira', 'impostor', 'telefono', 'artista', 'nave', 'papa', 'momia', 'pinta', 'quien'].map(n => require('./juegos/' + n + '.js'));
 
+const LARGOS = { corta: .5, normal: 1, larga: 1.5 }, TORNEO = { corta: 3, normal: 5, larga: 7 }, LUGAR = [5, 3, 2, 1]; // duración de las partidas, juegos por torneo y puntos por lugar
+
 const PUERTO = Number(process.env.PORT) || 3000;
 const MAX = 6, MIN = 2;
 // límites para que nadie acapare el servidor: conexiones por dirección de internet y mensajes por segundo
@@ -124,7 +126,7 @@ function abrirSala(codigo) {
 }
 function crearSala(codigo) {
 const teles = new Set(), usados = {};
-let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0;
+let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0, largo = 'normal', torneo = null;
 const conectados = () => jugadores.filter(j => j.con);
 const personas = () => conectados().filter(j => !j.robot);
 const anfitrion = () => personas()[0];
@@ -136,14 +138,33 @@ function ponerRobot() {
 }
 function sacarRobot() { const i = jugadores.map(j => !!j.robot).lastIndexOf(true); if (i >= 0) jugadores.splice(i, 1); return i >= 0; }
 
+/* torneo: varios juegos cortos seguidos, al azar y sin repetir. Cada juego da puntos según el lugar */
+const sirve = g => !g.coop && conectados().length >= g.min && (g.robots || !conectados().some(j => j.robot));
+function elegirSiguiente() { const l = JUEGOS.filter(sirve), nuevos = l.filter(g => !torneo.van.includes(g.clave)); torneo.sigue = azar(nuevos.length ? nuevos : l)[0] || null; }
+function jugar(g) {
+  jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; x.mem = {}; }); partieron = new Set(jugadores.map(x => x.n));
+  juego = g; G = g.crear(sala); G.empezar();
+}
+function seguirTorneo() {
+  if (!torneo.sigue || !sirve(torneo.sigue)) elegirSiguiente(); // cambió la gente: puede que ese juego ya no sirva
+  if (!torneo.sigue) return sala.volver();
+  torneo.van.push(torneo.sigue.clave); torneo.gana = {}; jugar(torneo.sigue);
+}
+function anotarTorneo() {
+  torneo.gana = {};
+  for (const j of jugadores) { const g = LUGAR[jugadores.filter(x => x.puntos > j.puntos).length] || 0; torneo.gana[j.n] = g; torneo.puntos[j.id] = (torneo.puntos[j.id] || 0) + g; }
+  if (torneo.van.length < torneo.total) elegirSiguiente(); else torneo.fin = true;
+}
+
 /* lo que cada juego puede usar */
 const sala = {
   get fase() { return faseA; },
   pasar(f, seg) { faseA = f; hasta = seg ? ahora() + seg : 0; },
   vencio: () => hasta > 0 && ahora() >= hasta,
   conectados, todos: () => jugadores, avisar,
-  volver() { juego = G = null; faseA = 'sala'; hasta = 0; avisar(); },
-  terminar(c) { faseA = 'final'; hasta = 0; cierre = c || null; avisar(); }, // c = { gano, titulo } en los juegos cooperativos
+  rondas: n => Math.max(1, Math.round(n * LARGOS[torneo ? 'corta' : largo])), corta: () => !!torneo || largo === 'corta',
+  volver() { torneo = null; juego = G = null; faseA = 'sala'; hasta = 0; avisar(); },
+  terminar(c) { faseA = 'final'; hasta = 0; cierre = c || null; if (torneo) anotarTorneo(); avisar(); }, // c = { gano, titulo } en los juegos cooperativos
   cuadro(o) { o.t = 'cuadro'; teles.forEach(c => c.enviar(o, true)); },
   error(j, texto) { if (j.con) j.con.enviar({ t: 'error', texto }); },
   decir(j, o) { if (j.con) j.con.enviar(o); },
@@ -179,12 +200,14 @@ function mensaje(j, m) {
   if (manda && (faseA === 'sala' || faseA === 'final')) {
     if (m.t === 'robot') { m.v > 0 ? ponerRobot() : sacarRobot(); return avisar(); }
     if (m.t === 'nivel' && Object.prototype.hasOwnProperty.call(NIVELES, m.v)) { nivel = m.v; return avisar(); }
+    if (m.t === 'largo' && Object.prototype.hasOwnProperty.call(LARGOS, m.v)) { largo = m.v; return avisar(); }
+    if (m.t === 'torneo' && (!torneo || torneo.fin) && conectados().length >= MIN) { torneo = { van: [], total: TORNEO[largo], puntos: {}, gana: {} }; return seguirTorneo(); }
+    if (m.t === 'siguiente' && torneo && !torneo.fin) return seguirTorneo();
   }
   if (manda && m.t === 'jugar' && (faseA === 'sala' || faseA === 'final')) {
     const g = JUEGOS.find(x => x.clave === m.juego);
     if (!g || conectados().length < g.min || (!g.robots && conectados().some(j => j.robot))) return;
-    jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; x.mem = {}; }); partieron = new Set(jugadores.map(x => x.n));
-    juego = g; G = g.crear(sala); return G.empezar();
+    torneo = null; return jugar(g);
   }
   if (G && faseA !== 'final') G.mensaje(j, m, manda);
 }
@@ -193,11 +216,12 @@ function vista(j) {
   const a = anfitrion();
   const v = {
     t: 'estado', version: VERSION, juego: juego && juego.clave, fase: faseA, resta: hasta ? Math.max(0, hasta - ahora()) : 0,
-    rondas: juego && juego.rondas, min: MIN, sala: codigo, local: j ? undefined : urlJugar(),
+    rondas: juego && juego.rondas && sala.rondas(juego.rondas), min: MIN, sala: codigo, local: j ? undefined : urlJugar(),
     jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a, robot: !!p.robot }))
   };
   if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, nombre: g.nombre, desc: g.desc, min: g.min, robots: !!g.robots }));
-  if (v.menu) v.nivel = nivel;
+  if (v.menu) Object.assign(v, { nivel, largo, enTorneo: TORNEO[largo] });
+  if (torneo) v.torneo = { van: torneo.van.length, total: torneo.total, fin: !!torneo.fin, sigue: faseA === 'final' && torneo.sigue && !torneo.fin ? torneo.sigue.nombre : '', tabla: jugadores.map(p => [p.n, torneo.puntos[p.id] || 0, torneo.gana[p.n] || 0]) };
   if (G && faseA !== 'final') Object.assign(v, G.vista(j));
   if (faseA === 'final' && cierre) v.cierre = cierre;
   if (j) { v.yo = j.n; v.manda = j === a; }
