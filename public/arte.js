@@ -1,9 +1,9 @@
 // Personajes de los jugadores (un animal por color, o un robot), compartidos por la TV y los celulares
 var COLORES = ['#2f6bff', '#ffc928', '#1fa35b', '#ff7ac0', '#7b3ff2', '#c4203a'];
 var TINTA = '#2a1420';
-// tonos pastel de cada uno: base, sombra y claro. En orden: osito, pollito, ranita, conejo, gatito y shih tzu
+// tonos pastel de cada uno: base, sombra y claro. En orden: osito, pollito, ranita, conejo, gatito y perrito
 var PASTEL = [['#70a8ff', '#447de6', '#dfeaff'], ['#ffe28f', '#f6bd59', '#fff7dc'], ['#a6e6ad', '#6fc78a', '#ecfbe6'], ['#ffbdd8', '#f48ab5', '#fff0f6'], ['#b88eff', '#8c5ce0', '#efe5ff'], ['#f2766f', '#cc4550', '#ffe4e0']];
-var PELO = ['#fdf1e0', '#e6cdb0', '#ffffff'], CAFE = ['#dfb07a', '#c08a55', '#8f6040']; // shih tzu: crema con manchas café claro y las puntas de las orejas más oscuras (colores elegidos por el dueño)
+var PELO = ['#e2ad74', '#c0844c', '#fff1de'], OREJA = ['#a86f42', '#85522d']; // perrito: café claro y crema; el rojo de su color de jugador va en la cinta
 var ROBOTS = {}; // colores que en esta sala son robots
 function anotaRobots(l) { ROBOTS = {}; l.forEach(function (j) { if (j.robot) ROBOTS[COLORES[j.n]] = 1; }); }
 // La cabeza y el cuerpo llevan sombra recortada, que es lenta en TV antiguas: se dibujan una vez y se guardan. 1 = tamaño del personaje
@@ -23,14 +23,9 @@ function pieza(n, rob, parte, s) {
   if (parte === 'cuerpo') {
     if (!rob && n === 4) { c.beginPath(); c.moveTo(.4, -.35); c.bezierCurveTo(1.05, -.2, 1.02, -.95, .78, -1.02); c.lineWidth = .28; c.stroke(); c.lineWidth = .13; c.strokeStyle = P[0]; c.stroke(); c.strokeStyle = TINTA; }
     if (!rob && n === 3) f(e(.56, -.4, .2, .2), '#fff', P[2]);
-    if (!rob && n === 5) f(function () { c.moveTo(.35, -.5); c.quadraticCurveTo(.7, -1.25, 1.02, -.95); c.quadraticCurveTo(1.12, -.75, .9, -.7); c.quadraticCurveTo(1, -.5, .75, -.42); c.closePath(); }, CAFE[0], CAFE[1]);
+    if (!rob && n === 5) f(function () { c.moveTo(.4, -.4); c.quadraticCurveTo(.72, -.5, .7, -.92); c.quadraticCurveTo(1.05, -.95, .98, -.6); c.quadraticCurveTo(.9, -.22, .45, -.2); c.closePath(); }, P[0], P[1]);
     f(function () { c.moveTo(-.33, -1.05); c.bezierCurveTo(-.78, -.7, -.72, -.1, 0, -.1); c.bezierCurveTo(.72, -.1, .78, -.7, .33, -1.05); c.closePath(); }, A[0], A[1]);
     f(e(0, -.45, .34, .29), rob ? '#eef2f8' : P[2], null, 0); if (rob) f(e(0, -.45, .13, .13), COLORES[n], null, .05);
-    if (!rob && n === 5) {
-      c.save(); c.beginPath(); c.moveTo(-.33, -1.05); c.bezierCurveTo(-.78, -.7, -.72, -.1, 0, -.1); c.lineTo(0, -1.05); c.clip(); f(e(-.56, -.42, .26, .24, .4), CAFE[0], null, 0); c.restore();
-      var pan = function () { c.moveTo(-.52, -.92); c.quadraticCurveTo(0, -.66, .52, -.92); c.lineTo(.52, -.72); c.quadraticCurveTo(.3, -.6, .17, -.56); c.lineTo(0, -.24); c.lineTo(-.17, -.56); c.quadraticCurveTo(-.3, -.6, -.52, -.72); c.closePath(); };
-      f(pan, '#ffc94d', null, 0); c.save(); c.beginPath(); pan(); c.clip(); c.strokeStyle = '#ee5f57'; c.lineWidth = .085; for (var i = -6; i < 7; i++) { c.beginPath(); c.moveTo(i * .17 - .3, -1.1); c.lineTo(i * .17 + .3, -.1); c.stroke(); } c.restore(); c.strokeStyle = TINTA; c.beginPath(); pan(); c.lineWidth = .065; c.stroke();
-    }
   } else {
     var hy = -1.62;
     if (rob) { c.lineWidth = .09; c.beginPath(); c.moveTo(0, -2.4); c.lineTo(0, -2.68); c.stroke(); f(e(0, -2.78, .15, .15), '#ffffff', '#c9d2e0'); par(function (k) { f(e(k * .99, hy, .17, .27), '#dfe6f2', '#b3bed4'); }); }
@@ -39,19 +34,16 @@ function pieza(n, rob, parte, s) {
     else if (n === 2) par(function (k) { f(e(k * .5, -2.3, .4, .4), P[0], P[1]); });
     else if (n === 3) par(function (k) { f(e(k * .43, -2.62, .24, .56, k * .16), P[0], P[1]); f(e(k * .43, -2.6, .11, .36, k * .16), '#fff0f6', null, 0); });
     else if (n === 4) par(function (k) { f(function () { c.moveTo(k * .92, -1.95); c.quadraticCurveTo(k * .98, -2.6, k * .8, -2.78); c.quadraticCurveTo(k * .45, -2.65, k * .2, -2.4); c.closePath(); }, P[0], P[1]); f(function () { c.moveTo(k * .8, -2.2); c.lineTo(k * .76, -2.55); c.lineTo(k * .45, -2.4); c.closePath(); }, '#ffc9e4', null, 0); });
-    else { // moño del shih tzu, amarrado con una cinta
-      f(function () { c.moveTo(-.1, -2.4); c.quadraticCurveTo(-.52, -2.6, -.5, -2.82); c.quadraticCurveTo(-.32, -2.8, -.27, -2.76); c.quadraticCurveTo(-.28, -2.96, -.12, -3.02); c.quadraticCurveTo(-.04, -2.92, .02, -2.88); c.quadraticCurveTo(.12, -3.04, .3, -2.98); c.quadraticCurveTo(.26, -2.82, .28, -2.76); c.quadraticCurveTo(.4, -2.82, .54, -2.76); c.quadraticCurveTo(.44, -2.52, .1, -2.4); c.closePath(); }, P[0], P[1]);
-    }
+    else f(function () { c.moveTo(-.14, -2.4); c.quadraticCurveTo(-.42, -2.6, -.3, -2.86); c.quadraticCurveTo(-.12, -2.84, -.06, -2.76); c.quadraticCurveTo(.02, -3, .2, -2.92); c.quadraticCurveTo(.46, -2.66, .14, -2.4); }, P[2], PELO[0]);
     if (rob) {
       f(function () { c.moveTo(-.6, -2.4); c.lineTo(.6, -2.4); c.quadraticCurveTo(.98, -2.4, .98, -2.02); c.lineTo(.98, -1.22); c.quadraticCurveTo(.98, -.86, .6, -.86); c.lineTo(-.6, -.86); c.quadraticCurveTo(-.98, -.86, -.98, -1.22); c.lineTo(-.98, -2.02); c.quadraticCurveTo(-.98, -2.4, -.6, -2.4); c.closePath(); }, A[0], A[1]);
       f(function () { c.moveTo(-.55, -2.15); c.lineTo(.55, -2.15); c.quadraticCurveTo(.76, -2.15, .76, -1.95); c.lineTo(.76, -1.3); c.quadraticCurveTo(.76, -1.1, .55, -1.1); c.lineTo(-.55, -1.1); c.quadraticCurveTo(-.76, -1.1, -.76, -1.3); c.lineTo(-.76, -1.95); c.quadraticCurveTo(-.76, -2.15, -.55, -2.15); c.closePath(); }, '#4b3a5c', '#3b2a45', .06);
     } else if (n === 5) {
-      f(e(0, hy, 1, .84), P[0], P[1]);
-      c.save(); c.beginPath(); c.ellipse(0, hy, .96, .8, 0, 0, 7); c.clip(); par(function (k) { f(e(k * .66, -1.93, .48, .6, k * -.35), CAFE[0], null, 0); }); c.restore(); // manchas alrededor de los ojos
-      par(function (k) { var oreja = function () { c.moveTo(k * .6, -2.36); c.bezierCurveTo(k * 1.05, -2.5, k * 1.38, -1.9, k * 1.3, -1.32); c.quadraticCurveTo(k * 1.24, -1.0, k * 1.1, -1.06); c.quadraticCurveTo(k * 1.04, -.86, k * .92, -1.02); c.quadraticCurveTo(k * .78, -.96, k * .82, -1.3); c.bezierCurveTo(k * .95, -1.8, k * .85, -2.1, k * .6, -2.36); }; f(oreja, CAFE[0], CAFE[1]); c.save(); c.beginPath(); oreja(); c.clip(); f(e(k * 1.1, -1.02, .42, .55, k * .2), CAFE[2], null, 0); c.restore(); c.beginPath(); oreja(); c.lineWidth = .08; c.stroke(); }); // orejas largas
-      par(function (k) { f(function () { c.moveTo(0, -2.44); c.quadraticCurveTo(k * .32, -2.72, k * .36, -2.44); c.quadraticCurveTo(k * .34, -2.2, 0, -2.44); }, '#f0565a', '#c23a48', .06); }); f(e(0, -2.44, .09, .09), '#ff8a86', null, .06);
+      f(e(0, hy, 1.02, .84), P[0], P[1]);
+      par(function (k) { f(function () { c.moveTo(k * .62, -2.34); c.bezierCurveTo(k * 1.0, -2.5, k * 1.34, -2.1, k * 1.28, -1.5); c.bezierCurveTo(k * 1.24, -1.14, k * .92, -1.12, k * .88, -1.46); c.bezierCurveTo(k * .86, -1.85, k * .86, -2.1, k * .62, -2.34); }, OREJA[0], OREJA[1]); });
+      par(function (k) { f(function () { c.moveTo(0, -2.42); c.quadraticCurveTo(k * .3, -2.66, k * .33, -2.42); c.quadraticCurveTo(k * .3, -2.2, 0, -2.42); }, '#ee4b55', '#c4203a', .06); }); f(e(0, -2.42, .08, .08), '#ff8a86', null, .055);
     } else f(e(0, hy, 1.02, .84), P[0], P[1]);
-    if (!rob && n !== 5) { c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.ellipse(-.55, -2.12, .2, .09, -.6, 0, 7); c.fill(); }
+    if (!rob) { c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.ellipse(-.55, -2.12, .2, .09, -.6, 0, 7); c.fill(); }
   }
   return (PIEZAS[k] = v);
 }
@@ -65,7 +57,7 @@ function luchador(c, x, y, s, color, o) {
   }
   function linea(w, col, fn) { c.beginPath(); fn(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
   function pon(parte) { c.drawImage(pieza(n, rob, parte, z), -1.6, -3.35, 3.2, 3.6); }
-  var pie = !rob && n === 1 ? ['#ffb066', '#ee8b45'] : !rob && n === 5 ? ['#ffffff', '#e6cdb0'] : A;
+  var pie = !rob && n === 1 ? ['#ffb066', '#ee8b45'] : A;
   chico(-.28 + paso, -.08 - Math.max(0, paso) * .6, .25, .15, 0, pie); chico(.28 - paso, -.08 - Math.max(0, -paso) * .6, .25, .15, 0, pie);
   if (!fe) { chico(-.6, -.6, .17, .31, .5, A); chico(.6, -.6, .17, .31, -.5, A); }
   pon('cuerpo');
@@ -79,16 +71,15 @@ function luchador(c, x, y, s, color, o) {
     var u = X * (rana ? .5 : 1) + k * ex;
     if (tr) linea(.1, I, function () { c.moveTo(u - .13, ey - .11); c.lineTo(u + .13, ey + .11); c.moveTo(u + .13, ey - .11); c.lineTo(u - .13, ey + .11); });
     else if (fe) linea(.11, I, function () { c.moveTo(u - .16, ey + .07); c.quadraticCurveTo(u, ey - .22, u + .16, ey + .07); });
-    else { c.fillStyle = I; c.beginPath(); c.ellipse(u, ey, .16, .225, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(u + .05, ey - .09, .07, 0, 7); c.fill(); c.beginPath(); c.arc(u - .05, ey + .1, .035, 0, 7); c.fill(); if (perro) { c.fillStyle = 'rgba(170,98,58,.75)'; c.beginPath(); c.ellipse(u, ey + .1, .1, .075, 0, 0, 7); c.fill(); } }
+    else { c.fillStyle = I; c.beginPath(); c.ellipse(u, ey, .16, .225, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(u + .05, ey - .09, .07, 0, 7); c.fill(); c.beginPath(); c.arc(u - .05, ey + .1, .035, 0, 7); c.fill(); }
   }
   var my = -1.4;
   if (!rob && n === 1) { c.beginPath(); c.moveTo(X - .19, my - .06); c.quadraticCurveTo(X, my - .24, X + .19, my - .06); c.quadraticCurveTo(X, my + (fe ? .34 : .16), X - .19, my - .06); c.fillStyle = '#ff9d4d'; c.fill(); c.lineWidth = .065; c.strokeStyle = TINTA; c.stroke(); }
   else {
-    if (n === 0 && !rob) { c.fillStyle = P[2]; c.beginPath(); c.ellipse(X, my + .03, .28, .2, 0, 0, 7); c.fill(); }
-    if (perro) { my = -1.36; if (!tr) boca(my + .13); [-1, 1].forEach(function (k) { c.beginPath(); c.moveTo(X, my - .16); c.bezierCurveTo(X + k * .3, my - .27, X + k * .5, my - .06, X + k * .47, my + .13); c.quadraticCurveTo(X + k * .42, my + .27, X + k * .28, my + .22); c.quadraticCurveTo(X + k * .1, my + .25, X, my + .08); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = .055; c.stroke(); }); my -= .1; } // bigotes
-    if (!rob && !rana) { c.beginPath(); c.ellipse(X, my - .07, perro ? .12 : .08, perro ? .085 : .055, 0, 0, 7); c.fillStyle = n === 3 || n === 4 ? '#ff8fb0' : TINTA; c.fill(); if (n === 3 || n === 4) { c.lineWidth = .04; c.strokeStyle = TINTA; c.stroke(); } }
-    var ancho = rana ? .34 : .15; if (perro) { if (tr) linea(.07, I, function () { c.moveTo(X - .12, my + .36); c.quadraticCurveTo(X, my + .24, X + .12, my + .36); }); }
-    else if (fe) boca(my + (rana || rob ? 0 : .04));
+    if ((n === 0 || perro) && !rob) { c.fillStyle = P[2]; c.beginPath(); c.ellipse(X, my + .03, .28, .2, 0, 0, 7); c.fill(); }
+    if (!rob && !rana) { c.beginPath(); c.ellipse(X, my - .07, perro ? .1 : .08, perro ? .07 : .055, 0, 0, 7); c.fillStyle = n === 3 || n === 4 ? '#ff8fb0' : TINTA; c.fill(); if (n === 3 || n === 4) { c.lineWidth = .04; c.strokeStyle = TINTA; c.stroke(); } }
+    var ancho = rana ? .34 : .15; 
+    if (fe) boca(my + (rana || rob ? 0 : .04));
     else if (tr) linea(.075, I, function () { c.moveTo(X - .13, my + .15); c.quadraticCurveTo(X, my, X + .13, my + .15); });
     else if (rana || rob) linea(.07, I, function () { c.moveTo(X - ancho, my); c.quadraticCurveTo(X, my + .2, X + ancho, my); });
     else linea(.065, I, function () { c.moveTo(X - ancho, my + .05); c.quadraticCurveTo(X - ancho / 2, my + .17, X, my + .03); c.quadraticCurveTo(X + ancho / 2, my + .17, X + ancho, my + .05); });
