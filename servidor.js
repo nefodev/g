@@ -160,6 +160,7 @@ function jugar(g) {
   juego = g; G = g.crear(sala); G.empezar();
 }
 function seguirTorneo() {
+  torneo.pide = conectados().length < MIN && seCortaron().length > 0; if (torneo.pide) { espera = true; return avisar(); } // se cortaron justo ahora: parte solo cuando vuelvan (tic)
   if (!torneo.sigue || !sirve(torneo.sigue)) elegirSiguiente(); // cambió la gente: puede que ese juego ya no sirva
   if (!torneo.sigue) return aLaSala();
   torneo.van.push(torneo.sigue.clave); torneo.gana = {}; jugar(torneo.sigue);
@@ -274,6 +275,8 @@ function tic() {
     const n = jugadores.length;
     jugadores = jugadores.filter(j => j.con || Date.now() - j.fuera < 20000);
     if (jugadores.length !== n) avisar();
+  } else if (faseA === 'final' && torneo && torneo.pide) {
+    if (conectados().length >= MIN || !seCortaron().length) seguirTorneo();
   } else if (G && faseA !== 'final') {
     if (personas().length) solos = 0; else if (!solos) solos = t; else if (t - solos > 30) { solos = 0; return aLaSala(); } // los robots no siguen jugando solos
     G.tic(t, dt);

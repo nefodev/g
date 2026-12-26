@@ -44,7 +44,7 @@ Botón «Menú» del celular (`verMenu` en `control.html`) y «Sala nueva» en l
 Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre partidas cortas. La fase `final` lleva `torneo: { van, total, fin, sigue, tabla: [[n, total, ganó]] }`.
 
 ### Cortes
-Si un juego llama a `sala.volver()` por falta de gente y alguien se cortó hace menos de 20 segundos, la sala lo espera: no cambia nada y el juego debe volver a preguntar en el `tic` siguiente. Por eso, revisar cuánta gente hay **antes** de cambiar el estado de la ronda.
+Si un juego llama a `sala.volver()` por falta de gente y alguien se cortó hace menos de 20 segundos, la sala lo espera: no cambia nada y el juego debe volver a preguntar en el `tic` siguiente. En un torneo, «Siguiente» hace lo mismo (`torneo.pide`). Por eso, revisar cuánta gente hay **antes** de cambiar el estado de la ronda.
 
 ### Conexión
 - Un celular dormido puede creer que sigue conectado. TV y celulares mandan `vivo` cada 4 segundos y, si el servidor no responde en 7, se reconectan. El celular dice además qué está mostrando (`f`, `g`) y `alDia` le reenvía el estado si no calza.
@@ -68,7 +68,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ## Probar antes de subir
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
-node pruebas/salas.mjs      # menos de 1 minuto: salir, reiniciar, sacar y sala nueva
+node pruebas/salas.mjs      # 1 a 4 minutos: salir, reiniciar, sacar y sala nueva
 node pruebas/basura.mjs     # 25 segundos
 node pruebas/jugar.mjs      # unos 8 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```

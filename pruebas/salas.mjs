@@ -1,5 +1,5 @@
 // Prueba el menú: salir, reiniciar, sacar a alguien y sala nueva, y que solo pueda quien manda.
-// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; menos de 1 minuto)
+// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; 1 a 4 minutos)
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 const PUERTO = 3997, U = 'ws://127.0.0.1:' + PUERTO, pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -46,6 +46,12 @@ async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l =
 { const [tv, l] = await mesa('FFFF', 2);
   l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'torneo' }); await pausa(400); const g = tv.e.juego; l[0].di({ t: 'reinicia' }); await pausa(300);
   ve('en un torneo, reiniciar repite el juego sin perder la cuenta', tv.e.juego === g && tv.e.torneo && tv.e.torneo.van === 1); }
+
+{ const [tv, l] = await mesa('HHHH', 2);
+  l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'torneo' }); let visto = 0;
+  for (let i = 0; i < 1600 && tv.e.fase !== 'final'; i++) { if (l[0].e.fase === 'resultado') l[0].di({ t: 'seguir' }); await pausa(150); }
+  if (tv.e.fase === 'final' && !tv.e.torneo.fin) { l[1].w.close(); await pausa(200); l[0].di({ t: 'siguiente' }); await pausa(500); visto = tv.e.fase === 'final' && tv.e.espera && tv.e.espera.length === 1; await entra('HHHH', 1); await pausa(400); }
+  ve('«Siguiente» espera a quien se acaba de cortar y el torneo sigue', visto && tv.e.torneo && tv.e.torneo.van === 2 && tv.e.fase !== 'sala'); }
 
 { const [tv, l] = await mesa('GGGG', 2);
   l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'jugar', juego: 'duelo' });
