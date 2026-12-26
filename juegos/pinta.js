@@ -6,7 +6,7 @@ const MIN = 2, VUELTAS = [0, 0, 3, 2, 1, 1, 1]; // vueltas según cuántos juega
 const SEG = { elige: 14, dibujar: 75, resultado: 6 }, PISTAS = [.45, .72]; // en qué parte del tiempo aparece una letra
 const PUNTOS = { base: 50, rapido: 50, dibuja: 40, dificil: 1.5 };
 
-module.exports = { clave: 'pinta', nombre: 'Dibuja y adivina', desc: 'Uno dibuja y el resto adivina', min: MIN, rondas: 0, crear };
+module.exports = { clave: 'pinta', tipo: 'dibujar', nombre: 'Dibuja y adivina', desc: 'Uno dibuja y el resto adivina', min: MIN, rondas: 0, crear };
 
 // cuántas letras hay que cambiar para pasar de una palabra a la otra
 function lejos(a, b) { let f = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const g = [i]; for (let k = 1; k <= b.length; k++) g[k] = Math.min(g[k - 1] + 1, f[k] + 1, f[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); f = g; } return f[b.length]; }

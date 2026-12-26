@@ -1,5 +1,5 @@
 // Prueba el menú: salir, reiniciar, sacar a alguien y sala nueva, y que solo pueda quien manda.
-// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; unos 10 segundos)
+// Uso: node pruebas/salas.mjs   (Node 22 o más nuevo; menos de 1 minuto)
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 const PUERTO = 3997, U = 'ws://127.0.0.1:' + PUERTO, pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -13,6 +13,7 @@ const entra = async (sala, id, extra = {}) => { const p = await abre('/ws'); p.d
 async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l = []; for (let i = 0; i < n; i++) l.push(await entra(sala, i)); return [tv, l]; }
 
 { const [tv, l] = await mesa('BBBB', 3);
+  ve('cada juego tiene su tipo', l[0].e.menu.length === 18 && l[0].e.menu.every(g => ['accion', 'conversar', 'dibujar', 'preguntas'].includes(g.tipo)));
   l[1].di({ t: 'nueva' }); l[1].di({ t: 'sacar', n: l[2].e.yo }); for (const n of ['x', null, -1, 99, {}, l[0].e.yo]) l[0].di({ t: 'sacar', n }); l[0].di({ t: 'reinicia' }); await pausa(200);
   ve('quien no manda no puede sacar ni cambiar la sala, y los datos raros se ignoran', tv.e.sala === 'BBBB' && tv.e.jugadores.length === 3 && tv.e.fase === 'sala');
   l[0].di({ t: 'jugar', juego: 'sumo' }); await pausa(5000); const antes = tv.e.fase; tv.fases = [];
@@ -45,6 +46,12 @@ async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l =
 { const [tv, l] = await mesa('FFFF', 2);
   l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'torneo' }); await pausa(400); const g = tv.e.juego; l[0].di({ t: 'reinicia' }); await pausa(300);
   ve('en un torneo, reiniciar repite el juego sin perder la cuenta', tv.e.juego === g && tv.e.torneo && tv.e.torneo.van === 1); }
+
+{ const [tv, l] = await mesa('GGGG', 2);
+  l[0].di({ t: 'largo', v: 'corta' }); l[0].di({ t: 'jugar', juego: 'duelo' });
+  for (let i = 0; i < 400 && tv.e.fase !== 'final'; i++) { if (tv.e.fase === 'fuego') l[0].di({ t: 'tiro', ms: 200 }); await pausa(150); }
+  const fin = tv.e.fase; l[0].di({ t: 'reinicia' }); await pausa(300);
+  ve('la revancha parte de cero', fin === 'final' && tv.e.juego === 'duelo' && tv.e.fase !== 'final' && tv.e.jugadores.every(j => !j.puntos)); }
 
 if (errores) console.log(errores.slice(0, 1500));
 const bien = !fallas && !errores; console.log(bien ? '\nTODO BIEN' : '\nHAY FALLAS'); process.exit(bien ? 0 : 1);

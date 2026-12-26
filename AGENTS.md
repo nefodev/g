@@ -24,7 +24,7 @@ Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola 
 | `scripts/`, `caddy/` | Instalación y actualización en el VPS (Docker, Caddy compartido, red `proxy`) |
 
 ### Agregar un juego
-1. `juegos/x.js` exporta `{ clave, nombre, desc, min, rondas, crear(sala) }`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue?, robot? }`.
+1. `juegos/x.js` exporta `{ clave, tipo, nombre, desc, min, rondas, crear(sala) }`. `tipo` es la pestaña de la lista: `accion`, `conversar`, `dibujar` o `preguntas`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue?, robot? }`.
 2. `public/juegos/x.js` con `tv(T)` y `control(K)`.
 3. Sumar la clave a `JUEGOS` en `servidor.js` y el `<script>` en `tv.html` y `control.html`.
 4. Sumarlo a `TODOS` en `pruebas/jugar.mjs` y describirlo en `README.md`.
@@ -37,7 +37,7 @@ Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobo
 ### Menú
 Botón «Menú» del celular (`verMenu` en `control.html`) y «Sala nueva» en la TV (solo en la sala de espera). Lo que corta la partida o saca a alguien se toca dos veces.
 - Quien sale o es sacado (`quitar`) queda en `salieron`: no vuelve solo al reconectarse, tiene que tocar «Entrar» (`entra: 1`). En plena partida queda como ausente y no se le espera; si no alcanza la gente, se vuelve a la sala.
-- `reiniciar` pasa por `aLaSala()` para que las pantallas partan limpias; en un torneo conserva la cuenta.
+- `reiniciar` pasa por `aLaSala()` para que las pantallas partan limpias; en un torneo conserva la cuenta. También lo usa «Revancha», en los resultados.
 - `salaNueva` cambia el código: las TV pasan a la sala nueva y los celulares reciben `cerrada`.
 
 ### Torneo
@@ -68,7 +68,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ## Probar antes de subir
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
-node pruebas/salas.mjs      # 10 segundos: salir, reiniciar, sacar y sala nueva
+node pruebas/salas.mjs      # menos de 1 minuto: salir, reiniciar, sacar y sala nueva
 node pruebas/basura.mjs     # 25 segundos
 node pruebas/jugar.mjs      # unos 6 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```

@@ -5,7 +5,7 @@ const MUEVE = { avance: 4.6, freno: 4, propio: 1.15, ajeno: .72 }, BROCHA = .135
 const BOMBA = { cada: 4, radio: .36, lejos: .42, mancha: 1.1 }; // mancha: segundos lento si te cae encima
 const PUNTOS = [5, 3, 2, 1, 0, 0];
 
-module.exports = { clave: 'pintura', nombre: 'Guerra de pintura', desc: 'Pinta más piso que los demás', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'pintura', tipo: 'accion', nombre: 'Guerra de pintura', desc: 'Pinta más piso que los demás', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE), N = PISO.a * PISO.b;

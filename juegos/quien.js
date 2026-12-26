@@ -3,7 +3,7 @@ const { azar } = require('./_util.js');
 const FRASES = require('../datos/quien.js');
 const BASE = 10, MIN = 3, SEG = { votar: 25, resultado: 7.5, premios: 14 }, PUNTOS = { mayoria: 2, unanime: 1 };
 
-module.exports = { clave: 'quien', nombre: '¿Quién sería?', desc: 'Voten por quien mejor calce', min: MIN, rondas: BASE, crear };
+module.exports = { clave: 'quien', tipo: 'conversar', nombre: '¿Quién sería?', desc: 'Voten por quien mejor calce', min: MIN, rondas: BASE, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

@@ -15,7 +15,7 @@ const MENU = [
   { nombre: 'Banderas', plan: ['bandera'] }, { nombre: 'Melodías', plan: ['melodia'], sonido: true }
 ];
 
-module.exports = { clave: 'trivia', nombre: 'Trivia rápida', desc: 'Elige un tema y responde rápido', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'trivia', tipo: 'preguntas', nombre: 'Trivia rápida', desc: 'Elige un tema y responde rápido', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

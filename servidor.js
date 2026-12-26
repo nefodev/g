@@ -253,7 +253,7 @@ function vista(j) {
     rondas: juego && juego.rondas && sala.rondas(juego.rondas), min: MIN, sala: codigo, local: j ? undefined : urlJugar(),
     jugadores: jugadores.map(p => ({ n: p.n, nombre: p.nombre, puntos: p.puntos, aqui: !!p.con, manda: p === a, robot: !!p.robot }))
   };
-  if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, nombre: g.nombre, desc: g.desc, min: g.min, robots: !!g.robots }));
+  if (j && j === a && !(G && faseA !== 'final')) v.menu = JUEGOS.map(g => ({ clave: g.clave, tipo: g.tipo, nombre: g.nombre, desc: g.desc, min: g.min, robots: !!g.robots }));
   if (v.menu) Object.assign(v, { nivel, largo, enTorneo: TORNEO[largo] });
   if (torneo) v.torneo = { van: torneo.van.length, total: torneo.total, fin: !!torneo.fin, sigue: faseA === 'final' && torneo.sigue && !torneo.fin ? torneo.sigue.nombre : '', tabla: jugadores.map(p => [p.n, torneo.puntos[p.id] || 0, torneo.gana[p.n] || 0]) };
   if (G && faseA !== 'final') Object.assign(v, G.vista(j));

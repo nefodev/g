@@ -11,7 +11,7 @@ const TIPOS = {
   gigante: { r: .24, hp: 11, dano: 5, vel: .3, pts: 100 }, reparo: { r: .06, hp: Infinity, dano: 0, vel: .8, pts: 15 }
 };
 
-module.exports = { clave: 'nave', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: BASE, coop: true, robots: true, crear };
+module.exports = { clave: 'nave', tipo: 'accion', nombre: 'Defensa de la nave', desc: 'Todos juntos contra los meteoritos', min: MIN, rondas: BASE, coop: true, robots: true, crear };
 
 function crear(sala) {
   const OLEADAS = sala.rondas(BASE), dura = () => S.ola * BASE / OLEADAS; // la última oleada es igual de difícil en una partida corta o larga

@@ -4,7 +4,7 @@ const Dibujo = require('./_dibujo.js');
 const IDEAS = require('../datos/ideas.js');
 const MIN = 3, SEG = { frase: 60, dibujar: 60, adivinar: 40, texto: 4.2, dibujo: 6.5, votar: 25, aplauso: 5 };
 
-module.exports = { clave: 'telefono', nombre: 'Teléfono descompuesto', desc: 'Dibuja, adivina y ríanse del resultado', min: MIN, rondas: 0, crear };
+module.exports = { clave: 'telefono', tipo: 'dibujar', nombre: 'Teléfono descompuesto', desc: 'Dibuja, adivina y ríanse del resultado', min: MIN, rondas: 0, crear };
 
 function crear(sala) {
   // cada cuaderno guarda sus hojas: { de, tipo: 'texto' | 'dibujo', texto | d }

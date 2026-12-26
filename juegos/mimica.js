@@ -4,7 +4,7 @@ const COSAS = require('../datos/mimica.js');
 const MIN = 3, VUELTAS = [0, 0, 2, 2, 1, 1, 1], SEG = { prepara: 25, actua: 60, resultado: 8 }, PASAR = 2; // cuántas veces se puede pasar por turno
 const PUNTOS = { adivina: 2, actua: 1 };
 
-module.exports = { clave: 'mimica', nombre: 'Mímica', desc: 'Actúa sin hablar y que adivinen', min: MIN, rondas: 0, crear };
+module.exports = { clave: 'mimica', tipo: 'conversar', nombre: 'Mímica', desc: 'Actúa sin hablar y que adivinen', min: MIN, rondas: 0, crear };
 
 function crear(sala) {
   const S = { turno: -1, orden: [], hechas: [] }, jug = n => sala.todos().find(j => j.n === n), quien = () => S.orden[S.turno], ausente = j => !j || (!j.con && Date.now() - j.fuera > 8000);

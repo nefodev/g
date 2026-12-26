@@ -3,7 +3,7 @@ const { azar, limpio, llano } = require('./_util.js');
 const IDEAS = require('../datos/verdades.js');
 const MIN = 3, BASE = 1, SEG = { escribir: 170, votar: 40, resultado: 10 }, PUNTOS = { acierta: 2, engana: 1 }, LARGO = 70;
 
-module.exports = { clave: 'verdades', nombre: 'Dos verdades y una mentira', desc: 'Descubre cuál es la falsa', min: MIN, rondas: 0, crear };
+module.exports = { clave: 'verdades', tipo: 'conversar', nombre: 'Dos verdades y una mentira', desc: 'Descubre cuál es la falsa', min: MIN, rondas: 0, crear };
 
 function crear(sala) {
   const VUELTAS = sala.rondas(BASE), S = { vuelta: 0, van: 0, textos: new Map(), cola: [], votos: new Map(), ops: [] };

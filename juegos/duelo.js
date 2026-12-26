@@ -2,7 +2,7 @@
 const { ahora, azar } = require('./_util.js');
 const MIN = 2, SEG = { presenta: 3, minimo: 1.8, extra: 4.2, fuego: 3, gracia: .6, resultado: 3.8 };
 
-module.exports = { clave: 'duelo', nombre: 'Duelo de vaqueros', desc: 'Espera el ¡FUEGO! y dispara primero', min: MIN, rondas: 0, robots: true, crear };
+module.exports = { clave: 'duelo', tipo: 'accion', nombre: 'Duelo de vaqueros', desc: 'Espera el ¡FUEGO! y dispara primero', min: MIN, rondas: 0, robots: true, crear };
 
 function crear(sala) {
   const S = { ronda: 0, pares: [], aparte: [] }; // aparte: duelos entre robots, que no se muestran

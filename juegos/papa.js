@@ -6,7 +6,7 @@ const CANCHA = { x: 1.6, y: .82 }, R = .1, ARBOL = .17; // medio ancho, medio al
 const MUEVE = { avance: 5.2, freno: 4, papa: 1.17, salto: 2.3, cada: 2.6 }; // quien tiene la papa corre un poco más
 const SUELTA = .8; // segundos en que no te la pueden devolver
 
-module.exports = { clave: 'papa', nombre: 'Papa caliente', desc: 'Pásala antes de que explote', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'papa', tipo: 'accion', nombre: 'Papa caliente', desc: 'Pásala antes de que explote', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

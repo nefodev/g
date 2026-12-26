@@ -3,7 +3,7 @@ const { azar, limpio, llano } = require('./_util.js');
 const PREGUNTAS = require('../datos/mentiroso.js');
 const BASE = 5, MIN = 2, SEG = { escribir: 75, votar: 45, suspenso: 3.2, redoble: 2.6, revelar: 12 };
 
-module.exports = { clave: 'mentira', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'mentira', tipo: 'preguntas', nombre: 'El mentiroso', desc: 'Inventa mentiras y halla la verdad', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

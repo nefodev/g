@@ -36,6 +36,7 @@ input{width:100%;font:800 22px N,sans-serif;padding:14px;margin-top:14px;border:
 #emb{font-size:34px;padding:26px;touch-action:none;position:relative;overflow:hidden}
 #pelea{flex:1;display:flex;flex-direction:column}
 .menu{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;margin-top:12px}.menu button.juego{margin:0;font-size:20px;padding:10px 8px;min-height:92px}.menu small{font-size:14px;line-height:1.2}.menu p{grid-column:1/3}
+.tipos{display:flex;gap:6px;margin-top:16px}.tipos button{width:auto;flex:1 1 auto;margin:0;padding:11px 5px;font:800 14px N,sans-serif;border-width:3px;border-radius:12px;box-shadow:none;background:none;border-color:#fff6e3;color:#fff6e3}.tipos button.si{background:#fff6e3;border-color:#2a1420;color:#2a1420}
 .robots{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px;background:#2a1420;border-radius:18px;color:#fff6e3}.robots span{flex:1;text-align:center;white-space:nowrap}.robots button{margin:0;box-shadow:none;border-color:#fff6e3}.robots button:active{transform:none}.robots button:not(.nivel){width:46px;height:46px;padding:0;flex:none;font-size:28px}.robots .nivel{width:96px;height:46px;padding:0;flex:none;font-size:18px;background:#fff6e3}
 /* dibujo */
 #pizarra canvas,.mira{display:block;width:100%;max-width:min(100%,58vh,calc(100vh - 345px));max-width:min(100%,calc(100dvh - 345px));min-width:200px;aspect-ratio:1;margin:10px auto 0;border:4px solid #2a1420;border-radius:18px;background:#fff}#pizarra canvas{touch-action:none}
@@ -89,13 +90,20 @@ var K={$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,n
   campo:function(id,txt,max){var i=el('input'),k=[E.juego,E.fase,E.ronda].join();if(borrador.k!==k)borrador={k:k};i.value=borrador[id]||'';i.oninput=function(){borrador[id]=i.value};i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
 function elegido(c){if(!hechos[c])hechos[c]=JUEGOS[c].control(K);return hechos[c]}
 function elegir(){var falta=E.jugadores.filter(function(j){return j.aqui}).length<E.min,d=el('div');
-  d.className='menu';E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',E.jugadores.some(function(j){return j.robot})&&!g.robots?'Solo entre personas':hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min||(!g.robots&&E.jugadores.some(function(j){return j.robot}));d.appendChild(b)});
+  d.className='menu';var TI=[['accion','Acción'],['conversar','Conversar'],['dibujar','Dibujar'],['preguntas','Preguntas']],tipos=el('div',null,'tipos'),va=lee('patio-tipo');if(!TI.some(function(t){return t[0]===va}))va='accion';
+  function ver(){TI.forEach(function(t,i){var b=tipos.children[i];b.className=t[0]===va?'si':'';b.setAttribute('aria-pressed',t[0]===va)});[].forEach.call(d.children,function(b){b.style.display=b.tipo===va?'':'none'})}
+  TI.forEach(function(t){tipos.appendChild(boton(t[1],function(){va=t[0];guarda('patio-tipo',va);ver()}))});
+  E.menu.forEach(function(g){var hay=E.jugadores.filter(function(j){return j.aqui}).length,b=boton(g.nombre,function(){di({t:'jugar',juego:g.clave})},'juego',E.jugadores.some(function(j){return j.robot})&&!g.robots?'Solo entre personas':hay<g.min&&g.min>2?'Desde '+g.min+' jugadores':g.desc);b.disabled=hay<g.min||(!g.robots&&E.jugadores.some(function(j){return j.robot}));b.tipo=g.tipo;d.appendChild(b)});ver();
   var caja=el('div'),nr=E.jugadores.filter(function(j){return j.robot}).length,fila=el('div',null,'robots'),me=boton('−',function(){di({t:'robot',v:-1})}),ma=boton('+',function(){di({t:'robot',v:1})}),NV={facil:'Fácil',normal:'Normal',dificil:'Difícil'},OR=['facil','normal','dificil'];
   me.setAttribute('aria-label','Sacar un robot');ma.setAttribute('aria-label','Agregar un robot');me.disabled=!nr;ma.disabled=E.jugadores.length>=6;
   fila.appendChild(me);fila.appendChild(el('span',nr?nr+(nr===1?' robot':' robots'):'Sin robots'));fila.appendChild(ma);fila.appendChild(boton(NV[E.nivel],function(){di({t:'nivel',v:OR[(OR.indexOf(E.nivel)+1)%3]})},'nivel'));
   if(falta)caja.appendChild(el('p','¿Estás solo? Agrega un robot para empezar.'));caja.appendChild(fila);
   var LG={corta:'Partida corta',normal:'Partida normal',larga:'Partida larga'},OL=['corta','normal','larga'],dos=el('div',null,'dos'),to=boton('Torneo',function(){di({t:'torneo'})},'juego',E.enTorneo+' juegos al azar');to.disabled=falta;to.style.margin=0;
-  dos.appendChild(boton(LG[E.largo],function(){di({t:'largo',v:OL[(OL.indexOf(E.largo)+1)%3]})},'claro juego','Toca para cambiar la duración'));dos.firstChild.style.margin=0;dos.appendChild(to);caja.appendChild(dos);caja.appendChild(d);return caja}
+  dos.appendChild(boton(LG[E.largo],function(){di({t:'largo',v:OL[(OL.indexOf(E.largo)+1)%3]})},'claro juego','Toca para cambiar la duración'));dos.firstChild.style.margin=0;dos.appendChild(to);caja.appendChild(dos);caja.appendChild(tipos);caja.appendChild(d);return caja}
+/* en los resultados: el mismo juego otra vez (u otro torneo) con un toque */
+function revancha(){if(!E.manda)return null;var hay=E.jugadores.filter(function(j){return j.aqui}).length;
+  if(E.torneo)return hay<E.min?null:boton('Otro torneo',function(){di({t:'torneo'})});
+  var g=E.menu.filter(function(x){return x.clave===E.juego})[0];return!g||hay<g.min?null:boton('Revancha',function(){di({t:'reinicia'})},null,g.nombre)}
 /* si la pantalla de un juego falla (por ejemplo, un archivo no alcanzó a bajar), se recarga una vez en lugar de quedarse pegada */
 function pintar(){
   try{dibujar()}
@@ -116,9 +124,9 @@ function dibujar(){
   if(f==='sala')return E.manda?pon(centro(chica(foto()),el('h2','Tú mandas: elige el juego'),el('p','Estás en la sala '+E.sala+'. Debe ser el mismo código de la TV.'),elegir())):pon(centro(foto(),el('h2','¡Estás dentro!'),el('p',(a?a.nombre:'El anfitrión')+' elige el juego en su celular. Cuando empiece, aquí aparecen tus controles.'),el('p','Tu código es '+E.sala+'. Debe ser el mismo de la TV.')));
   if(f==='final'&&E.torneo){var tt=E.torneo,mi=tt.tabla.filter(function(x){return x[0]===E.yo})[0]||[0,0,0],lug=tt.tabla.filter(function(x){return x[1]>mi[1]}).length+1;if(tt.fin?lug===1:mi[2]===5)vibra([80,60,80,60,200]);
     if(!tt.fin)return pon(centro(foto({triste:!mi[2]}),el('h1','+'+mi[2]+(mi[2]===1?' punto':' puntos')),el('p','Vas en el '+lug+'° lugar del torneo, con '+mi[1]+'.'),E.manda?boton('Siguiente',function(){di({t:'siguiente'})},null,tt.sigue):el('p','Ahora viene '+tt.sigue+'.'),E.manda?boton('Terminar el torneo',function(){di({t:'sala'})},'poco'):null));
-    return pon(centro(E.manda?chica(foto({triste:lug>1})):foto({triste:lug>1}),el('h1',lug===1?'¡Ganaste el torneo!':lug+'° en el torneo'),el('p',mi[1]+' puntos en '+tt.total+' juegos.'),E.manda?elegir():null,E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
+    return pon(centro(E.manda?chica(foto({triste:lug>1})):foto({triste:lug>1}),el('h1',lug===1?'¡Ganaste el torneo!':lug+'° en el torneo'),el('p',mi[1]+' puntos en '+tt.total+' juegos.'),revancha(),E.manda?elegir():null,E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   if(f==='final'){var m=Math.max.apply(null,E.jugadores.map(function(x){return x.puntos})),g=E.cierre?E.cierre.gano:j.puntos===m&&m>0;if(g)vibra([80,60,80,60,200]);
-    return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),E.manda?elegir():el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
+    return pon(centro(E.manda?chica(foto({triste:!g})):foto({triste:!g}),el('h1',E.cierre?(g?'¡Ganaron!':'¡Casi la salvan!'):g?'¡Ganaste!':'¡Buen intento!'),revancha(),E.manda?elegir():el('p',(a?a.nombre:'El anfitrión')+' elige si hay revancha.'),E.manda?boton('Volver a la sala',function(){di({t:'sala'})},'claro'):null))}
   G.pinta(antes);
 }
 /* ---- menú: lo que corta algo o saca a alguien se toca dos veces ---- */
@@ -128,13 +136,13 @@ function otros(){return E.jugadores.filter(function(j){return j.n!==E.yo&&!j.rob
 function doble(txt,chico,o,cl){var tm,b=boton(txt,function(){if(b.seguro){clearTimeout(tm);cierraMenu();return di(o)}
   b.seguro=true;b.className='seguro';b.firstChild.nodeValue='¿Seguro? Toca otra vez';vibra(30);tm=setTimeout(function(){b.seguro=false;b.className=cl||'';b.firstChild.nodeValue=txt},4000)},cl,chico);return b}
 function verMenu(){
-  var f=E.fase,juega=f!=='sala'&&f!=='final',to=E.torneo&&!E.torneo.fin,k=[abierto,E.manda,juega,f==='final',!!to,otros().map(function(j){return j.n+j.nombre+j.aqui}).join()].join('|');
+  var f=E.fase,juega=f!=='sala'&&f!=='final',to=E.torneo&&!E.torneo.fin,k=[abierto,E.manda,juega,!!to,otros().map(function(j){return j.n+j.nombre+j.aqui}).join()].join('|');
   if(k===vistoMenu)return;vistoMenu=k;var d=$('opciones'),l=[];
   if(abierto==='sacar'&&(!E.manda||!otros().length))abierto='menu';
   if(abierto==='sacar'){l.push(el('h2','¿A quién quieres sacar?'));otros().forEach(function(j){l.push(doble(j.nombre,j.aqui?'':'Se cortó su conexión',{t:'sacar',n:j.n},'claro'))});l.push(boton('Volver',function(){abierto='menu';verMenu()}))}
   else{l.push(el('h2','Menú'),boton(juega?'Seguir jugando':'Cerrar menú',cierraMenu));
     if(E.manda){
-      if(juega||(f==='final'&&!to))l.push(doble('Reiniciar este juego','Parte de cero, con los mismos jugadores',{t:'reinicia'},'claro'));
+      if(juega)l.push(doble('Reiniciar este juego','Parte de cero, con los mismos jugadores',{t:'reinicia'},'claro'));
       if(juega)l.push(doble(to?'Terminar el torneo':'Terminar y elegir otro','Vuelven todos a la sala',{t:'sala'},'claro'));
       if(otros().length)l.push(boton('Sacar a un jugador',function(){abierto='sacar';verMenu()},'claro'));
       l.push(doble('Sala nueva','Cambia el código y todos entran otra vez',{t:'nueva'},'claro'))}

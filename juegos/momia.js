@@ -5,7 +5,7 @@ const GRACIA = .4;   // después de darse vuelta, para que la conexión no casti
 const CORRE = { max: .085, sube: 3.2, baja: 7 }, CASTIGO = .22, TOPE = 80, CIERRE = 7; // velocidad (la pista mide 1), cuánto retrocede y segundos máximos
 const PUNTOS = [5, 3, 2, 1];
 
-module.exports = { clave: 'momia', nombre: 'Un, dos, tres, momia es', desc: 'Corre, y quédate quieto cuando mire', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'momia', tipo: 'accion', nombre: 'Un, dos, tres, momia es', desc: 'Corre, y quédate quieto cuando mire', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

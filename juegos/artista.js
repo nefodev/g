@@ -5,7 +5,7 @@ const TEMAS = require('../datos/temas.js');
 const MIN = 3, BASE = 3, VUELTAS = 2, SEG = { reparto: 9, turno: 22, votar: 60, ultima: 25, resultado: 15 };
 const PUNTOS = { escapa: 3, adivina: 2, grupoGana: 2, grupoCasi: 1 };
 
-module.exports = { clave: 'artista', nombre: 'Artista falsificador', desc: 'Todos dibujan lo mismo, uno está fingiendo', min: MIN, rondas: BASE, crear };
+module.exports = { clave: 'artista', tipo: 'dibujar', nombre: 'Artista falsificador', desc: 'Todos dibujan lo mismo, uno está fingiendo', min: MIN, rondas: BASE, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

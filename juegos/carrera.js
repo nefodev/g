@@ -4,7 +4,7 @@ const FISICA = { empuje: .0165, freno: 2.5, turbo: 1.7, turboSeg: 2.6, chicleSeg
 const TOQUES = { porSeg: 22, juntos: 6 }; // tope de toques; deja pasar varios juntos, porque el wifi a veces los entrega así
 const PUNTOS = [5, 3, 2, 1, 0, 0];
 
-module.exports = { clave: 'carrera', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'carrera', tipo: 'accion', nombre: 'Carrera de caracoles', desc: 'Alterna los botones y tira chicles', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga

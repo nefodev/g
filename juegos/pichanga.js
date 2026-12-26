@@ -5,7 +5,7 @@ const CANCHA = { x: 1.6, y: .8 }, ARCO = .42, R = .1, PELOTA = .062, ARQUERO = {
 const MUEVE = { avance: 5, freno: 4 }, BALON = { freno: .95, rebote: .72, toque: .5, tope: 3.8 }, CHUTE = { alcance: .27, fuerza: 3, cada: .8 };
 const PUNTOS = { gano: 3, empate: 1, gol: 1 };
 
-module.exports = { clave: 'pichanga', nombre: 'Pichanga', desc: 'Fútbol en equipos. ¡Chutea al arco!', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'pichanga', tipo: 'accion', nombre: 'Pichanga', desc: 'Fútbol en equipos. ¡Chutea al arco!', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE);

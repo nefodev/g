@@ -9,7 +9,7 @@ const BARRERA = { tramos: 8, vida: 3 }; // cada tramo aguanta 3 golpes (los fuer
 const PODERES = { grande: 6, rapido: 6, fuerte: 7 }, CADA_PODER = 5; // duración de cada uno y cada cuánto cae uno nuevo
 const R = 0.115; // radio del luchador; la tarima parte con radio 1
 
-module.exports = { clave: 'sumo', nombre: 'Sumo', desc: 'Empuja a los demás fuera de la tarima', min: MIN, rondas: BASE, robots: true, crear };
+module.exports = { clave: 'sumo', tipo: 'accion', nombre: 'Sumo', desc: 'Empuja a los demás fuera de la tarima', min: MIN, rondas: BASE, robots: true, crear };
 
 function crear(sala) {
   const RONDAS = sala.rondas(BASE); // según partida corta, normal o larga
