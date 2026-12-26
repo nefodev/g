@@ -81,7 +81,8 @@ Las cuatro deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mir
 - Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane unas 7 de cada 10 veces, con 2 o con 6.
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
 - Cartas locas (dic 2026): estilo propio, sin nombre, colores ni diseño de juegos de marca. Las figuras son sol, hoja, gota y corazón. La mano de cada uno va solo a su celular.
-- Robots en once juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
+- Ojo de lince (dic 2026): el dueño lo prefirió a Dudo. Nombre, dibujos (`DIB` en `public/juegos/lince.js`) y fichas con forma de tapa son propios; no usar el nombre ni el diseño del juego de marca.
+- Robots en doce juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
 - Duración a elección y modo torneo (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
