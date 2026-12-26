@@ -93,10 +93,26 @@ function sombrero(c, x, y, s, color) {
   c.fillStyle = color; c.fillRect(-s * .5, -s * .2, s, s * .17); c.strokeRect(-s * .5, -s * .2, s, s * .17);
   c.fillStyle = '#7a4a24'; c.beginPath(); c.moveTo(-s * 1.05, -s * .22); c.quadraticCurveTo(-s * .6, s * .12, 0, s * .1); c.quadraticCurveTo(s * .6, s * .12, s * 1.05, -s * .22); c.quadraticCurveTo(s * .7, s * .34, 0, s * .32); c.quadraticCurveTo(-s * .7, s * .34, -s * 1.05, -s * .22); c.closePath(); c.fill(); c.stroke(); c.restore();
 }
-// caracol mirando a la derecha; x,y = panza; o: t, v (velocidad 0-1), pegado, turbo
+// cohete del turbo: sale de atrás de la concha. k = cuánto ha salido (0 a 1). Se dibuja antes que el caracol, que lo tapa en parte
+function cohete(c, s, t, k) {
+  var bx = -s * (.75 + .6 * k), by = -s * 1.02, i;
+  for (i = 0; i < 6; i++) { // humo que se queda atrás y se deshace
+    var f = (t * 1.7 + i / 6) % 1; c.fillStyle = 'rgba(255,246,227,' + (1 - f) * .6 * k + ')'; c.beginPath(); c.arc(bx - s * (1 + f * 2.5), by + Math.sin(i * 2.4) * s * .2 - f * s * .45, s * (.13 + f * .32), 0, 7); c.fill();
+  }
+  function llama(largo, ancho, color, borde) { // gota con la punta que tiembla
+    var p = bx - s * largo * k * (1 + Math.sin(t * 47) * .1 + Math.sin(t * 31) * .07), m = s * ancho * k, y = by + Math.sin(t * 38) * s * .09;
+    c.beginPath(); c.moveTo(bx + s * .1, by - m * .75); c.bezierCurveTo(bx - s * largo * .3, by - m * 1.5, bx - s * largo * .55, by - m * .5, p, y); c.bezierCurveTo(bx - s * largo * .55, by + m * .5, bx - s * largo * .3, by + m * 1.5, bx + s * .1, by + m * .75); c.closePath();
+    c.fillStyle = color; c.fill(); if (borde) c.stroke();
+  }
+  llama(1.75, .42, '#e8442e', 1); llama(1.3, .31, '#ff8a2a'); llama(.9, .21, '#ffc928'); llama(.5, .12, '#fff6e3');
+  for (i = 0; i < 4; i++) { var g = (t * 2.6 + i / 4) % 1; c.fillStyle = i % 2 ? '#ffc928' : '#ff8a2a'; c.beginPath(); c.arc(bx - s * (.9 + g * 1.9), by + Math.sin(i * 1.9 + 1) * s * (.2 + g * .5), s * .075 * (1 - g) * k, 0, 7); c.fill(); }
+  c.fillStyle = '#8d93a8'; c.beginPath(); c.moveTo(-s * .3, by - s * .3); c.lineTo(bx + s * .22, by - s * .3); c.lineTo(bx, by - s * .42); c.lineTo(bx, by + s * .42); c.lineTo(bx + s * .22, by + s * .3); c.lineTo(-s * .3, by + s * .3); c.closePath(); c.fill(); c.stroke(); // tubo
+}
+// caracol mirando a la derecha; x,y = panza; o: t, v (velocidad 0-1), pegado, turbo (0 a 1)
 function caracol(c, x, y, s, color, o) {
   o = o || {}; var t = o.t || 0, e = Math.sin(t * 14) * (o.v || 0) * .12;
   c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .1; c.strokeStyle = TINTA;
+  if (o.turbo > .02) { c.rotate(-.05 * o.turbo); c.translate(0, Math.sin(t * 55) * s * .025 * o.turbo); cohete(c, s, t, o.turbo); }
   c.fillStyle = ROBOTS[color] ? '#cfd8e8' : '#ffd9b0'; c.beginPath(); c.moveTo(-s * (1.35 + e), 0); c.quadraticCurveTo(-s * .8, -s * .42, 0, -s * .4); c.quadraticCurveTo(s * .75, -s * .4, s * .85, -s * 1.05); c.quadraticCurveTo(s * 1.05, -s * 1.5, s * 1.4, -s * 1.2); c.quadraticCurveTo(s * 1.65, -s * .85, s * (1.35 + e), 0); c.closePath(); c.fill(); c.stroke();
   [[1.05, -.12], [1.38, .12]].forEach(function (q) { var ox = s * (q[0] + q[1] * .4), oy = -s * (1.78 + (o.pegado ? -.25 : 0)); c.beginPath(); c.moveTo(s * q[0], -s * 1.25); c.lineTo(ox, oy); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ox, oy, s * .19, 0, 7); c.fill(); c.stroke(); c.fillStyle = TINTA; c.beginPath(); c.arc(ox + s * .05, oy, s * .08, 0, 7); c.fill(); });
   c.lineWidth = s * .08; c.beginPath(); if (o.pegado) c.arc(s * 1.28, -s * .62, s * .14, Math.PI * 1.1, Math.PI * 1.9); else c.arc(s * 1.25, -s * .85, s * .17, .2, Math.PI - .4); c.stroke();
