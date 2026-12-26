@@ -22,7 +22,7 @@ JUEGO('artista', {
           var izq = i < Math.ceil(E.orden.length / 2), k = izq ? i : i - Math.ceil(E.orden.length / 2), tot = izq ? Math.ceil(E.orden.length / 2) : Math.floor(E.orden.length / 2), s = H * .062, ax = W * (izq ? .14 : .86) + (tot > 2 ? (k % 2 ? 1 : -1) * W * .035 : 0), ay = H * (.86 - (tot - 1 - k) * (tot > 2 ? .2 : .26)), toca = E.quien === n, malo = r && r.falso === n;
           c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(ax, ay, s * 1.1, s * .3, 0, 0, 7); c.fill();
           luchador(c, ax, ay - (toca ? Math.abs(Math.sin(t * 5)) * H * .018 : 0), s * (toca ? 1.15 : 1), COLORES[n], { t: t, mira: izq ? .8 : -.8, triste: malo && r.tipo === 'fallo', empuja: toca });
-          if (malo) sombrero(c, ax + (izq ? 1 : -1) * s * .13, ay - s * 2.1, s * .85, '#e8442e');
+          if (malo) sombrero(c, ax + (izq ? 1 : -1) * s * .13, ay - s * 2.1 - subeSombrero(COLORES[n], s), s * .85, '#e8442e');
           T.nombre(T.jug(n).nombre, ax, ay - s * (toca ? 3.2 : 2.8) - (malo ? s * .5 : 0), H * .034);
         });
         var m = f === 'reparto' ? 'Mira tu celular: hay un falsificador' : f === 'turno' ? 'Dibuja ' + T.jug(E.quien).nombre + ' · trazo ' + (E.turno + 1) + ' de ' + E.total : f === 'votar' ? 'Conversen y voten: ¿quién está fingiendo?' : f === 'ultima' ? '¡Descubierto! ' + T.jug(E.falso).nombre + ' intenta adivinar la palabra…' : { escapo: '¡' + T.jug(r.falso).nombre + ' los engañó a todos!', adivino: T.jug(r.falso).nombre + ' cayó, pero adivinó la palabra', fallo: '¡Descubrieron a ' + T.jug(r.falso).nombre + '!' }[r.tipo];

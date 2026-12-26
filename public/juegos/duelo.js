@@ -29,7 +29,7 @@ JUEGO('duelo', {
           var j = T.jug(n), dir = i ? -1 : 1, e = f === 'presenta' ? Math.min(1, d * 2.2) : 1, x = W * (i ? .77 : .23) - dir * (1 - e) * W * .4, y = H * .785, s = H * .115, gana = r && r.gana === n, pierde = r && r.gana != null && r.gana !== n, q = pierde ? Math.min(1, d * 2.5) : 0;
           c.fillStyle = 'rgba(42,20,32,.25)'; c.beginPath(); c.ellipse(x, y, s * 1.2, s * .32, 0, 0, 7); c.fill();
           luchador(c, x - dir * q * s * .8, y, s, COLORES[n], { mira: dir, t: t, anda: e < 1 ? 1 : gana ? .8 : .1, triste: pierde, empuja: gana, giro: -dir * q * 1.45 });
-          var sy = y - s * 2.12; if (pierde) sombrero(c, x - dir * q * s * 1.4, sy - Math.sin(Math.min(1, d * 1.2) * Math.PI) * s * 2 + Math.min(1, d * 1.2) * s * 1.95, s * .8, COLORES[n]); else sombrero(c, x + dir * s * .16, sy, s * .8, COLORES[n]);
+          var sy = y - s * 2.12; if (pierde) sombrero(c, x - dir * q * s * 1.4, sy - Math.sin(Math.min(1, d * 1.2) * Math.PI) * s * 2 + Math.min(1, d * 1.2) * s * 1.95, s * .8, COLORES[n]); else sombrero(c, x + dir * s * .16, sy - subeSombrero(COLORES[n], s), s * .8, COLORES[n]);
           if (!pierde && (f === 'fuego' || gana)) pistola(x + dir * s * 1.15, y - s * 1.15, s * .8, dir, gana);
           T.nombre(j.nombre, x, y - s * 3.05, H * .045);
           if (f === 'resultado') { var m = r.ms[n], tx = r.falsa === n ? '¡Se adelantó!' : m != null ? (m / 1000).toFixed(3).replace('.', ',') + ' s' : ''; if (tx) T.nombre(tx, x, y + s * .62, H * .045); }

@@ -34,7 +34,7 @@ JUEGO('sumo', {
         var z=s*(q.esc+=((p[7]==='grande'?1.45:1)-q.esc)*.15);
         if(p[7]&&!q.cae){c.strokeStyle=COLOR_PODER[p[7]];c.lineWidth=H*.009;c.beginPath();c.ellipse(x,y,z*(1.2+Math.sin(t*9)*.08),z*(.5+Math.sin(t*9)*.03),0,0,7);c.stroke();
           if(p[7]==='rapido')for(var i=0;i<3;i++){c.lineWidth=H*.005;c.beginPath();c.moveTo(x-q.mx*z*1.3,y-z*(.4+i*.6));c.lineTo(x-q.mx*z*(1.9+(i%2)*.4),y-z*(.4+i*.6));c.stroke()}}
-        luchador(c,x,y,z,COLORES[p[0]],{mira:q.mx,t:t,anda:q.rap,empuja:p[6],triste:q.cae>0,giro:q.cae*5*(q.x<0?-1:1)});
+        luchador(c,x,y,z,COLORES[p[0]],{mira:q.mx,t:t,anda:q.rap,empuja:p[6],triste:q.cae>0,giro:q.cae*5*(q.x<0?-1:1),cinto:1});
         if(!q.cae){nombre(j.nombre,x,y-z*2.75,H*.03);if(p[7])icono(c,p[7],x+z*1.25,y-z*2.1,s*.36)}}
       // quienes caen por atrás van detrás de la tarima
       if(atras.length){atras.forEach(uno);dohyo(cx,cy,RX*r,RY*r,H*.07)}
