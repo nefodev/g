@@ -34,7 +34,7 @@ const ARCHIVOS = {
   '/arte.js': ['arte.js', 'text/javascript; charset=utf-8'], '/sonido.js': ['sonido.js', 'text/javascript; charset=utf-8'], '/palanca.js': ['palanca.js', 'text/javascript; charset=utf-8'], '/dibujo.js': ['dibujo.js', 'text/javascript; charset=utf-8'], '/qr.js': ['qr.js', 'text/javascript; charset=utf-8'],
   '/titulo.woff2': ['titulo.woff2', 'font/woff2'], '/texto.woff2': ['texto.woff2', 'font/woff2']
 };
-const TIPOS = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json' };
+const TIPOS = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json', webm: 'video/webm', mp4: 'video/mp4' };
 fs.readdirSync(path.join(__dirname, 'public/marca')).forEach(f => { ARCHIVOS['/marca/' + f] = ['marca/' + f, TIPOS[f.split('.').pop()]]; });
 ARCHIVOS['/favicon.ico'] = ARCHIVOS['/marca/favicon.ico'];
 JUEGOS.forEach(g => { ARCHIVOS['/juegos/' + g.clave + '.js'] = ['juegos/' + g.clave + '.js', 'text/javascript; charset=utf-8']; });
@@ -100,12 +100,13 @@ servidor.on('upgrade', (req, socket) => {
     // la TV puede pedir su código anterior, para volver a su sala si se recarga
     const pedido = codigoLimpio((req.url.split('sala=')[1] || ''));
     const sala = salas.get(pedido) || abrirSala(pedido);
-    const c = conectar(socket, m => { if (m.t === 'son') c.son = !!m.v; }, () => { if (sala) sala.teles.delete(c); });
+    const c = conectar(socket, m => { if (m.t === 'son') c.son = !!m.v; else if (m.t === 'vivo') c.enviar({ t: 'vivo' }); }, () => { if (sala) sala.teles.delete(c); });
     if (!sala) { c.enviar({ t: 'ocupado' }); return setTimeout(c.cerrar, 500); }
     sala.teles.add(c); c.enviar(sala.vista(null));
   } else {
     let j = null, sala = null;
     const c = conectar(socket, m => {
+      if (m.t === 'vivo') { if (j && j.con === c) sala.alDia(j, m); return c.enviar({ t: 'vivo' }); }
       if (m.t === 'hola') {
         const s = salas.get(codigoLimpio(m.sala));
         if (!s) return c.enviar({ t: 'noSala', version: VERSION });
@@ -253,7 +254,9 @@ function tic() {
 function desconectar(j, c) { if (j.con !== c) return; j.con = null; j.fuera = Date.now(); if (G && G.seFue) G.seFue(j); avisar(); }
 // una sala sin nadie se cierra a los 5 minutos
 function sobra() { if (teles.size || personas().length) vacia = 0; else if (!vacia) vacia = ahora(); return vacia && ahora() - vacia > 300; }
-return { teles, vista, entrar, mensaje, desconectar, tic, sobra };
+// el celular cuenta qué está mostrando: si no es lo que corresponde, se le manda de nuevo
+function alDia(j, m) { if (m.f !== faseA || m.g !== (juego ? juego.clave : null)) j.con.enviar(vista(j)); }
+return { teles, vista, entrar, alDia, mensaje, desconectar, tic, sobra };
 }
 setInterval(() => salas.forEach((s, k) => { try { s.tic(); } catch (e) { console.error(e); } if (s.sobra()) salas.delete(k); }), 33);
 

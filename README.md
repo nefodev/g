@@ -72,6 +72,8 @@ Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el
 
 **¿Quién sería?** (10 rondas, desde 3 jugadores): todos votan por quien mejor calce con la frase. Votar igual que la mayoría da 2 puntos, y 3 si es unánime. Al final se entregan los premios.
 
+**Si a la TV le sale el protector de pantalla**: la página trata de evitarlo, pero algunas TV no hacen caso. En Android TV, busca en Configuración «Protector de pantalla» o «Modo ambiente» y elige «Nunca» o el tiempo más largo.
+
 **Sonido**: en la TV, presiona OK (o haz clic) en "Activar sonido".
 
 ## Jugar sin internet

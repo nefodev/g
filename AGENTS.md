@@ -40,6 +40,12 @@ Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre pa
 ### Cortes
 Si un juego llama a `sala.volver()` por falta de gente y alguien se cortó hace menos de 20 segundos, la sala lo espera: no cambia nada y el juego debe volver a preguntar en el `tic` siguiente. Por eso, revisar cuánta gente hay **antes** de cambiar el estado de la ronda.
 
+### Conexión
+- Un celular dormido puede creer que sigue conectado. TV y celulares mandan `vivo` cada 4 segundos y, si el servidor no responde en 7, se reconectan. El celular dice además qué está mostrando (`f`, `g`) y `alDia` le reenvía el estado si no calza.
+- La TV guarda su código en `localStorage` (`patio-tv`) y vuelve a la misma sala aunque se cierre el navegador.
+- Si la pantalla de un juego falla en el celular, se recarga una vez y después muestra «Recargar» (`pintar` envuelve a `dibujar`).
+- Protector de pantalla: `wakeLock` más un video negro a pantalla completa detrás del juego (`#vela`, `public/marca/despierta.*`). Tiene que ser grande y con pista de sonido, porque el navegador ignora los chicos.
+
 ### Versión
 El servidor manda `version` (huella de `public/`). Si una pantalla abierta recibe otra distinta al reconectarse, se recarga sola.
 

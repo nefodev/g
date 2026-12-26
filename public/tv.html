@@ -42,8 +42,10 @@ section.ver{display:block}
 #fin h1{font-size:11vh;text-align:center;color:#fff6e3;text-shadow:0 .9vh 0 #2a1420}
 #fin p{margin-top:3vh;text-align:center;color:#fff;font-size:3vh}
 @media(max-aspect-ratio:3/2){#preg{font-size:4.8vh}.op{font-size:2.7vh;padding:1.1vh 1.2vw}.op small{font-size:2vh}.cuatro .op{font-size:3.4vh}#ops{grid-gap:1.1vh 1.4vw;margin-top:2.5vh}#barra{font-size:3.4vh}#inst{margin-top:1.5vh;font-size:2.8vh}}
+#vela{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;z-index:-1}
 #corte{position:absolute;left:30vw;right:30vw;top:40vh;padding:4vh;text-align:center;font-size:3.4vh;display:none}
 </style></head><body>
+<video id="vela" muted loop autoplay playsinline><source src="/marca/despierta.webm" type="video/webm"><source src="/marca/despierta.mp4" type="video/mp4"></video>
 <canvas id="lienzo"></canvas>
 <section id="sala"><h1><img src="/marca/logo.svg" alt="Patio de Juegos"></h1><p id="aviso"></p>
 <button id="son">Activar sonido (OK)</button><div id="qr" class="caja"><canvas id="cqr"></canvas><div id="dir"></div><div id="cod"></div></div></section>
@@ -130,13 +132,17 @@ var bs=$('son');function verSon(){bs.className=SON.activo()?'on':'';bs.textConte
 function avisaSon(){if(con&&con.readyState===1)con.send(JSON.stringify({t:'son',v:SON.activo()?1:0}))}
 var con=null;
 bs.onclick=function(){SON.cambiar(verSon)};SON.alCambiar=verSon;verSon();try{bs.focus({preventScroll:true})}catch(e){}
-var luz=null;function despierta(){if(navigator.wakeLock&&!luz&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
-document.addEventListener('visibilitychange',despierta);despierta();
-var version='',llego=0,desde=0,sala='';try{sala=sessionStorage.getItem('patio-sala')||''}catch(e){}
-function unir(){var w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws-tv?sala='+sala);con=w;w.onopen=avisaSon;
-  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}if(m.t!=='cuadro')$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
+/* que no salga el protector de pantalla: se pide que no se apague y, como muchas TV no hacen caso, se deja andando un video negro detrás del juego */
+var luz=null,vela=$('vela');function despierta(){if(document.hidden)return;if(navigator.wakeLock&&!luz)navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){});
+  if(vela.paused){var p=vela.play();if(p&&p.catch)p.catch(function(){})}}
+document.addEventListener('visibilitychange',despierta);setInterval(despierta,15000);despierta();
+['click','keydown'].forEach(function(e){document.addEventListener(e,function(){vela.muted=false;despierta()})}); // con un toque puede llevar sonido (es silencio): algunas TV solo cuentan los videos con sonido
+var version='',llego=0,desde=0,sala='';oido=0;try{sala=localStorage.getItem('patio-tv')||''}catch(e){} // se recuerda aunque se cierre el navegador: la TV vuelve con el mismo código
+function unir(){var vieja=con;oido=Date.now();var w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws-tv?sala='+sala);con=w;if(vieja&&vieja.readyState<2)vieja.close();w.onopen=avisaSon;
+  w.onmessage=function(e){if(con!==w)return;oido=Date.now();var m=JSON.parse(e.data);if(m.t==='ocupado'||m.t==='vivo')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}if(m.t!=='cuadro')$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{localStorage.setItem('patio-tv',sala)}catch(e){}}
     if(m.t==='cuadro')F=m;else{G=elegido(m.juego);if(m.fase!==E.fase||m.ronda!==E.ronda){desde=performance.now()/1000;if(G&&G.fase&&m.fase!=='final')G.fase(m)}if(m.fase!==E.fase||m.ronda!==E.ronda||m.ver!==E.ver||m.turno!==E.turno)llego=performance.now()/1000;suena(E,m);E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
-  w.onclose=function(){$('corte').textContent='Se perdió la conexión. Reintentando…';$('corte').style.display='block';setTimeout(unir,1500)}}
+  w.onclose=function(){if(con!==w)return;$('corte').textContent='Se perdió la conexión. Reintentando…';$('corte').style.display='block';setTimeout(unir,1500)}}
 unir();requestAnimationFrame(cuadro);
+setInterval(function(){if(con.readyState<2&&Date.now()-oido>7000)unir();else if(con.readyState===1)con.send('{"t":"vivo"}')},4000);
 })();
 </script></body></html>
