@@ -40,6 +40,7 @@ function crear(sala) {
   const sirve = i => puede(i) && !(MENU[i].sonido && !sala.sonido());
   function pedirTema(j) { S.elige = j.n; sala.pasar('tema', SEG.tema); sala.avisar(); }
   function elegir(i) {
+    if (sala.conectados().length < MIN) return sala.volver();
     if (MENU[i].turnos) { S.turnos = true; return pedirTema(sala.todos().find(j => j.n === S.elige)); }
     S.menu = MENU[i]; S.usados.push(i); S.elige = -1; siguiente();
   }

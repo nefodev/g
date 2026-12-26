@@ -16,9 +16,9 @@ function crear(sala) {
   const jug = n => sala.todos().find(j => j.n === n), quien = () => S.orden[S.turno], ausente = j => !j || (!j.con && Date.now() - j.fuera > 5000);
   const adivinan = () => sala.conectados().filter(j => j.n !== quien());
   function turno() {
+    if (sala.conectados().length < MIN) return sala.volver();
     do S.turno++; while (S.turno < S.orden.length && ausente(jug(quien())));
     if (S.turno >= S.orden.length) return sala.terminar();
-    if (sala.conectados().length < MIN) return sala.volver();
     S.ops = ['facil', 'media', 'dificil'].map(k => ({ p: sala.saca('pinta ' + k, PALABRAS[k]), k })); S.pal = null; S.chat = []; S.bien = new Map(); S.d = Dibujo.nuevo(); S.muestra = new Set(); S.dada = 0; S.sucio = true;
     sala.pasar('elige', SEG.elige); sala.avisar();
   }

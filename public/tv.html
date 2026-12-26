@@ -77,6 +77,7 @@ function pintar(){
     $('sub').textContent=E.cierre&&m>0?(g.length>1?'Los que más defendieron: ':'Quien más defendió: ')+g.join(', '):'El anfitrión elige en su celular: revancha u otro juego';
     var to=E.torneo;if(to&&to.fin){m=Math.max.apply(null,to.tabla.map(function(x){return x[1]}));g=to.tabla.filter(function(x){return x[1]===m}).map(function(x){return jug(x[0]).nombre});$('sub').textContent='Torneo terminado. El anfitrión elige en su celular qué jugar ahora'}else if(to)$('sub').textContent='Torneo: juego '+to.van+' de '+to.total+' · Ahora viene '+to.sigue;
     $('campeon').textContent=to&&to.fin?(g.length>1?'¡Empate en el torneo! ':'¡Campeón del torneo: ')+g.join(' y ')+(g.length>1?'':'!'):E.cierre?E.cierre.titulo:g.length>1?'¡Empate! '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]:'¡Ganó '+g[0]+'!'}
+  $('corte').textContent=E.espera&&E.espera.length?'Esperando a que vuelva '+E.espera.join(' y ')+'…':'Se perdió la conexión. Reintentando…';$('corte').style.display=E.espera&&E.espera.length?'block':'none';
   if(jugando&&G.pintar)G.pintar(E);
 }
 /* ---- lo que usa cada juego ---- */
@@ -133,9 +134,9 @@ var luz=null;function despierta(){if(navigator.wakeLock&&!luz&&!document.hidden)
 document.addEventListener('visibilitychange',despierta);despierta();
 var version='',llego=0,desde=0,sala='';try{sala=sessionStorage.getItem('patio-sala')||''}catch(e){}
 function unir(){var w=new WebSocket(location.protocol.replace('http','ws')+'//'+location.host+'/ws-tv?sala='+sala);con=w;w.onopen=avisaSon;
-  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
+  w.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ocupado')return;if(m.version){if(version&&version!==m.version)return location.reload();version=m.version}if(m.t!=='cuadro')$('corte').style.display='none';if(m.sala&&m.sala!==sala){sala=m.sala;try{sessionStorage.setItem('patio-sala',sala)}catch(e){}}
     if(m.t==='cuadro')F=m;else{G=elegido(m.juego);if(m.fase!==E.fase||m.ronda!==E.ronda){desde=performance.now()/1000;if(G&&G.fase&&m.fase!=='final')G.fase(m)}if(m.fase!==E.fase||m.ronda!==E.ronda||m.ver!==E.ver||m.turno!==E.turno)llego=performance.now()/1000;suena(E,m);E=m;vence=performance.now()/1000+m.resta;var vive={};m.jugadores.forEach(function(j){vive[j.n]=llegada[j.n]});llegada=vive;pintar()}};
-  w.onclose=function(){$('corte').style.display='block';setTimeout(unir,1500)}}
+  w.onclose=function(){$('corte').textContent='Se perdió la conexión. Reintentando…';$('corte').style.display='block';setTimeout(unir,1500)}}
 unir();requestAnimationFrame(cuadro);
 })();
 </script></body></html>

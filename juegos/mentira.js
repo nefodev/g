@@ -67,7 +67,7 @@ function crear(sala) {
         const usadas = [...S.mentiras.values()].map(llano), otras = azar(PREGUNTAS.filter(q => q.c === S.q.c && q !== S.q)).slice(0, 4).flatMap(q => q.f);
         const x = azar(S.q.f).concat(otras).find(f => !usadas.includes(llano(f))); if (x) recibirMentira(j, x);
       } else if (sala.fase === 'votar' && !S.votos.has(j.n)) {
-        const l = S.ops.map((o, i) => i).filter(i => S.ops[i].de !== j.n), v = S.ops.findIndex(o => o.verdad);
+        const l = S.ops.map((_, i) => i).filter(i => S.ops[i].de !== j.n), v = S.ops.findIndex(o => o.verdad);
         recibirVoto(j, Math.random() < .12 + .45 * h ? v : azar(l)[0]);
       }
     },

@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Diez juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Catorce juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -32,7 +32,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Robots
 
-Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso y Defensa de la nave. Los otros cuatro juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
+Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso, Defensa de la nave, Papa caliente y Un, dos, tres, momia es. Los otros seis juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
 
 ## Duración y torneo
 
@@ -86,6 +86,6 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 - Logo e íconos: `public/marca`
 - Sonidos: `public/sonido.js`
 
-Para programar o seguir con una IA: `AGENTS.md`. Pruebas: `node pruebas/jugar.mjs` y `node pruebas/basura.mjs`.
+Para programar o seguir con una IA: `AGENTS.md`. Pruebas: `node pruebas/datos.mjs`, `node pruebas/basura.mjs` y `node pruebas/jugar.mjs`.
 
 Licencias de los componentes usados: `LICENCIAS.txt`.

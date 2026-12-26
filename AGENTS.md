@@ -37,6 +37,9 @@ Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobo
 ### Torneo
 Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre partidas cortas. La fase `final` lleva `torneo: { van, total, fin, sigue, tabla: [[n, total, ganó]] }`.
 
+### Cortes
+Si un juego llama a `sala.volver()` por falta de gente y alguien se cortó hace menos de 20 segundos, la sala lo espera: no cambia nada y el juego debe volver a preguntar en el `tic` siguiente. Por eso, revisar cuánta gente hay **antes** de cambiar el estado de la ronda.
+
 ### Versión
 El servidor manda `version` (huella de `public/`). Si una pantalla abierta recibe otra distinta al reconectarse, se recarga sola.
 
@@ -54,7 +57,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
 node pruebas/basura.mjs     # 25 segundos
-node pruebas/jugar.mjs      # unos 5 minutos; también acepta nombres de juegos y LARGO=corta o larga
+node pruebas/jugar.mjs      # unos 5 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```
 `jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
@@ -62,7 +65,7 @@ Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar
 
 ## Decisiones del dueño
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
-- Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane más o menos la mitad de las veces, con 2 o con 6.
+- Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane unas 7 de cada 10 veces, con 2 o con 6.
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
 - Robots en ocho juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina y ¿Quién sería? quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).

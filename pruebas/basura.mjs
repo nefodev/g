@@ -9,7 +9,8 @@ const VALORES = [0, 1, -1, 3, 99, 1e9, null, true, '', 'x', 'length', '__proto__
 const TIPOS = ['torneo', 'siguiente', 'largo', 'corre', 'intento', 'palabra', 'tema', 'comodin', 'resp', 'trampa', 'seguir', 'tiro', 'paso', 'turbo', 'chicle', 'frase', 'voto', 'mentira', 'palanca', 'embiste', 'adivina', 'apura', 'texto', 'trazo', 'deshace', 'borra', 'miDibujo', 'listo', 'fuego', 'modo', 'robot', 'nivel', '__proto__'];
 const srv = spawn(process.execPath, ['servidor.js'], { cwd: raiz, env: { ...process.env, PORT: PUERTO, MAX_IP: 999, MAX_TV_IP: 99 } });
 let errores = '', cayo = false; srv.stderr.on('data', d => { errores += d; }); srv.on('exit', () => { cayo = true; });
-await new Promise(r => srv.stdout.once('data', r));
+await new Promise(r => srv.stdout.once('data', d => { if (/ya está en uso/.test(d)) { console.log(`El puerto ${PUERTO} está ocupado por otro servidor: ciérralo antes de probar.`); process.exit(1); } r(); }));
+process.on('exit', () => srv.kill()); // aunque la prueba falle, no queda un servidor abierto
 let enviados = 0;
 fs.readdirSync(path.join(raiz, 'juegos')).filter(f => f[0] !== '_').forEach((f, a) => {
   const sala = 'X' + L[a] + 'XX', juego = f.replace('.js', ''), ws = []; new WebSocket(`${U}/ws-tv?sala=${sala}`);

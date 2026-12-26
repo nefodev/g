@@ -16,9 +16,9 @@ const LARGO = process.env.LARGO || 'normal'; // LARGO=corta node pruebas/jugar.m
 function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
   let juego = pedido; // en el torneo va cambiando
   return new Promise(listo => {
-    const mal = new Set(), bots = [], abiertos = [];
+    const mal = new Set(), bots = [], abiertos = [], cortes = [];
     let F = null, ultimo = null;
-    const fin = ok => { clearTimeout(tope); clearInterval(reloj); abiertos.forEach(w => w.close()); listo({ juego: pedido, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
+    const fin = ok => { clearTimeout(tope); clearInterval(reloj); cortes.forEach(clearInterval); abiertos.forEach(w => w.close()); listo({ juego: pedido, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
     const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, pedido === 'torneo' || LARGO === 'larga' ? 560000 : 290000);
     const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'], papa: ['pasar la papa', 'saltar'], momia: ['ser pillado por la momia', 'llegar a la meta'], pinta: ['ver el dibujo en la TV', 'adivinar'] }, visto = new Set(); // lo que debe pasar al menos una vez
     const mira = m => {
@@ -40,7 +40,9 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
       if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x)).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
     };
     for (let i = 0; i < n; i++) {
-      const w = new WebSocket(U + '/ws'), b = { w, i, e: null }; bots.push(b); abiertos.push(w);
+      const b = { w: null, i, e: null }; bots.push(b);
+      const abrir = () => {
+      const w = b.w = new WebSocket(U + '/ws'); abiertos.push(w);
       const di = (o, d = 150 + al(350)) => setTimeout(() => w.readyState === 1 && w.send(JSON.stringify(o)), d);
       w.onopen = () => di({ t: 'hola', id: sala + i, nombre: 'Robot ' + (i + 1), sala }, i * 40);
       w.onmessage = e => {
@@ -73,6 +75,9 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
         if (f === 'fuego' && juego === 'duelo' && m.par.includes(m.yo)) { const ms = 180 + al(200); di({ t: 'tiro', ms }, ms); }
         if (['solucion', 'resultado', 'muestra', 'revelar', 'premios'].includes(f) && m.manda) di({ t: 'seguir' }, 400);
       };
+      };
+      abrir();
+      if (process.env.CORTES) cortes.push(setInterval(() => { if (ultimo && ultimo.fase !== 'sala' && al(5) === 0) { b.w.close(); b.e = null; setTimeout(abrir, 300 + al(2500)); } }, 2500));
     }
     let pie = 0;
     const reloj = setInterval(() => { // juegos en tiempo real
@@ -81,7 +86,7 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
         if (!b.e || b.w.readyState !== 1) continue; const env = o => b.w.send(JSON.stringify(o));
         if (f === 'corre') { env({ t: 'paso', l: pie ? 'i' : 'd' }); if (b.e.lleno) env({ t: al(2) ? 'turbo' : 'chicle' }); }
         if (juego === 'momia' && f === 'pelea' && F && F.l) { env({ t: 'corre', v: F.o === 'canta' || (b.i === 0 && al(6) === 0) ? 1 : 0 }); continue; }
-        if (juego === 'papa' && f === 'pelea' && F && F.l) { const y = F.l.find(l => l[0] === b.e.yo), q = F.l.find(l => (l[0] === F.p) !== (y[0] === F.p)) || y, s = y[0] === F.p ? 1 : -1; env({ t: 'palanca', x: (q[1] - y[1]) * s * 3, y: (q[2] - y[2]) * s * 3 }); if (al(20) === 0) env({ t: 'embiste' }); continue; }
+        if (juego === 'papa' && f === 'pelea' && F && F.l) { const y = F.l.find(l => l[0] === b.e.yo); if (!y) continue; const q = F.l.find(l => (l[0] === F.p) !== (y[0] === F.p)) || y, s = y[0] === F.p ? 1 : -1; env({ t: 'palanca', x: (q[1] - y[1]) * s * 3, y: (q[2] - y[2]) * s * 3 }); if (al(20) === 0) env({ t: 'embiste' }); continue; }
         if (f === 'pelea' && F && F.l) {
           const y = F.l.find(l => l[0] === b.e.yo), r = F.l.find(l => l !== y && l[3]); if (!y || !y[3]) continue;
           const lejos = Math.hypot(y[1], y[2]) > F.r * .75, x = (lejos || !r ? 0 : r[1]) - y[1], z = (lejos || !r ? 0 : r[2]) - y[2], d = Math.hypot(x, z) || 1;
@@ -99,7 +104,8 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
 
 const srv = spawn(process.execPath, ['servidor.js'], { cwd: raiz, env: { ...process.env, PORT: PUERTO, MAX_IP: 999, MAX_TV_IP: 99 } });
 let errores = ''; srv.stderr.on('data', d => { errores += d; });
-await new Promise(r => srv.stdout.once('data', r));
+await new Promise(r => srv.stdout.once('data', d => { if (/ya está en uso/.test(d)) { console.log(`El puerto ${PUERTO} está ocupado por otro servidor: ciérralo antes de probar.`); process.exit(1); } r(); }));
+process.on('exit', () => srv.kill()); // aunque la prueba falle, no queda un servidor abierto
 const r = await Promise.all(lista.flatMap((j, a) => TODOS[j].map((n, b) => partida(j, n, 'Z' + LETRAS[a] + LETRAS[b] + 'Z')).concat(CON_ROBOTS.includes(j) || j === 'torneo' ? [[1, 'dificil'], [5, 'facil']].map(([k, v], b) => partida(j, 1, 'R' + LETRAS[a] + LETRAS[b] + 'R', k, v)) : [])));
 srv.kill();
 r.forEach(x => console.log(`${x.ok ? 'BIEN' : 'MAL '}  ${x.juego} con ${x.n}${x.robots ? ` y ${x.robots} robot${x.robots > 1 ? 's' : ''} (${x.nivel})` : ''}${process.env.PUNTOS ? '  ' + (x.cierre || '') + ' ' + x.puntos : ''}${x.ok ? '' : '  -> ' + x.mal.join('; ') + ' (fase ' + x.fase + ')'}`));

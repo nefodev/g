@@ -38,7 +38,7 @@ function crear(sala) {
           if (S.ojo === 'vigila' && S.lleva > GRACIA && p.corre && t > p.pillo) { p.pillo = t + 1.6; p.v = 0; p.x = Math.max(0, p.x - CASTIGO); p.veces++; cambio = true; }
           if (p.x >= 1) { p.x = 1; S.llegan.push(p); if (S.llegan.length === 1) S.fin = Math.min(S.fin, S.va + CIERRE); cambio = true; }
         }
-        if (S.va >= S.fin || S.l.every(p => S.llegan.includes(p) || !p.j.con)) return cerrar();
+        if (S.va >= S.fin || S.l.every(p => S.llegan.includes(p) || (!p.j.con && Date.now() - p.j.fuera > 8000))) return cerrar(); // un corte breve no termina la ronda
         if (cambio) sala.avisar();
       }
       const r = n => Math.round(n * 1000) / 1000;

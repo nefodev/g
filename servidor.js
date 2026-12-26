@@ -126,7 +126,9 @@ function abrirSala(codigo) {
 }
 function crearSala(codigo) {
 const teles = new Set(), usados = {};
-let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0, largo = 'normal', torneo = null;
+let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0, largo = 'normal', torneo = null, espera = false;
+const ESPERA = 20000; // milisegundos que se espera a alguien antes de cancelar la partida
+const seCortaron = () => jugadores.filter(j => !j.con && Date.now() - j.fuera < ESPERA);
 const conectados = () => jugadores.filter(j => j.con);
 const personas = () => conectados().filter(j => !j.robot);
 const anfitrion = () => personas()[0];
@@ -141,13 +143,14 @@ function sacarRobot() { const i = jugadores.map(j => !!j.robot).lastIndexOf(true
 /* torneo: varios juegos cortos seguidos, al azar y sin repetir. Cada juego da puntos según el lugar */
 const sirve = g => !g.coop && conectados().length >= g.min && (g.robots || !conectados().some(j => j.robot));
 function elegirSiguiente() { const l = JUEGOS.filter(sirve), nuevos = l.filter(g => !torneo.van.includes(g.clave)); torneo.sigue = azar(nuevos.length ? nuevos : l)[0] || null; }
+function aLaSala() { torneo = null; juego = G = null; faseA = 'sala'; hasta = 0; espera = false; avisar(); }
 function jugar(g) {
-  jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; x.mem = {}; }); partieron = new Set(jugadores.map(x => x.n));
+  espera = false; jugadores = conectados(); jugadores.forEach(x => { x.puntos = 0; x.mem = {}; }); partieron = new Set(jugadores.map(x => x.n));
   juego = g; G = g.crear(sala); G.empezar();
 }
 function seguirTorneo() {
   if (!torneo.sigue || !sirve(torneo.sigue)) elegirSiguiente(); // cambió la gente: puede que ese juego ya no sirva
-  if (!torneo.sigue) return sala.volver();
+  if (!torneo.sigue) return aLaSala();
   torneo.van.push(torneo.sigue.clave); torneo.gana = {}; jugar(torneo.sigue);
 }
 function anotarTorneo() {
@@ -159,11 +162,12 @@ function anotarTorneo() {
 /* lo que cada juego puede usar */
 const sala = {
   get fase() { return faseA; },
-  pasar(f, seg) { faseA = f; hasta = seg ? ahora() + seg : 0; },
+  pasar(f, seg) { espera = false; faseA = f; hasta = seg ? ahora() + seg : 0; },
   vencio: () => hasta > 0 && ahora() >= hasta,
   conectados, todos: () => jugadores, avisar,
   rondas: n => Math.max(1, Math.round(n * LARGOS[torneo ? 'corta' : largo])), corta: () => !!torneo || largo === 'corta',
-  volver() { torneo = null; juego = G = null; faseA = 'sala'; hasta = 0; avisar(); },
+  // los juegos la llaman cuando queda muy poca gente. Si alguien se acaba de cortar, se le espera: el juego vuelve a preguntar en el cuadro siguiente
+  volver() { if (seCortaron().length) { if (!espera) { espera = true; avisar(); } } else aLaSala(); },
   terminar(c) { faseA = 'final'; hasta = 0; cierre = c || null; if (torneo) anotarTorneo(); avisar(); }, // c = { gano, titulo } en los juegos cooperativos
   cuadro(o) { o.t = 'cuadro'; teles.forEach(c => c.enviar(o, true)); },
   error(j, texto) { if (j.con) j.con.enviar({ t: 'error', texto }); },
@@ -196,7 +200,7 @@ function entrar(con, m) {
 function mensaje(j, m) {
   const manda = anfitrion() === j;
   if (m.t === 'salir') { const c = j.con; j.con = null; jugadores = jugadores.filter(x => x !== j); c.enviar({ t: 'pedirNombre' }); return avisar(); }
-  if (manda && m.t === 'sala') return sala.volver();
+  if (manda && m.t === 'sala') return aLaSala();
   if (manda && (faseA === 'sala' || faseA === 'final')) {
     if (m.t === 'robot') { m.v > 0 ? ponerRobot() : sacarRobot(); return avisar(); }
     if (m.t === 'nivel' && Object.prototype.hasOwnProperty.call(NIVELES, m.v)) { nivel = m.v; return avisar(); }
@@ -223,6 +227,7 @@ function vista(j) {
   if (v.menu) Object.assign(v, { nivel, largo, enTorneo: TORNEO[largo] });
   if (torneo) v.torneo = { van: torneo.van.length, total: torneo.total, fin: !!torneo.fin, sigue: faseA === 'final' && torneo.sigue && !torneo.fin ? torneo.sigue.nombre : '', tabla: jugadores.map(p => [p.n, torneo.puntos[p.id] || 0, torneo.gana[p.n] || 0]) };
   if (G && faseA !== 'final') Object.assign(v, G.vista(j));
+  if (espera && !j) v.espera = seCortaron().map(p => p.nombre);
   if (faseA === 'final' && cierre) v.cierre = cierre;
   if (j) { v.yo = j.n; v.manda = j === a; }
   return v;
@@ -240,7 +245,7 @@ function tic() {
     jugadores = jugadores.filter(j => j.con || Date.now() - j.fuera < 20000);
     if (jugadores.length !== n) avisar();
   } else if (G && faseA !== 'final') {
-    if (personas().length) solos = 0; else if (!solos) solos = t; else if (t - solos > 30) { solos = 0; return sala.volver(); } // los robots no siguen jugando solos
+    if (personas().length) solos = 0; else if (!solos) solos = t; else if (t - solos > 30) { solos = 0; return aLaSala(); } // los robots no siguen jugando solos
     G.tic(t, dt);
     for (const j of jugadores) if (j.robot && G && G.robot && faseA !== 'final' && faseA !== 'sala') G.robot(j, t, NIVELES[nivel]);
   }
