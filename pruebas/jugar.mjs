@@ -77,7 +77,7 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
       };
       };
       abrir();
-      if (process.env.CORTES) cortes.push(setInterval(() => { if (ultimo && ultimo.fase !== 'sala' && al(5) === 0) { b.w.close(); b.e = null; setTimeout(abrir, 300 + al(2500)); } }, 2500));
+      if (process.env.CORTES) cortes.push(setInterval(() => { if (ultimo && ultimo.fase !== 'sala' && al(5) === 0) { b.w.close(); b.e = null; b.van = 0; setTimeout(abrir, 300 + al(2500)); } }, 2500));
     }
     let pie = 0;
     const reloj = setInterval(() => { // juegos en tiempo real
