@@ -4,13 +4,13 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 const raiz = path.join(import.meta.dirname, '..'), PUERTO = 3999, U = 'ws://127.0.0.1:' + PUERTO, LETRAS = 'BCDFGHJKLMNPQRSTVWXZ';
-const TODOS = { trivia: [2, 6], carrera: [2, 6], duelo: [2, 3], frase: [3, 6], sumo: [2, 5], mentira: [2, 4], impostor: [3, 6], telefono: [3, 6], artista: [3, 5], nave: [2, 4], papa: [2, 5], momia: [2, 5], pinta: [2, 5], quien: [3, 6], pichanga: [2, 5], pintura: [2, 6], mimica: [4], verdades: [3, 6], torneo: [3] };
+const TODOS = { trivia: [2, 6], carrera: [2, 6], duelo: [2, 3], frase: [3, 6], sumo: [2, 5], mentira: [2, 4], impostor: [3, 6], telefono: [3, 6], artista: [3, 5], nave: [2, 4], papa: [2, 5], momia: [2, 5], pinta: [2, 5], quien: [3, 6], pichanga: [2, 5], pintura: [2, 6], mimica: [4], verdades: [3, 6], cartas: [2, 6], torneo: [3] };
 const pedidos = process.argv.slice(2).filter(j => TODOS[j]), lista = pedidos.length ? pedidos : Object.keys(TODOS);
 const al = n => Math.floor(Math.random() * n);
 const linea = () => { const p = []; let x = 500, y = 500; for (let i = 0; i < 40; i++) { x = Math.max(0, Math.min(1000, x + al(80) - 40)); y = Math.max(0, Math.min(1000, y + al(80) - 40)); p.push(x, y); } return p; };
 
 const palabras = {}; // el dibujante de prueba la deja aquí para que los demás acierten
-const CON_ROBOTS = ['trivia', 'carrera', 'duelo', 'sumo', 'mentira', 'nave', 'papa', 'momia', 'pichanga', 'pintura']; // una sola persona con 1 y con 5 robots
+const CON_ROBOTS = ['trivia', 'carrera', 'duelo', 'sumo', 'mentira', 'nave', 'papa', 'momia', 'pichanga', 'pintura', 'cartas']; // una sola persona con 1 y con 5 robots
 
 const LARGO = process.env.LARGO || 'normal'; // LARGO=corta node pruebas/jugar.mjs
 function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
@@ -19,8 +19,8 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
     const mal = new Set(), bots = [], abiertos = [], cortes = [];
     let F = null, ultimo = null;
     const fin = ok => { clearTimeout(tope); clearInterval(reloj); cortes.forEach(clearInterval); abiertos.forEach(w => w.close()); listo({ juego: pedido, n, robots, nivel, puntos: ultimo && ultimo.jugadores.map(j => j.nombre + ' ' + j.puntos).join(', '), cierre: ultimo && ultimo.cierre && ultimo.cierre.titulo, ok: ok && !mal.size, mal: [...mal], fase: ultimo && ultimo.fase }); };
-    const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, ['torneo', 'mimica'].includes(pedido) || LARGO === 'larga' ? 560000 : 290000);
-    const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'], papa: ['pasar la papa', 'saltar'], momia: ['ser pillado por la momia', 'llegar a la meta'], pinta: ['ver el dibujo en la TV', 'adivinar'], pichanga: ['chutear', 'hacer un gol'], pintura: ['pintar', 'tirar una bomba'], mimica: ['adivinar', 'pasar'], verdades: ['descubrir la mentira o engañar'] }, visto = new Set(); // lo que debe pasar al menos una vez
+    const tope = setTimeout(() => { mal.add('no terminó'); fin(false); }, ['torneo', 'mimica'].includes(pedido) || LARGO === 'larga' ? 560000 : pedido === 'cartas' ? 680000 : 290000);
+    const HACEN = { sumo: ['embestir'], carrera: ['usar el turbo', 'tirar chicle'], nave: ['disparar', 'cubrir con el escudo'], papa: ['pasar la papa', 'saltar'], momia: ['ser pillado por la momia', 'llegar a la meta'], pinta: ['ver el dibujo en la TV', 'adivinar'], pichanga: ['chutear', 'hacer un gol'], pintura: ['pintar', 'tirar una bomba'], mimica: ['adivinar', 'pasar'], verdades: ['descubrir la mentira o engañar'], cartas: ['robar', 'botar una especial', 'decir última', 'pillar'] }, visto = new Set(); // lo que debe pasar al menos una vez
     const mira = m => {
       if (juego === 'sumo' && m.l.some(l => l[6])) visto.add('embestir');
       if (juego === 'carrera') { if (m.l.some(l => l[3])) visto.add('usar el turbo'); if (m.o.length) visto.add('tirar chicle'); }
@@ -40,9 +40,10 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
       if (juego === 'pichanga' && m.fase === 'gol') visto.add('hacer un gol');
       if (juego === 'mimica') (m.hechas || []).forEach(x => visto.add(x[1] < 0 ? 'pasar' : 'adivinar'));
       if (juego === 'verdades') { if (m.fase === 'resultado' && Object.keys(m.gana).length) visto.add('descubrir la mentira o engañar'); if (m.fase !== 'resultado' && /"(falsa|mias)":/.test(texto)) mal.add('se supo la mentira antes'); }
+      if (juego === 'cartas') { if (/"(mano|sirven|miUltima)":/.test(texto)) mal.add('la TV recibió las cartas de alguien'); const e = m.ev; if (e) visto.add({ roba: 'robar', ultima: 'decir última', pilla: 'pillar' }[e.tipo] || (typeof e.c[1] === 'number' ? 'botar' : 'botar una especial')); }
       if (juego === 'trivia' && m.fase !== 'solucion' && ('ok' in m || 'fuera' in m)) mal.add('la TV recibió la respuesta antes');
       if (pedido === 'torneo') { if (m.fase === 'final' && m.torneo.fin) { if (m.torneo.van !== 3 || m.torneo.tabla.reduce((a, x) => a + x[1], 0) < 15) mal.add('la cuenta del torneo no calza'); fin(true); } return; }
-      if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x)).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
+      if (m.fase === 'final') { (HACEN[juego] || []).filter(x => !visto.has(x) && !(robots && x === 'pillar')).forEach(x => mal.add('nadie logró ' + x)); fin(true); }
     };
     for (let i = 0; i < n; i++) {
       const b = { w: null, i, e: null }; bots.push(b);
@@ -62,6 +63,12 @@ function partida(pedido, n, sala, robots = 0, nivel = 'normal') {
         if (juego === 'mimica' && m.fase === 'actua') {
           if (m.quien !== m.yo && 'palabra' in m) mal.add('se supo la palabra');
           if (m.palabra && m.palabra !== b.pal) { b.pal = m.palabra; const o = m.jugadores.filter(j => j.n !== m.yo); if (m.va < 5) di(m.va === 1 ? { t: 'paso' } : { t: 'adivino', n: o[al(o.length)].n }, 500); }
+        }
+        if (juego === 'cartas' && f === 'mesa') {
+          if (m.mano && m.mano.length !== m.orden.find(o => o[0] === m.yo)[1]) mal.add('la mano no calza con lo que muestra la TV');
+          if (m.miUltima && !b.dicha) { b.dicha = true; if (b.olvida = !b.olvida) di({ t: 'pasa' }); else di({ t: 'ultima' }); } else if (!m.miUltima) b.dicha = false;
+          if (m.pillable != null && m.pillable !== m.yo) di({ t: 'pilla' });
+          const k = m.ver + ' ' + m.robo; if (m.toca && b.k !== k) { b.k = k; di(m.sirven.length ? { t: 'carta', i: m.sirven[al(m.sirven.length)], p: al(4) } : { t: m.robo ? 'pasa' : 'roba' }, 1300 + al(300)); }
         }
         if (!nuevo) return;
         if (juego === 'mimica' && m.fase === 'prepara' && m.quien === m.yo) di({ t: 'listo' });

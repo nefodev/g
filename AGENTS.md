@@ -24,7 +24,7 @@ Node.js **sin dependencias** ni compilación. Todo vive en la memoria: una sola 
 | `scripts/`, `caddy/` | Instalación y actualización en el VPS (Docker, Caddy compartido, red `proxy`) |
 
 ### Agregar un juego
-1. `juegos/x.js` exporta `{ clave, tipo, nombre, desc, min, rondas, crear(sala) }`. `tipo` es la pestaña de la lista: `accion`, `conversar`, `dibujar` o `preguntas`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue?, robot? }`.
+1. `juegos/x.js` exporta `{ clave, tipo, nombre, desc, min, rondas, crear(sala) }`. `tipo` es la pestaña de la lista: `accion`, `conversar`, `dibujar`, `preguntas` o `mesa`. `crear` devuelve `{ empezar, mensaje(j, m, manda), tic(t, dt), vista(j), seFue?, robot? }`.
 2. `public/juegos/x.js` con `tv(T)` y `control(K)`.
 3. Sumar la clave a `JUEGOS` en `servidor.js` y el `<script>` en `tv.html` y `control.html`.
 4. Sumarlo a `TODOS` en `pruebas/jugar.mjs` y describirlo en `README.md`.
@@ -70,7 +70,7 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
 node pruebas/salas.mjs      # menos de 1 minuto: salir, reiniciar, sacar y sala nueva
 node pruebas/basura.mjs     # 25 segundos
-node pruebas/jugar.mjs      # unos 6 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
+node pruebas/jugar.mjs      # unos 8 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```
 `jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo, gol, pintar…): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
@@ -80,12 +80,13 @@ Las cuatro deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mir
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).
 - Partidas de 2 minutos y medio a 5 en los juegos de acción (dic 2026): 5 rondas en Sumo y Carrera, al menos 10 duelos, 12 preguntas en Trivia. La nave se ajustó para que un equipo de robots normales gane unas 7 de cada 10 veces, con 2 o con 6.
 - Trivia por temas y con muchas preguntas, lo más creativa y entretenida posible (dic 2026). Preguntas solo de datos que no cambian con el tiempo.
-- Robots en diez juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
+- Cartas locas (dic 2026): estilo propio, sin nombre, colores ni diseño de juegos de marca. Las figuras son sol, hoja, gota y corazón. La mano de cada uno va solo a su celular.
+- Robots en once juegos; Completa la frase, El impostor, Teléfono descompuesto, Artista falsificador, Dibuja y adivina, ¿Quién sería?, Mímica y Dos verdades y una mentira quedan solo entre personas (dic 2026).
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
 - Duración a elección y modo torneo (dic 2026).
 - Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026).
 
 ## Pendiente
 - Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave y de los robots, duración de El impostor.
-- Juegos propuestos y no hechos: Sillas musicales, Culebras, Palabra prohibida y ¿Qué prefieres?
+- Juegos propuestos y no hechos: Sillas musicales, Culebras, Palabra prohibida, ¿Qué prefieres?, Dudo (cacho), Bachillerato, Lotería, Dominó y Ludo
 - Ideas: tarimas distintas en Sumo, última ronda doble en El mentiroso.

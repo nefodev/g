@@ -1,6 +1,6 @@
 # Patio de Juegos
 
-Dieciocho juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
+Diecinueve juegos para 2 a 6 personas. La TV es la pantalla y cada celular es un control. Todos entran a la misma web y se unen con un código de 4 letras.
 
 ## Instalarlo en el VPS (https://g.nefo.cl)
 
@@ -32,7 +32,7 @@ Las salas viven en la memoria: usa una sola copia del contenedor.
 
 ## Robots
 
-Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso, Defensa de la nave, Papa caliente, Un, dos, tres, momia es, Pichanga y Guerra de pintura. Los otros ocho juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
+Para jugar solo o completar el grupo, el anfitrión agrega robots en la sala con el botón **+** y elige el nivel: fácil, normal o difícil. Juegan a Trivia rápida, Carrera de caracoles, Duelo de vaqueros, Sumo, El mentiroso, Defensa de la nave, Papa caliente, Un, dos, tres, momia es, Pichanga, Guerra de pintura y Cartas locas. Los otros ocho juegos son solo entre personas. Aunque juegues solo, necesitas una pantalla para la TV y un celular.
 
 ## Duración y torneo
 
@@ -79,6 +79,8 @@ Los poderes caen a la tarima y duran unos segundos: el arroz te hace gigante, el
 **Mímica** (desde 3 jugadores): por turnos de 1 minuto, uno actúa sin hablar lo que dice su celular y los demás adivinan en voz alta. Quien actúa toca el nombre de quien acertó: 2 puntos para esa persona y 1 para quien actúa. Se puede pasar 2 veces por turno.
 
 **Dos verdades y una mentira** (desde 3 jugadores): cada uno escribe tres cosas sobre sí mismo y los demás buscan la falsa. Descubrirla da 2 puntos, y engañar 1 por persona.
+
+**Cartas locas** (2 rondas): el juego tradicional de botar por figura o por número. Cada uno ve sus cartas en el celular y la mesa está en la TV. Hay cartas para saltar a alguien, cambiar el sentido, hacer robar 2 o 3, elegir la figura que manda (carta loca) y el remolino, en que todos pasan su mano al que sigue. Quien queda con una carta debe tocar "¡Última!": si otro lo pilla antes, roba 2. Puntos según las cartas que quedan: 5, 3, 2 y 1. Cada turno dura 20 segundos y cada ronda, unos 5 minutos como máximo.
 
 **Si a la TV le sale el protector de pantalla**: la página trata de evitarlo, pero algunas TV no hacen caso. En Android TV, busca en Configuración «Protector de pantalla» o «Modo ambiente» y elige «Nunca» o el tiempo más largo.
 

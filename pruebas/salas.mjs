@@ -13,7 +13,7 @@ const entra = async (sala, id, extra = {}) => { const p = await abre('/ws'); p.d
 async function mesa(sala, n) { const tv = await abre('/ws-tv?sala=' + sala), l = []; for (let i = 0; i < n; i++) l.push(await entra(sala, i)); return [tv, l]; }
 
 { const [tv, l] = await mesa('BBBB', 3);
-  ve('cada juego tiene su tipo', l[0].e.menu.length === 18 && l[0].e.menu.every(g => ['accion', 'conversar', 'dibujar', 'preguntas'].includes(g.tipo)));
+  ve('cada juego tiene su tipo', l[0].e.menu.length === 19 && l[0].e.menu.every(g => ['accion', 'conversar', 'dibujar', 'preguntas', 'mesa'].includes(g.tipo)));
   l[1].di({ t: 'nueva' }); l[1].di({ t: 'sacar', n: l[2].e.yo }); for (const n of ['x', null, -1, 99, {}, l[0].e.yo]) l[0].di({ t: 'sacar', n }); l[0].di({ t: 'reinicia' }); await pausa(200);
   ve('quien no manda no puede sacar ni cambiar la sala, y los datos raros se ignoran', tv.e.sala === 'BBBB' && tv.e.jugadores.length === 3 && tv.e.fase === 'sala');
   l[0].di({ t: 'jugar', juego: 'sumo' }); await pausa(5000); const antes = tv.e.fase; tv.fases = [];
