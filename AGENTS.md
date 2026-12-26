@@ -34,6 +34,12 @@ De `sala` se usa: `pasar(fase, segundos)`, `vencio()`, `avisar()` (manda el esta
 ### Robots
 Son jugadores con `robot: true` y una conexión falsa (`servidor.js`, `ponerRobot`). Un juego los admite si exporta `robots: true` y devuelve `robot(j, t, h)`, que corre 30 veces por segundo: `h` es la habilidad (0 a 1, `NIVELES`), `j.mem` su memoria, y actúa por las mismas funciones que un celular. No deben usar secretos de otros jugadores. Nunca son anfitriones, ceden su puesto en la sala si llega una persona, y si no queda ninguna persona el juego termina a los 30 segundos. En pantalla se dibujan distintos con `anotaRobots`.
 
+### Menú
+Botón «Menú» del celular (`verMenu` en `control.html`) y «Sala nueva» en la TV (solo en la sala de espera). Lo que corta la partida o saca a alguien se toca dos veces.
+- Quien sale o es sacado (`quitar`) queda en `salieron`: no vuelve solo al reconectarse, tiene que tocar «Entrar» (`entra: 1`). En plena partida queda como ausente y no se le espera; si no alcanza la gente, se vuelve a la sala.
+- `reiniciar` pasa por `aLaSala()` para que las pantallas partan limpias; en un torneo conserva la cuenta.
+- `salaNueva` cambia el código: las TV pasan a la sala nueva y los celulares reciben `cerrada`.
+
 ### Torneo
 Vive en `servidor.js` (`torneo`, `seguirTorneo`, `anotarTorneo`). Usa siempre partidas cortas. La fase `final` lleva `torneo: { van, total, fin, sigue, tabla: [[n, total, ganó]] }`.
 
@@ -62,12 +68,13 @@ El servidor manda `version` (huella de `public/`). Si una pantalla abierta recib
 ## Probar antes de subir
 ```
 node pruebas/datos.mjs      # al instante: revisa preguntas repetidas o mal escritas
+node pruebas/salas.mjs      # 10 segundos: salir, reiniciar, sacar y sala nueva
 node pruebas/basura.mjs     # 25 segundos
 node pruebas/jugar.mjs      # unos 6 minutos; también acepta nombres de juegos, LARGO=corta o larga y CORTES=1 (celulares que se cortan y vuelven)
 ```
 `jugar.mjs` también falla si una acción nunca ocurre (embestir, turbo, chicle, disparar, escudo, gol, pintar…): el botón de embestir estuvo roto sin que nadie lo notara. Al sumar una acción, agregarla a `HACEN`.
 
-Las tres deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
+Las cuatro deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mirar capturas en 1280×720 y 390×760. La imagen de Docker se prueba en el servidor.
 
 ## Decisiones del dueño
 - Sumo: luchadores pesados y barrera que se rompe a golpes, porque con un toque quedaban casi afuera (dic 2026).

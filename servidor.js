@@ -100,7 +100,11 @@ servidor.on('upgrade', (req, socket) => {
     // la TV puede pedir su código anterior, para volver a su sala si se recarga
     const pedido = codigoLimpio((req.url.split('sala=')[1] || ''));
     const sala = salas.get(pedido) || abrirSala(pedido);
-    const c = conectar(socket, m => { if (m.t === 'son') c.son = !!m.v; else if (m.t === 'vivo') c.enviar({ t: 'vivo' }); }, () => { if (sala) sala.teles.delete(c); });
+    const c = conectar(socket, m => {
+      if (m.t === 'son') c.son = !!m.v; else if (m.t === 'vivo') c.enviar({ t: 'vivo' });
+      else if (m.t === 'nueva' && c.sala && c.sala.enEspera()) salaNueva(c.sala); // desde la TV, solo si nadie está jugando
+    }, () => { if (c.sala) c.sala.teles.delete(c); });
+    c.sala = sala;
     if (!sala) { c.enviar({ t: 'ocupado' }); return setTimeout(c.cerrar, 500); }
     sala.teles.add(c); c.enviar(sala.vista(null));
   } else {
@@ -125,8 +129,14 @@ function abrirSala(codigo) {
   while (!codigo || salas.has(codigo)) codigo = Array.from({ length: 4 }, () => LETRAS[crypto.randomInt(LETRAS.length)]).join('');
   const s = crearSala(codigo); salas.set(codigo, s); return s;
 }
+// cambia el código: las TV pasan a una sala vacía y los celulares deben entrar de nuevo
+function salaNueva(vieja) {
+  salas.delete(vieja.codigo); const s = abrirSala();
+  [...vieja.teles].forEach(c => { vieja.teles.delete(c); c.sala = s; s.teles.add(c); c.enviar(s.vista(null)); });
+  vieja.cerrar();
+}
 function crearSala(codigo) {
-const teles = new Set(), usados = {};
+const teles = new Set(), usados = {}, salieron = new Set(); // salieron: quienes se fueron o fueron sacados; no vuelven solos, tienen que tocar «Entrar»
 let jugadores = [], juego = null, G = null, faseA = 'sala', hasta = 0, cierre = null, partieron = new Set(), nivel = 'normal', solos = 0, largo = 'normal', torneo = null, espera = false;
 const ESPERA = 20000; // milisegundos que se espera a alguien antes de cancelar la partida
 const seCortaron = () => jugadores.filter(j => !j.con && Date.now() - j.fuera < ESPERA);
@@ -181,6 +191,8 @@ function entrar(con, m) {
   const id = limpio(m.id, 40), nombre = limpio(m.nombre, 12);
   if (!id) return null;
   let j = jugadores.find(x => x.id === id);
+  if (salieron.has(id) && !(m.entra && nombre)) { con.enviar({ t: 'pedirNombre', version: VERSION }); return null; }
+  salieron.delete(id);
   if (!j) {
     if (!nombre) { con.enviar({ t: 'pedirNombre', version: VERSION }); return null; }
     if (jugadores.length >= MAX && (faseA === 'sala' || faseA === 'final')) sacarRobot(); // una persona vale más que un robot
@@ -198,10 +210,27 @@ function entrar(con, m) {
   if (nombre) j.nombre = nombre;
   j.con = con; avisar(); return j;
 }
+// alguien se va o lo sacan. En plena partida queda anotado como ausente (el juego puede estar usando sus datos) y no se le espera
+function quitar(j, aviso) {
+  const c = j.con; if (salieron.size > 50) salieron.clear(); salieron.add(j.id); j.con = null; j.fuera = 0;
+  if (faseA === 'sala') jugadores = jugadores.filter(x => x !== j); else if (c && G && faseA !== 'final' && G.seFue) G.seFue(j);
+  if (c) c.enviar({ t: 'pedirNombre', aviso });
+  if (G && faseA !== 'final' && faseA !== 'sala' && conectados().length < juego.min && !seCortaron().length) return aLaSala(); // no alcanza la gente: no se espera al fin de la ronda
+  avisar();
+}
+// empieza de nuevo el mismo juego. Pasa por la sala de espera para que las pantallas partan limpias
+function reiniciar() {
+  const g = juego, to = torneo;
+  if (!g || (to && faseA === 'final') || conectados().length < g.min || (!g.robots && conectados().some(j => j.robot))) return;
+  aLaSala(); torneo = to; jugar(g);
+}
 function mensaje(j, m) {
   const manda = anfitrion() === j;
-  if (m.t === 'salir') { const c = j.con; j.con = null; jugadores = jugadores.filter(x => x !== j); c.enviar({ t: 'pedirNombre' }); return avisar(); }
+  if (m.t === 'salir') return quitar(j);
   if (manda && m.t === 'sala') return aLaSala();
+  if (manda && m.t === 'reinicia') return reiniciar();
+  if (manda && m.t === 'nueva') return salaNueva(esta);
+  if (manda && m.t === 'sacar') { const x = jugadores.find(p => p.n === m.n && p !== j && !p.robot); return x && quitar(x, 'Te sacaron de la sala. Si fue un error, puedes volver a entrar.'); }
   if (manda && (faseA === 'sala' || faseA === 'final')) {
     if (m.t === 'robot') { m.v > 0 ? ponerRobot() : sacarRobot(); return avisar(); }
     if (m.t === 'nivel' && Object.prototype.hasOwnProperty.call(NIVELES, m.v)) { nivel = m.v; return avisar(); }
@@ -256,7 +285,9 @@ function desconectar(j, c) { if (j.con !== c) return; j.con = null; j.fuera = Da
 function sobra() { if (teles.size || personas().length) vacia = 0; else if (!vacia) vacia = ahora(); return vacia && ahora() - vacia > 300; }
 // el celular cuenta qué está mostrando: si no es lo que corresponde, se le manda de nuevo
 function alDia(j, m) { if (m.f !== faseA || m.g !== (juego ? juego.clave : null)) j.con.enviar(vista(j)); }
-return { teles, vista, entrar, alDia, mensaje, desconectar, tic, sobra };
+function cerrar() { jugadores.forEach(j => { const c = j.con; j.con = null; if (c && !j.robot) c.enviar({ t: 'cerrada' }); }); jugadores = []; juego = G = null; faseA = 'sala'; }
+const esta = { codigo, teles, vista, entrar, alDia, mensaje, desconectar, tic, sobra, cerrar, enEspera: () => faseA === 'sala' };
+return esta;
 }
 setInterval(() => salas.forEach((s, k) => { try { s.tic(); } catch (e) { console.error(e); } if (s.sobra()) salas.delete(k); }), 33);
 

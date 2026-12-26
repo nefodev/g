@@ -96,6 +96,6 @@ Con Node.js (https://nodejs.org) instalado, abre `Jugar en Windows.bat` o `Jugar
 - Logo e íconos: `public/marca`
 - Sonidos: `public/sonido.js`
 
-Para programar o seguir con una IA: `AGENTS.md`. Pruebas: `node pruebas/datos.mjs`, `node pruebas/basura.mjs` y `node pruebas/jugar.mjs`.
+Para programar o seguir con una IA: `AGENTS.md`. Pruebas: `node pruebas/datos.mjs`, `node pruebas/salas.mjs`, `node pruebas/basura.mjs` y `node pruebas/jugar.mjs`.
 
 Licencias de los componentes usados: `LICENCIAS.txt`.
