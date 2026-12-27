@@ -89,7 +89,7 @@ Las cuatro deben terminar en «TODO BIEN» (Node 22 o más nuevo). Después, mir
 - ¿Quién sería?: frases divertidas, sin apariencia, plata, salud, pareja ni política (dic 2026).
 - Personajes (dic 2026): estilo caricatura tierna, línea oscura, sombra simple y tonos pastel. Osito, pollito, ranita, conejo, gatito y perrito (café claro con cinta roja; decirle «perrito», sin raza). Todos con el mismo nivel de detalle: sin manchas ni accesorios que hagan que uno parezca de otro juego. En Sumo llevan cinturón. El sexto color de jugador es rojo (antes celeste) para que calce con el perrito, y los robots van enteros de su color, para que nadie se confunda.
 - Duración a elección y modo torneo (dic 2026).
-- Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026). Tiene cara como los personajes (ojos grandes, mejillas, sombra). El ícono del celular va sin cruceta ni botones y el de la pestaña, solo con antenas y ojos, para que se lean en chico. Si cambia `icono.svg`, rehacer los PNG y `favicon.ico` de `public/marca/`.
+- Logo: control de juego con antenas de TV; debe decir «plataforma de juegos», no un juego en particular (dic 2026). Tiene cara como los personajes (ojos grandes, mejillas, sombra). El nombre va en dos líneas del mismo ancho, «Patio de» en crema y «Juegos» en amarillo, para que «Patio» no resalte más que «Juegos». El ícono del celular va sin cruceta ni botones y el de la pestaña, solo con antenas y ojos, para que se lean en chico. Si cambia `icono.svg`, rehacer los PNG y `favicon.ico` de `public/marca/`.
 
 ## Pendiente
 - Afinar con partidas reales: sonido, dibujo con el dedo, dificultad de la nave y de los robots, duración de El impostor.
