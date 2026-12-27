@@ -59,7 +59,8 @@ form button.poco{margin-top:0;padding:10px}
 #corre{flex:1;min-height:300px;margin:0;font-size:46px;touch-action:none}#corre.va{background:#1fa35b;color:#fff;transform:none}#corre.pillo{background:#2a1420;color:#fff6e3}
 .animales{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:6px;margin-top:10px}.animales button{margin:0;padding:3px 0 4px;border-width:3px;border-radius:13px;box-shadow:none;background:rgba(255,246,227,.22);border-color:transparent;font:800 13px/1.15 N,sans-serif;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.animales .cara{margin:0 auto 2px}.animales.solo{max-width:330px;margin:4px auto 6px}.animales button.mio{background:#ffc928;border-color:#2a1420;color:#2a1420;opacity:1}
 button.concara{display:flex;align-items:center;justify-content:center;padding:8px 10px;overflow-wrap:anywhere}button.concara .cara{flex:none;margin-right:10px}.dos button.concara{font-size:19px;padding:8px 6px}.dos button.concara .cara{margin-right:6px}#perilla .cara{margin:0}
-/* entrada */
+/* entrada. paratv: solo en pantallas grandes, no en celulares ni acostados */
+.paratv{display:none}@media(min-width:700px) and (min-height:440px){.paratv{display:inline-block}}
 .entrada form{width:100%;max-width:400px;text-align:left}.entrada label{display:block;margin:12px 2px 0;font-size:16px}.entrada input{margin-top:5px;padding:11px 14px}.entrada #codigo{padding:5px 8px}.entrada h1 img{max-width:290px!important}.entrada #error{margin:8px 2px 0;min-height:0;text-align:left}.entrada #error:empty{display:none}.entrada form>button{margin-top:16px}.entrada button.falta{opacity:.55}.entrada .poco{margin-top:12px}
 .sala{display:flex;align-items:center;margin-top:12px;padding:6px 6px 6px 16px;border:4px solid #2a1420;border-radius:16px;background:#fff6e3;color:#2a1420;font-size:18px}.sala b{flex:1;margin-left:10px;font:400 28px T,sans-serif;letter-spacing:3px}.sala button{width:auto;margin:0;padding:9px 12px;font:800 16px N,sans-serif;border-width:3px;border-radius:11px;box-shadow:none;background:#fff}
 /* cartas */
@@ -104,7 +105,7 @@ function pedirNombre(aviso,otra){cierraMenu();clave='nombre';$('cab').style.disp
   else rotulo('Código que sale en la TV',s);
   rotulo('Tu nombre',i);f.appendChild(er);f.appendChild(b);lista();
   f.onsubmit=function(e){e.preventDefault();var n=i.value.trim(),k=s.value.trim().toUpperCase();if(k.length!==4)return s.focus();if(!n)return i.focus();sala=k;guarda('patio-sala',k);guarda('patio-nombre',n);di({t:'hola',id:id,nombre:n,sala:sala,entra:1,n:favorito()});i.blur()};
-  NOMBRES.forEach(function(_,n){fila.appendChild(caraWeb(n,40))});var d=centro(marca(),fila,f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco'));d.className+=' entrada';pon(d)}
+  NOMBRES.forEach(function(_,n){fila.appendChild(caraWeb(n,40))});var d=centro(marca(),fila,f,boton('Usar esta pantalla como TV',function(){location.href='/tv'},'poco paratv'));d.className+=' entrada';pon(d)}
 var hechos={},busca=0,ultimo=null,version='',borrador={};
 var K={conCara:function(n,b){if(b.textContent.length>9)b.style.fontSize='15px';b.insertBefore(caraWeb(n,40,{fondo:'#fff6e3'}),b.firstChild);b.className+=' concara';return b},$:$,el:el,di:di,vibra:vibra,pon:pon,centro:centro,foto:foto,boton:boton,nom:nom,E:function(){return E},repinta:function(){clave='';pintar()},error:function(){var p=el('p');p.id='error';p.setAttribute('role','alert');return p},
   campo:function(id,txt,max){var i=el('input'),k=[E.juego,E.fase,E.ronda].join();if(borrador.k!==k)borrador={k:k};i.value=borrador[id]||'';i.oninput=function(){borrador[id]=i.value};i.id=id;i.maxLength=max;i.placeholder=txt;i.setAttribute('aria-label',txt);i.autocomplete='off';return i}};
