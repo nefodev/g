@@ -35,7 +35,7 @@ function crear(sala) {
     empezar: ronda,
     // k dice qué ficha estaba viendo: si ya cambió, no cuenta como error
     mensaje(j, m, manda) { if (m.t === 'dibujo' && sala.fase === 'juega' && m.k === S.k) toca(j, m.s, Date.now() / 1000); else if (m.t === 'seguir' && manda && sala.fase === 'finRonda') seguir(); },
-    tic(t) {
+    tic() {
       if (sala.fase !== 'finRonda' && presentes().length < MIN) {
         if (sala.conectados().length < MIN) return sala.volver();
         S.gano = null; S.centro = null; sala.pasar('finRonda', SEG.finRonda); return sala.avisar(); // quienes esperan entran en la ronda siguiente

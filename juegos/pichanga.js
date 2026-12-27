@@ -95,6 +95,6 @@ function crear(sala) {
       } else { x = (bx * .45 - s * .5) - p.x; y = (p.j.n % 2 ? .32 : -.32) + by * .3 - p.y; }
       const a = Math.atan2(y, x) + (Math.random() - .5) * (1 - h) * 1.1, f = Math.min(1, Math.hypot(x, y) * 4) * (.55 + .42 * h); j.x = Math.cos(a) * f; j.y = Math.sin(a) * f;
     },
-    vista() { const f = sala.fase, v = { ronda: S.ronda, equipos: S.l.map(p => [p.j.n, p.q]), goles: S.goles, juegan: S.l.map(p => p.j.n) }; if (f === 'gol') Object.assign(v, { autor: S.autor, contra: S.contra, hizo: S.hizo }); if (f === 'finRonda') v.gano = S.gano; return v; }
+    vista() { const f = sala.fase, v = { ronda: S.ronda, equipos: S.l.map(p => [p.j.n, p.q]), goles: S.goles }; if (f === 'gol') Object.assign(v, { autor: S.autor, contra: S.contra, hizo: S.hizo }); if (f === 'finRonda') v.gano = S.gano; return v; }
   };
 }
